@@ -1,0 +1,23 @@
+import http from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import {resolve} from 'node:path';
+const types={'/index.html':'text/html','/styles.css':'text/css','/app.js':'text/javascript'};
+export function start(port=4173){
+  const server=http.createServer(async(req,res)=>{
+    const path=req.url.split('?')[0];
+    const file=path==='/'?'/index.html':path;
+    if(path==='/favicon.ico'){res.writeHead(204).end();return;}
+    if(!Object.hasOwn(types,file)){res.writeHead(404).end('Not found');return;}
+    if(!['GET','HEAD'].includes(req.method)){res.writeHead(405,{Allow:'GET, HEAD'}).end();return;}
+    try{
+      const bytes=await readFile(new URL('.'+file,import.meta.url));
+      res.writeHead(200,{'Content-Type':types[file]+'; charset=utf-8','X-Content-Type-Options':'nosniff'}).end(req.method==='HEAD'?undefined:bytes);
+    }catch{res.writeHead(500).end('Unable to read site file');}
+  });
+  return server.listen(port,'127.0.0.1');
+}
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+  const server=start(Number(process.env.PORT||4173));
+  server.on('listening',()=>console.log('http://127.0.0.1:'+server.address().port+'/'));
+}
