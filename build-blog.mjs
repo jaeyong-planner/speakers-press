@@ -45,6 +45,7 @@ function shell({title,desc,path,type='website',image,jsonld,body,current,extraHe
   <meta property="og:site_name" content="스피커스 출판사">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:type" content="${type}">
+  <meta name="naver-site-verification" content="1b0271c38f117e5bed7456272e864734b864d57f" />
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(desc)}">
   <meta property="og:url" content="${abs(path)}">
