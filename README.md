@@ -71,7 +71,7 @@ node check.mjs   # 파일, 판권, 구매 링크, 개인정보, 디자인 금지
 
 - `/about`, `/faq`는 `blog-src/site-pages.mjs` 원고로 `build-blog.mjs`가 만드는 정적 페이지입니다. 예전 해시 주소 `#/about`, `#/faq`는 새 주소로 이동합니다.
 - 소개 페이지 사진 두 장(`assets/about-desk.webp`, `assets/about-edges.webp`)은 생성 이미지이며 도서 표지는 쓰지 않았습니다.
-- 대표 주소는 `https://www.spbk.kr`입니다(`blog-src/posts.mjs`의 `SITE`). 현재 Vercel 설정에서 `spbk.kr`이 `www.spbk.kr`로 308 이동하기 때문에, 200을 돌려주는 주소를 canonical로 씁니다.
+- 대표 주소는 `https://spbk.kr`입니다(`blog-src/posts.mjs`의 `SITE`). Vercel 설정에서 `spbk.kr`이 주 도메인(200)이고 `www.spbk.kr`은 308로 `spbk.kr`에 이동합니다.
 
 ## 기술 블로그 목록의 책 표지
 

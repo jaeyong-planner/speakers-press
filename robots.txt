@@ -19,4 +19,4 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-Sitemap: https://www.spbk.kr/sitemap.xml
+Sitemap: https://spbk.kr/sitemap.xml

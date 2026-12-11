@@ -111,8 +111,8 @@ try{
   const css=await readFile(join(root,'styles.css'),'utf8');
   const app=await readFile(join(root,'app.js'),'utf8');
   assert(/<footer\b[\s\S]*id="imprint"[\s\S]*<\/footer>/.test(html),'footer binding');
-  const footerLinks=hrefs(html).filter(x=>/^https?:/.test(x)&&!x.startsWith('https://www.spbk.kr/'));
-  assert(html.includes('<link rel="canonical" href="https://www.spbk.kr/">'),'index canonical');
+  const footerLinks=hrefs(html).filter(x=>/^https?:/.test(x)&&!x.startsWith('https://spbk.kr/'));
+  assert(html.includes('<link rel="canonical" href="https://spbk.kr/">'),'index canonical');
   assert.deepEqual(footerLinks,[STORE],'footer external links');
   const render=makeRenderer(app);
   const allowed=new Set(paths);
@@ -150,7 +150,7 @@ try{
       else if(url.startsWith('#'))assert(html.includes('id="'+url.slice(1)+'"'),'missing anchor');
       else if(url.startsWith('./'))assert((await stat(join(root,url))).isFile(),'missing resource');
       else if(/^\/(blog|books|contact|about|faq)(\/|$)/.test(url))assert((await stat(join(root,url,'index.html'))).isFile(),'missing static page '+url);
-      else assert(url==='data:,'||url==='https://www.spbk.kr/'||url==='mailto:'+PUBLIC_EMAIL||url===STORE||purchases.flat().includes(url)||lectureLinks.flat().includes(url),'unexpected URL '+url);
+      else assert(url==='data:,'||url==='https://spbk.kr/'||url==='mailto:'+PUBLIC_EMAIL||url===STORE||purchases.flat().includes(url)||lectureLinks.flat().includes(url),'unexpected URL '+url);
     }
     for(const m of body.matchAll(/\bsrc="([^"]+)"/g))assert((await stat(join(root,m[1]))).isFile(),'missing image '+m[1]);
   }

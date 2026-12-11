@@ -111,7 +111,7 @@ export async function checkContact(root,assert,EMAIL){
 
 // 출판사 소개와 FAQ 정적 페이지, 도메인 전환 검증
 export async function checkSitePages(root,assert,EMAIL,checkPublication){
-  assert.equal(SITE,'https://www.spbk.kr','site base');
+  assert.equal(SITE,'https://spbk.kr','site base');
   const read=p=>readFile(join(root,p),'utf8');
   const about=await read('about/index.html'),faq=await read('faq/index.html');
   for(const [p,h] of [['/about',about],['/faq',faq]]){
@@ -133,7 +133,7 @@ export async function checkSitePages(root,assert,EMAIL,checkPublication){
   assert(aj.some(x=>x['@type']==='AboutPage'&&x.mainEntity.email===EMAIL),'AboutPage json-ld');
   // 모든 생성물이 새 도메인을 쓰는지
   for(const p of ['sitemap.xml','robots.txt','llms.txt','index.html','blog/index.html','contact/index.html','blog/rejection-is-data/index.html','books/aiux/index.html']){
-    const t=await read(p);assert(!t.includes('speakers-press.vercel.app'),'old domain in '+p);
+    const t=await read(p);assert(!t.includes('speakers-press.vercel.app'),'old domain in '+p);assert(!t.includes('www.spbk.kr'),'www domain in '+p);
   }
   const sm=await read('sitemap.xml');for(const p of ['/about','/faq','/contact'])assert(sm.includes('<loc>'+SITE+p+'</loc>'),'sitemap '+p);
   const ll=await read('llms.txt');assert(ll.includes(SITE+'/about')&&ll.includes(SITE+'/faq'),'llms about/faq');
