@@ -27,7 +27,7 @@ const lectureLinks=[
   ['https://www.youtube.com/@PMLife-e5e']
 ];
 const bookPaths=['books/ai-service-planning','books/against-the-odds','books/aiux','books/vlam'];
-const paths=['','books',...bookPaths,'serial','serial/the-first-question','serial/a-second-reading','tech','signup','me','privacy','terms','kakao'];
+const paths=['','books',...bookPaths,'serial',...['rejected-over-a-hundred-times','same-room-different-ai','the-cup-did-not-move','before-the-send-button','where-the-numbers-come-from','read-ten-pages-first'].map(s=>'serial/'+s),'tech','signup','me','privacy','terms','kakao'];
 // 사용자가 공개 문의처로 지정한 주소 하나만 예외로 둔다. 다른 이메일은 모두 차단한다.
 const PUBLIC_EMAIL='good1621@gmail.com';
 const knownDigits=['2026-12-11','280-19-02474','2026-12-01','9791122365108','9791122365122','2026-12-20','2026-12-22','2026-000208','979-11'];

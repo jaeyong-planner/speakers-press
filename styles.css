@@ -91,6 +91,11 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.025em;line-he
 .list a:hover{color:var(--orange);padding-left:10px}
 .list a:hover .t{text-decoration:underline;text-underline-offset:.2em}
 .list .m{display:block;color:var(--bone-dim);font-size:15px;margin-top:6px}
+.list a.has-cover{display:grid;grid-template-columns:60px minmax(0,1fr);gap:0 20px;align-items:start}
+.list .tc{grid-row:1/span 2;display:block}
+.list .tc img{display:block;width:60px;height:auto;border:1px solid rgba(244,240,232,.16);filter:drop-shadow(0 8px 8px rgba(0,0,0,.75));transition:border-color .25s}
+.list a.has-cover:hover .tc img{border-color:var(--orange)}
+.list a.has-cover .t,.list a.has-cover .m{grid-column:2}
 
 /* inner pages */
 .page{padding:64px 0 104px;min-height:56vh}
@@ -225,3 +230,4 @@ footer dt{color:var(--ink);font-weight:700}
 .lec-links a{display:block;padding:16px 0;font:700 clamp(19px,1.7vw,24px)/1.4 var(--serif);color:var(--bone);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;text-decoration-color:var(--orange);transition:color .2s,padding-left .25s}
 .lec-links a:hover{color:var(--orange);padding-left:10px}
 @media(max-width:860px){.lectures{grid-template-columns:1fr;margin-top:64px;gap:8px}.lec-links{margin-top:18px}}
+.page>.lede+.list{margin-top:40px}

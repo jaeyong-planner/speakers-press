@@ -12,12 +12,15 @@
 .series-group{margin-top:64px}
 .post-index{list-style:none;margin:0;padding:0}
 .post-index li{border-top:1px solid var(--rule)}.post-index li:last-child{border-bottom:1px solid var(--rule)}
-.post-index a{display:grid;grid-template-columns:200px minmax(0,1fr);gap:6px 40px;padding:26px 0;transition:padding-left .3s}
+.post-index a{display:grid;grid-template-columns:84px 176px minmax(0,1fr);gap:6px 32px;padding:26px 0;transition:padding-left .3s}
 .post-index a:hover{padding-left:10px}
 .post-index a:hover .pi-title{color:var(--orange);text-decoration:underline;text-underline-offset:.2em}
-.pi-series{grid-row:span 2;font-size:14px;color:var(--orange);padding-top:4px}
-.pi-title{font:700 23px/1.35 var(--serif);letter-spacing:-.02em}
-.pi-desc{color:var(--bone-dim);font-size:15px;max-width:46em}
+.pi-cover{grid-column:1;grid-row:1/span 2;align-self:start}
+.pi-cover img{display:block;width:84px;height:auto;border:1px solid rgba(244,240,232,.16);filter:drop-shadow(0 8px 8px rgba(0,0,0,.75));transition:border-color .25s}
+.post-index a:hover .pi-cover img{border-color:var(--orange)}
+.pi-series{grid-column:2;grid-row:1/span 2;font-size:14px;color:var(--orange);padding-top:4px}
+.pi-title{grid-column:3;font:700 23px/1.35 var(--serif);letter-spacing:-.02em}
+.pi-desc{grid-column:3;color:var(--bone-dim);font-size:15px;max-width:46em}
 .series-book{margin-top:32px;color:var(--bone-dim);font-size:15px}
 .series-book a,.post-links a{text-decoration:underline;text-underline-offset:.28em}
 .series-book a:hover,.post-links a:hover{color:var(--orange)}
@@ -54,8 +57,10 @@
 .post-links li{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--rule)}
 .post-links li span{color:var(--bone-dim);font-size:14px}
 .book-h{font-size:22px;margin:40px 0 12px}
-.book-static .post-index a{grid-template-columns:1fr}
-.book-static .pi-series{grid-row:auto}
+.book-static .post-index a{grid-template-columns:84px minmax(0,1fr)}
+.book-static .pi-cover{grid-row:1/span 3}
+.book-static .pi-series{grid-column:2;grid-row:auto}
+.book-static .pi-title,.book-static .pi-desc{grid-column:2}
 .episodes{display:grid;grid-template-columns:1fr 1fr;gap:0 32px;margin-top:64px;border-top:1px solid var(--bone)}
 .episodes a,.episodes .ep-empty{display:block;padding:20px 0;font:700 18px/1.4 var(--serif)}
 .episodes a span{display:block;font:400 13px var(--sans);color:var(--orange);margin-bottom:6px}
@@ -69,8 +74,11 @@
 .zoom-close{position:fixed;top:14px;right:18px;background:var(--orange);color:var(--ink);border:0;padding:8px 16px;font:700 14px var(--sans);cursor:pointer}
 .zoom p{max-width:900px;font-size:14px;color:var(--bone-dim);margin:12px 0 0}
 @media(max-width:860px){
-  .post-index a{grid-template-columns:1fr;gap:4px}
-  .pi-series{grid-row:auto;padding-top:0}
+  .post-index a,.book-static .post-index a{grid-template-columns:64px minmax(0,1fr);gap:4px 18px}
+  .pi-cover,.book-static .pi-cover{grid-row:1/span 3}
+  .pi-cover img{width:64px}
+  .pi-series,.book-static .pi-series{grid-column:2;grid-row:auto;padding-top:0}
+  .pi-title,.pi-desc,.book-static .pi-title,.book-static .pi-desc{grid-column:2}
   .pi-title{font-size:20px}
   .answer{padding:18px 0 18px 18px}
   .answer p{font-size:18px;padding-right:16px}
@@ -134,7 +142,7 @@ footer .footnote a{text-decoration:underline;text-underline-offset:.28em}
 .about-body{padding:72px 0 112px}
 .about-intro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 64px;padding-bottom:72px;border-bottom:1px solid var(--rule)}
 .about-intro p{margin:0;font-size:17px;line-height:1.85;color:#dcd7cd}
-.about-intro p:first-child::first-line{color:var(--bone);font-weight:700}
+.about-intro h2{font:700 clamp(21px,2vw,26px)/1.4 var(--serif);letter-spacing:-.02em;margin:0 0 12px;color:var(--bone)}
 .about-page section>h2,.about-rules h2{font-size:clamp(28px,3vw,40px);letter-spacing:-.03em;margin:0 0 14px}
 .about-page .qa{font:400 17px/1.7 var(--sans);color:var(--bone-dim);margin:0 0 28px;max-width:36em}
 .about-books{padding:72px 0;border-bottom:1px solid var(--rule)}

@@ -72,3 +72,7 @@ node check.mjs   # 파일, 판권, 구매 링크, 개인정보, 디자인 금지
 - `/about`, `/faq`는 `blog-src/site-pages.mjs` 원고로 `build-blog.mjs`가 만드는 정적 페이지입니다. 예전 해시 주소 `#/about`, `#/faq`는 새 주소로 이동합니다.
 - 소개 페이지 사진 두 장(`assets/about-desk.webp`, `assets/about-edges.webp`)은 생성 이미지이며 도서 표지는 쓰지 않았습니다.
 - 대표 주소는 `https://www.spbk.kr`입니다(`blog-src/posts.mjs`의 `SITE`). 현재 Vercel 설정에서 `spbk.kr`이 `www.spbk.kr`로 308 이동하기 때문에, 200을 돌려주는 주소를 canonical로 씁니다.
+
+## 기술 블로그 목록의 책 표지
+
+- 목록 앞의 작은 표지는 `assets/thumbs/<책 슬러그>.webp`(폭 160px)입니다. 실제 표지 파일(`assets/cover-*.jpg`)을 줄이기만 했고, 가로세로 비율을 그대로 둡니다. 표지를 바꾸면 같은 이름으로 다시 줄여 넣고 `node build-blog.mjs`를 실행하세요.

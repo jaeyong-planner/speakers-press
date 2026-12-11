@@ -131,7 +131,10 @@ ${figs.slice(1).join('\n')}
 }
 
 const filters=current=>'<nav class="filters" aria-label="책별로 보기"><ul>'+[['전체','/blog',ordered.length,'all'],...bookOrder.map(b=>[blogBooks[b].title,seriesUrl(b),ofBook(b).length,b])].map(([n,u,c,k])=>'<li><a href="'+u+'"'+(k===current?' aria-current="page"':'')+'>'+esc(n)+' <span>'+c+'</span></a></li>').join('')+'</ul></nav>';
-const postList=list=>'<ol class="post-index">'+list.map(p=>`<li><a href="${postUrl(p)}"><span class="pi-series">${esc(seriesLabel(p))}</span><span class="pi-title">${esc(p.title)}</span><span class="pi-desc">${esc(p.desc)}</span></a></li>`).join('')+'</ol>';
+const thumbs={};
+for(const b of bookOrder){const d=await imageSize(new URL('assets/thumbs/'+b+'.webp',root));thumbs[b]={src:'/assets/thumbs/'+b+'.webp',w:d.width,h:d.height};}
+const thumbImg=b=>`<span class="pi-cover"><img src="${thumbs[b].src}" width="${thumbs[b].w}" height="${thumbs[b].h}" alt="" loading="lazy" decoding="async"></span>`;
+const postList=list=>'<ol class="post-index">'+list.map(p=>`<li><a href="${postUrl(p)}">${thumbImg(p.book)}<span class="pi-series">${esc(seriesLabel(p))}</span><span class="pi-title">${esc(p.title)}</span><span class="pi-desc">${esc(p.desc)}</span></a></li>`).join('')+'</ol>';
 const itemList=list=>({'@type':'ItemList',itemListElement:list.map((p,i)=>({'@type':'ListItem',position:i+1,url:abs(postUrl(p)),name:p.title}))});
 
 function indexPage(){
@@ -224,7 +227,7 @@ ${crumbs([['스피커스','/'],['출판사 소개','']])}
 </div>
 <figure class="about-hero"><img src="/assets/about-desk.webp" width="1280" height="720" alt="햇빛이 비스듬히 드는 흰 종이 위에 표지가 빈 검은 책 네 권과 반으로 접은 주황색 종이, 가장자리가 거친 교정지 묶음이 놓인 책상" fetchpriority="high"></figure>
 <div class="shell about-body">
-<section class="about-intro" aria-label="스피커스에 대하여">${about.intro.map(p=>'<p>'+esc(p)+'</p>').join('')}</section>
+<section class="about-intro" aria-label="스피커스에 대하여">${about.intro.map(([h,p])=>'<div><h2>'+esc(h)+'</h2><p>'+esc(p)+'</p></div>').join('')}</section>
 <section class="about-books" aria-labelledby="ab-books"><h2 id="ab-books">지금까지 낸 책</h2><ul class="ab-books">${bookRows}</ul></section>
 <section class="about-rules" aria-labelledby="ab-rules">
 <figure class="about-side"><img src="/assets/about-edges.webp" width="632" height="648" alt="어두운 배경 앞, 검은 표지 아래로 미색 책장 단면이 겹겹이 보이고 주황색 가름끈이 늘어진 책 모서리" loading="lazy"></figure>
@@ -280,7 +283,7 @@ await writeFile(new URL('llms.txt',root),[
   '## 참고','- [출판사 소개]('+abs('/about')+'): '+about.desc,'- [자주 묻는 질문]('+abs('/faq')+'): 구매처, 미리보기, 강의, 원고·강연 문의','- [문의하기]('+abs('/contact')+'): 메일 '+CONTACT_EMAIL+' 또는 웹 문의 양식','- [기술 블로그 전체]('+abs('/blog')+')','- [사이트맵]('+abs('/sitemap.xml')+')','- [유튜브 당근대장 AIUX Life](https://www.youtube.com/@PMLife-e5e)',''].join('\n'));
 
 // SPA의 기술 블로그 목록 갱신
-const list='/* BLOG-LIST:START (build-blog.mjs가 생성) */\nconst blogPosts = '+JSON.stringify(ordered.map(p=>({slug:p.slug,title:p.title,lead:seriesLabel(p)+' · '+p.desc,href:postUrl(p)})))+';\n/* BLOG-LIST:END */';
+const list='/* BLOG-LIST:START (build-blog.mjs가 생성) */\nconst blogPosts = '+JSON.stringify(ordered.map(p=>({slug:p.slug,title:p.title,lead:seriesLabel(p)+' · '+p.desc,href:postUrl(p),cover:thumbs[p.book]})))+';\n/* BLOG-LIST:END */';
 const marked=/\/\* BLOG-LIST:START[\s\S]*?BLOG-LIST:END \*\//;
 assertMarker: if(!marked.test(app)) throw new Error('app.js BLOG-LIST marker missing');
 await writeFile(new URL('app.js',root),app.replace(marked,list));
