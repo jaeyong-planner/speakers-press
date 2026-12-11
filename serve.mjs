@@ -2,7 +2,7 @@ import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
-const types={'/index.html':'text/html','/styles.css':'text/css','/app.js':'text/javascript'};
+const types={'/index.html':'text/html','/styles.css':'text/css','/app.js':'text/javascript','/assets/cover-ai-service-planning.jpg':'image/jpeg','/assets/cover-built-anyway.jpg':'image/jpeg'};
 export function start(port=4173){
   const server=http.createServer(async(req,res)=>{
     const path=req.url.split('?')[0];
@@ -12,7 +12,7 @@ export function start(port=4173){
     if(!['GET','HEAD'].includes(req.method)){res.writeHead(405,{Allow:'GET, HEAD'}).end();return;}
     try{
       const bytes=await readFile(new URL('.'+file,import.meta.url));
-      res.writeHead(200,{'Content-Type':types[file]+'; charset=utf-8','X-Content-Type-Options':'nosniff'}).end(req.method==='HEAD'?undefined:bytes);
+      res.writeHead(200,{'Content-Type':types[file]+(types[file].startsWith('image')?'':'; charset=utf-8'),'X-Content-Type-Options':'nosniff'}).end(req.method==='HEAD'?undefined:bytes);
     }catch{res.writeHead(500).end('Unable to read site file');}
   });
   return server.listen(port,'127.0.0.1');

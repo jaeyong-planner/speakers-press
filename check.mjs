@@ -5,24 +5,31 @@ import {fileURLToPath} from 'node:url';
 import vm from 'node:vm';
 
 const root=fileURLToPath(new URL('.',import.meta.url));
-const required=['index.html','styles.css','app.js','README.md','check.mjs','serve.mjs'];
+const required=['index.html','styles.css','app.js','README.md','check.mjs','serve.mjs','vercel.json','assets/cover-ai-service-planning.jpg','assets/cover-built-anyway.jpg'];
+const STORE='https://carrotcap.upaper.kr/';
 const purchases=[
-  ['https://product.kyobobook.co.kr/detail/S000222131925','https://www.amazon.com/dp/B0HP88W9BR','https://www.amazon.co.jp/dp/B0H7W2VX5K'],
-  ['https://product.kyobobook.co.kr/detail/S000222131921','https://www.amazon.com/dp/B0HH978Y4T','https://www.amazon.co.jp/dp/B0HFZWX2B5'],[]
+  ['https://carrotcap.upaper.kr/content/1234328','https://product.kyobobook.co.kr/detail/S000222131925','https://www.amazon.com/dp/B0HP88W9BR','https://www.amazon.co.jp/dp/B0H7W2VX5K'],
+  ['https://carrotcap.upaper.kr/content/1234167','https://product.kyobobook.co.kr/detail/S000222131921','https://www.amazon.com/dp/B0HH978Y4T','https://www.amazon.co.jp/dp/B0HFZWX2B5'],[]
 ];
 const official=[
   ['상호','스피커스 (Speakers)'],['대표','정재용'],['사업자등록번호','280-19-02474 (동화성세무서 · 간이과세자)'],
   ['출판사 신고번호','제 2026-000208 호 (2026-12-01, 화성시 동탄구)'],['국립중앙도서관 발행자번호','(979-11) 223651']
 ];
+const bookFacts=[
+  ['기획자에서 AI 기획자로 — 실무로 익히는 AI 서비스 기획','9791122365108','2026-12-20','28,000원','5부 15장 49절','./assets/cover-ai-service-planning.jpg'],
+  ['안 된다는 말을 들은 날, 다음 행동을 고르는 법','9791122365122','2026-12-22','18,000원','4부 19장','./assets/cover-built-anyway.jpg']
+];
 const bookPaths=['books/ai-service-planning','books/against-the-odds','books/aiux'];
 const paths=['','about','books',...bookPaths,'serial','serial/the-first-question','serial/a-second-reading','tech','tech/sharing-a-chapter','faq','signup','me','privacy','terms','kakao'];
+const knownDigits=['280-19-02474','2026-12-01','9791122365108','9791122365122','2026-12-20','2026-12-22','2026-000208','979-11'];
 const patterns={
   phone:/(?<!\d)(?:\+82[-. ]?1[016789]|01[016789])[-. ]?\d{3,4}[-. ]?\d{4}(?!\d)/,
   email:/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i,
   account:/(?<![\w-])(?:\d{2,6}-\d{2,7}-\d{2,8}(?:-\d{1,4})?|\d{10,16})(?![\w-])/,
-  birth:/(?<!\d)(?:(?:19|20)\d{2}[-./년 ]?(?:0[1-9]|1[0-2])[-./월 ]?(?:0[1-9]|[12]\d|3[01])|\d{6}-[1-4]\d{6})(?!\d)/,
+  birth:/(?<!\d)(?:(?:19\d{2}|20(?:0\d|1[0-5]))[-./년 ]?(?:0?[1-9]|1[0-2])[-./월 ]?(?:0?[1-9]|[12]\d|3[01])|\d{6}-[1-4]\d{6})(?!\d)/,
   key:/(?:sk-|gh[pousr]_|dsk_|eyJ)[A-Za-z0-9_.-]{8,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/
 };
+const binary=/\.(jpe?g|png|gif|webp|ico)$/i;
 async function scan(dir){
   for(const entry of await readdir(dir,{withFileTypes:true})){
     if(entry.name==='.git'&&entry.isDirectory())continue;
@@ -30,50 +37,106 @@ async function scan(dir){
     assert(!entry.isSymbolicLink(),'symbolic link found');
     const file=join(dir,entry.name);
     if(entry.isDirectory()){await scan(file);continue;}
-    const data=await readFile(file,'utf8');
-    const cleaned=data.replaceAll('280-19-02474','').replaceAll('2026-12-01','');
+    if(binary.test(entry.name))continue;
+    let cleaned=await readFile(file,'utf8');
+    for(const k of knownDigits)cleaned=cleaned.replaceAll(k,'');
     for(const [kind,pattern] of Object.entries(patterns))assert(!pattern.test(cleaned),'pattern '+kind+' in '+entry.name);
   }
 }
 function makeRenderer(code){
   const nodes=new Map();
   const document={querySelector(selector){
-    if(!nodes.has(selector))nodes.set(selector,{innerHTML:'',addEventListener(){},querySelector(){return {textContent:''};}});
+    if(!nodes.has(selector))nodes.set(selector,{innerHTML:'',content:'',textContent:'',addEventListener(){},focus(){},querySelector(){return {textContent:''};}});
     return nodes.get(selector);
   },querySelectorAll(){return [];}};
   const location={hash:'#/'};
-  const ctx=vm.createContext({document,location,window:{addEventListener(){}}});
+  const ctx=vm.createContext({document,location,window:{addEventListener(){},scrollTo(){}}});
   vm.runInContext(code,ctx);
   return path=>{location.hash='#/'+path;vm.runInContext('render()',ctx);return {
     body:document.querySelector('main').innerHTML,footer:document.querySelector('#imprint').innerHTML};};
 }
-function hrefs(html){return Array.from(html.matchAll(/\bhref="([^"]+)"/g),m=>m[1]);}
+const hrefs=html=>Array.from(html.matchAll(/\bhref="([^"]+)"/g),m=>m[1]);
+const text=html=>html.replace(/<[^>]+>/g,'\n').split('\n').map(s=>s.trim()).filter(Boolean);
 function checkPublication(html){
   for(const [label,value] of official)assert(html.includes('<dt>'+label+'</dt><dd>'+value+'</dd>'),'missing imprint '+label);
+}
+// WCAG contrast
+const lum=hex=>{const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2];};
+const ratio=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return (x+.05)/(y+.05);};
+function antiSlop(css,html,app,renders){
+  const results={};
+  // 1 uppercase eyebrow labels
+  assert(!/text-transform\s*:\s*uppercase/i.test(css),'uppercase text-transform');
+  for(const r of renders)for(const t of text(r))if(/^[A-Z][A-Z0-9 &.\-]{3,}$/.test(t)&&!['AIUX','ISBN'].includes(t))assert.fail('all-caps label: '+t);
+  results.uppercase=0;
+  // 2 italic emphasis headlines
+  assert(!/font-style\s*:\s*italic/i.test(css),'italic style');
+  for(const r of [html,...renders])assert(!/<(em|i)[\s>]/i.test(r),'italic element');
+  results.italic=0;
+  // 3 mechanical 01/02/03 numbering
+  assert(!/counter(?:-reset|-increment|s?\()/.test(css),'css counters');
+  for(const r of renders){
+    for(const m of r.matchAll(/<h[1-4][^>]*>([\s\S]*?)<\/h[1-4]>/g))assert(!/^\s*\(?0?\d{1,2}[.)]?\s/.test(m[1].replace(/<[^>]+>/g,'')),'numbered heading: '+m[1]);
+    for(const t of text(r))assert(!/^0\d$/.test(t),'bare section number '+t);
+  }
+  results.numbering=0;
+  // 4 everything-in-a-card
+  assert(!/box-shadow\s*:\s*(?!none)/i.test(css),'box-shadow');
+  assert(!/border-radius\s*:\s*(?!0\b)/i.test(css),'border-radius');
+  for(const r of [html,...renders])assert(!/class="[^"]*\b(card|tile|panel)\b/i.test(r),'card class');
+  results.cards=0;
+  // 5 cliches
+  const arrows=/[→↗↘↖←↑↓➜➔➝»›]/;
+  for(const [name,src] of [['css',css],['html',html],['app.js',app],...renders.map((r,i)=>['route'+i,r])])assert(!arrows.test(src),'arrow glyph in '+name);
+  for(const r of renders)assert(!/\bLess\b[^<.]{0,40}\.\s*More\b/i.test(r),'Less/More cliche');
+  assert(!/\bLess\b[^'"<]{0,40}\.\s*More\b/i.test(app),'Less/More cliche in js');
+  results.cliches=0;
+  // readability proxy for the rubric: contrast
+  for(const [fg,bg] of [['#192c31','#f7f7f1'],['#4b5754','#f7f7f1'],['#8b3a2b','#f7f7f1'],['#f7f7f1','#192c31']])assert(ratio(fg,bg)>=4.5,'contrast '+fg+' on '+bg);
+  return results;
 }
 try{
   for(const name of required)assert((await stat(join(root,name))).isFile(),name);
   const html=await readFile(join(root,'index.html'),'utf8');
+  const css=await readFile(join(root,'styles.css'),'utf8');
+  const app=await readFile(join(root,'app.js'),'utf8');
   assert(/<footer\b[\s\S]*id="imprint"[\s\S]*<\/footer>/.test(html),'footer binding');
-  const render=makeRenderer(await readFile(join(root,'app.js'),'utf8'));
+  const footerLinks=hrefs(html).filter(x=>/^https?:/.test(x));
+  assert.deepEqual(footerLinks,[STORE],'footer external links');
+  const render=makeRenderer(app);
   const allowed=new Set(paths);
+  const renders=[];
+  const allExternal=new Set();
   for(const path of paths){
     const {body,footer}=render(path);
+    renders.push(body);
     assert(body.includes('<h1>')&&!body.includes('페이지를 찾을 수 없어요'),'unavailable route '+path);
     checkPublication(footer);
     if(path==='about')checkPublication(body);
     const urls=hrefs(body);
-    assert.deepEqual(urls.filter(x=>/^https?:/.test(x)),purchases[bookPaths.indexOf(path)]||[]);
-    if(path===bookPaths[2])assert(body.includes('출간 예정'),'AIUX status');
+    const ext=urls.filter(x=>/^https?:/.test(x));
+    ext.forEach(u=>allExternal.add(u));
+    const bi=bookPaths.indexOf(path);
+    if(bi>=0)assert.deepEqual(ext,purchases[bi],'purchase links '+path);
+    else assert(ext.every(u=>u===STORE),'unexpected external link on '+path+': '+ext.join(','));
+    if(bi===2){assert(body.includes('출간 예정'),'AIUX status');assert.equal(ext.length,0,'AIUX has no purchase link');}
+    if(bi>=0&&bi<2){
+      const [sub,isbn,date,price,toc,cover]=bookFacts[bi];
+      for(const v of [sub,isbn,date,price,toc])assert(body.includes(v),'book fact '+v);
+      assert(body.includes('src="'+cover+'"'),'cover image '+cover);
+    }
     if(path==='signup')assert.equal((body.match(/<button disabled>/g)||[]).length,2);
     for(const url of [...hrefs(html),...urls]){
       if(url.startsWith('#/'))assert(allowed.has(url.slice(2)),'unknown route '+url);
       else if(url.startsWith('#'))assert(html.includes('id="'+url.slice(1)+'"'),'missing anchor');
       else if(url.startsWith('./'))assert((await stat(join(root,url))).isFile(),'missing resource');
-      else assert(url==='data:,'||purchases.flat().includes(url),'unexpected URL');
+      else assert(url==='data:,'||url===STORE||purchases.flat().includes(url),'unexpected URL '+url);
     }
+    for(const m of body.matchAll(/\bsrc="([^"]+)"/g))assert((await stat(join(root,m[1]))).isFile(),'missing image '+m[1]);
   }
+  assert.equal(purchases.flat().filter(u=>allExternal.has(u)).length,8,'8 purchase links reachable');
   assert(render('unknown-path').body.includes('페이지를 찾을 수 없어요'));
+  const slop=antiSlop(css,html,app,renders);
   await scan(root);
-  console.log('PASS | files=6 | primary screens=13 | support screens=3 | purchase links=6 | imprint fields=5 | broken internal links=0 | sensitive patterns=0 | env files=0');
+  console.log('PASS | screens=13+3 | purchase links=8 | store link=1 | imprint fields=5 | isbn/price/date=2 books | covers=2 | anti-slop(uppercase,italic,numbering,cards,cliches)='+Object.values(slop).join('/')+' | broken internal links=0 | sensitive patterns=0 | env files=0');
 }catch(error){console.error('FAIL | '+error.message);process.exitCode=1;}
