@@ -19,6 +19,12 @@ const bookFacts=[
   ['기획자에서 AI 기획자로 — 실무로 익히는 AI 서비스 기획','9791122365108','2026-12-20','28,000원','5부 15장 49절','./assets/cover-ai-service-planning.jpg'],
   ['안 된다는 말을 들은 날, 다음 행동을 고르는 법','9791122365122','2026-12-22','18,000원','4부 19장','./assets/cover-built-anyway.jpg']
 ];
+const lectureLinks=[
+  ['https://www.youtube.com/playlist?list=PLT1SUMny2tbw','https://www.youtube.com/playlist?list=PLFVfkgH1w568','https://www.youtube.com/playlist?list=PLRX9p_vQIuco'],
+  ['https://www.youtube.com/playlist?list=PLZFtdgVr4CfQ','https://www.youtube.com/playlist?list=PLEpiYNOFW7xk','https://www.youtube.com/playlist?list=PLeuBhFdbjHR8'],
+  ['https://www.youtube.com/@PMLife-e5e'],
+  ['https://www.youtube.com/@PMLife-e5e']
+];
 const bookPaths=['books/ai-service-planning','books/against-the-odds','books/aiux','books/vlam'];
 const paths=['','about','books',...bookPaths,'serial','serial/the-first-question','serial/a-second-reading','tech','tech/sharing-a-chapter','faq','signup','me','privacy','terms','kakao'];
 const knownDigits=['2026-12-11','280-19-02474','2026-12-01','9791122365108','9791122365122','2026-12-20','2026-12-22','2026-000208','979-11'];
@@ -117,10 +123,17 @@ try{
     const ext=urls.filter(x=>/^https?:/.test(x));
     ext.forEach(u=>allExternal.add(u));
     const bi=bookPaths.indexOf(path);
-    if(bi>=0)assert.deepEqual(ext,purchases[bi],'purchase links '+path);
+    if(bi>=0){
+      const lec=lectureLinks[bi];
+      assert.deepEqual(ext.filter(x=>purchases[bi].includes(x)),purchases[bi],'purchase links '+path);
+      assert.deepEqual(ext.filter(x=>!purchases[bi].includes(x)),lec,'lecture links '+path);
+      assert(ext.every(x=>purchases[bi].includes(x)||lec.includes(x)),'unexpected external link '+path);
+      assert(body.includes('data-lectures=')&&body.includes('동영상 강의'),'lecture section '+path);
+      for(const x of lec)assert(/^https:\/\/www\.youtube\.com\/(playlist\?list=PL[A-Za-z0-9_-]{11}|@PMLife-e5e)$/.test(x),'lecture url shape '+x);
+    }
     else assert(ext.every(u=>u===STORE),'unexpected external link on '+path+': '+ext.join(','));
-    if(bi===2){assert(body.includes('출간 예정'),'AIUX status');assert.equal(ext.length,0,'AIUX has no purchase link');assert(body.includes('src="./assets/cover-aiux.jpg"'),'AIUX cover');}
-    if(bi===3){assert.equal(ext.length,0,'VLAM has no purchase link');for(const v of ['보는 AI에서 행동하는 서비스까지','2026-12-11','28,000원','6부 18장, 부록 4종','src="./assets/cover-vlam.jpg"'])assert(body.includes(v),'VLAM fact '+v);}
+    if(bi===2){assert(body.includes('출간 예정'),'AIUX status');assert.equal(ext.filter(x=>!lectureLinks[2].includes(x)).length,0,'AIUX has no purchase link');assert(body.includes('src="./assets/cover-aiux.jpg"'),'AIUX cover');}
+    if(bi===3){assert.equal(ext.filter(x=>!lectureLinks[3].includes(x)).length,0,'VLAM has no purchase link');for(const v of ['보는 AI에서 행동하는 서비스까지','2026-12-11','28,000원','6부 18장, 부록 4종','src="./assets/cover-vlam.jpg"'])assert(body.includes(v),'VLAM fact '+v);}
     if(bi>=0&&bi<2){
       const [sub,isbn,date,price,toc,cover]=bookFacts[bi];
       for(const v of [sub,isbn,date,price,toc])assert(body.includes(v),'book fact '+v);
@@ -131,7 +144,7 @@ try{
       if(url.startsWith('#/'))assert(allowed.has(url.slice(2)),'unknown route '+url);
       else if(url.startsWith('#'))assert(html.includes('id="'+url.slice(1)+'"'),'missing anchor');
       else if(url.startsWith('./'))assert((await stat(join(root,url))).isFile(),'missing resource');
-      else assert(url==='data:,'||url===STORE||purchases.flat().includes(url),'unexpected URL '+url);
+      else assert(url==='data:,'||url===STORE||purchases.flat().includes(url)||lectureLinks.flat().includes(url),'unexpected URL '+url);
     }
     for(const m of body.matchAll(/\bsrc="([^"]+)"/g))assert((await stat(join(root,m[1]))).isFile(),'missing image '+m[1]);
   }

@@ -214,3 +214,14 @@ footer dt{color:var(--ink);font-weight:700}
   .pv-strip button{width:34px;height:34px}
   .preview{margin-top:64px}
 }
+
+/* lecture links */
+.lectures{margin-top:88px;padding-top:40px;border-top:1px solid var(--bone);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px 64px}
+.lectures .sub{margin:0 0 18px}
+.lec-intro{margin:0;max-width:34em;line-height:1.8}
+.lec-links{list-style:none;margin:0;padding:0;align-self:end}
+.lec-links li{border-top:1px solid var(--rule)}
+.lec-links li:last-child{border-bottom:1px solid var(--rule)}
+.lec-links a{display:block;padding:16px 0;font:700 clamp(19px,1.7vw,24px)/1.4 var(--serif);color:var(--bone);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;text-decoration-color:var(--orange);transition:color .2s,padding-left .25s}
+.lec-links a:hover{color:var(--orange);padding-left:10px}
+@media(max-width:860px){.lectures{grid-template-columns:1fr;margin-top:64px;gap:8px}.lec-links{margin-top:18px}}

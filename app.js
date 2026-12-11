@@ -79,7 +79,19 @@ function bookPage(book){
   const buy = book.stores.length ? '<h2 class="sub">서점에서 보기</h2><ul class="buy">'+book.stores.map(([n,u])=>'<li>'+ext(u,n,'ul')+'</li>').join('')+'</ul><p class="note">가격과 구매 조건은 각 서점 페이지의 안내를 따릅니다.</p>' : (book.slug==='aiux'?'<p class="status">출간 예정</p>':'')+(book.pending?'<p class="note pending">'+book.pending+'</p>':'');
   const toc = book.slug==='vlam' ? tocHTML(vlamToc) : book.slug==='aiux' ? tocHTML(aiuxToc)+'<p class="note">차례는 블루개정판 원고 기준이며 출간 전에 바뀔 수 있습니다.</p>' : '';
   const content = '<div class="detail"><figure class="detail-cover">'+coverImg(book,'cover')+'</figure><div class="detail-text">'+(book.subtitle?'<p class="sub-title">'+book.subtitle+'</p>':'')+'<p class="lede">'+book.intro+'</p>'+facts+buy+(book.stores.length?'<details><summary>정오표 안내</summary><p>정오표 공개 준비 중</p></details>':'')+toc+'</div></div>';
-  return page(book.title,content+previewHTML(book),backTo('books','도서'),'detail-page');
+  return page(book.title,content+lecturesHTML(book)+previewHTML(book),backTo('books','도서'),'detail-page');
+}
+const YT='https://www.youtube.com/playlist?list=';
+const YT_CHANNEL='https://www.youtube.com/@PMLife-e5e';
+const lectures={
+  'ai-service-planning':{intro:'당근대장 AIUX Life 채널에서 『AI 서비스 기획』의 내용을 절 단위 강의로 풀어 한국어, 영어, 일본어로 연재합니다. 코딩을 몰라도 따라올 수 있게 들어가며부터 시작해 책의 차례를 따라 이어집니다.',links:[[YT+'PLT1SUMny2tbw','AI 서비스 기획 한국어 강의'],[YT+'PLFVfkgH1w568','AI Service Planning 영어 강의'],[YT+'PLRX9p_vQIuco','AIサービス企画 일본어 강의']]},
+  'against-the-odds':{intro:'당근대장 AIUX Life 채널에서 『세상이 안 된다고 한 사람들』의 이야기를 장마다 한 편씩 들려드립니다. 한국어 강의와 함께 영어판 『Built Anyway』, 일본어판의 강의도 볼 수 있습니다.',links:[[YT+'PLZFtdgVr4CfQ','세상이 안 된다고 한 사람들 한국어 강의'],[YT+'PLEpiYNOFW7xk','Built Anyway 영어 강의'],[YT+'PLeuBhFdbjHR8','「無理だ」と言われ続けた人たち 일본어 강의']]},
+  'aiux':{intro:'『AIUX』 동영상 강의는 연재 예정입니다. 강의가 공개되면 당근대장 AIUX Life 채널과 이 페이지에서 안내합니다.',links:[[YT_CHANNEL,'당근대장 AIUX Life 유튜브 채널']]},
+  'vlam':{intro:'『VLAM 서비스 구축』 동영상 강의는 연재 예정입니다. 강의가 공개되면 당근대장 AIUX Life 채널과 이 페이지에서 안내합니다.',links:[[YT_CHANNEL,'당근대장 AIUX Life 유튜브 채널']]}
+};
+function lecturesHTML(book){
+  const l=lectures[book.slug]; if(!l) return '';
+  return '<section class="lectures" data-lectures="'+book.slug+'" aria-label="『'+book.title+'』 동영상 강의"><div class="lec-head"><h2 class="sub">동영상 강의</h2><p class="lec-intro">'+l.intro+'</p></div><ul class="lec-links">'+l.links.map(([u,n])=>'<li>'+ext(u,n,'ul')+'</li>').join('')+'</ul></section>';
 }
 const PREVIEW_PAGES = 10;
 const previewSrc = (slug,i) => './assets/previews/'+slug+'/p'+String(i).padStart(2,'0')+'.webp';
