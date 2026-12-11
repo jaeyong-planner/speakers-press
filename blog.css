@@ -125,3 +125,78 @@
 footer .footnote a{text-decoration:underline;text-underline-offset:.28em}
 @media(max-width:860px){.contact-grid{grid-template-columns:1fr;gap:56px;margin-top:40px}}
 .file-chosen[hidden],.field-err[hidden]{display:none}
+
+/* 출판사 소개 */
+.about-top{padding-bottom:40px;min-height:0}
+.about-lede{font:400 clamp(24px,2.7vw,36px)/1.5 var(--serif);letter-spacing:-.02em;color:var(--bone);max-width:24em;margin:28px 0 0}
+.about-hero{margin:0 auto;width:min(1320px,calc(100% - 112px))}
+.about-hero img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.about-body{padding:72px 0 112px}
+.about-intro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 64px;padding-bottom:72px;border-bottom:1px solid var(--rule)}
+.about-intro p{margin:0;font-size:17px;line-height:1.85;color:#dcd7cd}
+.about-intro p:first-child::first-line{color:var(--bone);font-weight:700}
+.about-page section>h2,.about-rules h2{font-size:clamp(28px,3vw,40px);letter-spacing:-.03em;margin:0 0 14px}
+.about-page .qa{font:400 17px/1.7 var(--sans);color:var(--bone-dim);margin:0 0 28px;max-width:36em}
+.about-books{padding:72px 0;border-bottom:1px solid var(--rule)}
+.ab-books{list-style:none;margin:28px 0 0;padding:0;border-top:1px solid var(--bone)}
+.ab-books li{border-bottom:1px solid var(--rule)}
+.ab-books a{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr) minmax(0,2fr);gap:8px 40px;align-items:baseline;padding:22px 0;transition:padding-left .3s,color .2s}
+.ab-books a:hover{padding-left:10px}
+.ab-books a:hover .ab-book-title{color:var(--orange)}
+.ab-book-title{font:700 24px/1.3 var(--serif);letter-spacing:-.02em}
+.ab-book-sub{color:var(--bone-dim);font-size:15px}
+.ab-book-status{font-size:14px;color:var(--orange);text-align:right}
+.about-rules{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px 96px;align-items:center;padding:72px 0;border-bottom:1px solid var(--rule)}
+.about-side{margin:0}
+.about-side img{display:block;width:100%;height:auto}
+.ab-rules{margin:0;border-top:1px solid var(--bone)}
+.ab-rules div{padding:18px 0;border-bottom:1px solid var(--rule)}
+.ab-rules dt{font:700 20px/1.4 var(--serif);color:var(--bone);margin-bottom:6px}
+.ab-rules dd{margin:0;color:#dcd7cd;font-size:15.5px}
+.about-channels{padding:72px 0;border-bottom:1px solid var(--rule)}
+.ab-channels{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 32px}
+.ab-channels a{display:block;border-top:2px solid var(--bone);padding:16px 0 8px;transition:border-color .25s}
+.ab-channels a:hover{border-top-color:var(--orange)}
+.ab-channels a:hover .ab-ch-t{color:var(--orange)}
+.ab-ch-t{display:block;font:700 20px/1.35 var(--serif);margin-bottom:8px}
+.ab-ch-d{display:block;color:var(--bone-dim);font-size:15px}
+.about-imprint{padding-top:72px}
+.about-imprint .facts{max-width:none}
+.about-imprint a{text-decoration:underline;text-underline-offset:.28em}
+.about-imprint a:hover{color:var(--orange)}
+
+/* 자주 묻는 질문 */
+.faq-page .lede a{color:var(--orange);text-decoration:underline;text-underline-offset:.28em}
+.faq-jump ul{list-style:none;margin:40px 0 0;padding:14px 0;display:flex;flex-wrap:wrap;gap:10px 28px;border-top:1px solid var(--bone);border-bottom:1px solid var(--rule)}
+.faq-jump a{font:700 16px/1.4 var(--serif);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:.3em;transition:color .2s,text-decoration-color .2s}
+.faq-jump a:hover{color:var(--orange);text-decoration-color:var(--orange)}
+.faq-group{max-width:52em;padding-top:64px;scroll-margin-top:24px}
+.faq-group h2{font-size:clamp(26px,2.6vw,34px);letter-spacing:-.025em;margin:0 0 16px}
+.faq-group details{border-top:1px solid var(--rule);padding:0}
+.faq-group details:last-of-type{border-bottom:1px solid var(--rule)}
+.faq-group summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:24px;align-items:baseline;padding:20px 0;font:700 19px/1.5 var(--serif);letter-spacing:-.015em;transition:color .2s}
+.faq-group summary::-webkit-details-marker{display:none}
+.faq-group summary::after{content:"+";font:400 24px/1 var(--sans);color:var(--orange);flex:none;transition:transform .25s}
+.faq-group details[open] summary::after{transform:rotate(45deg)}
+.faq-group summary:hover{color:var(--orange)}
+.faq-group details p{margin:0;padding:0 48px 24px 0;color:#dcd7cd;font-size:16px;line-height:1.8}
+.faq-group details a{color:var(--orange);text-decoration:underline;text-underline-offset:.28em}
+.faq-more{margin-top:56px;color:var(--bone-dim);font-size:15px}
+.faq-more a{text-decoration:underline;text-underline-offset:.28em}
+.faq-more a:hover{color:var(--orange)}
+@media(max-width:960px){
+  .ab-channels{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 24px}
+  .about-rules{grid-template-columns:1fr;gap:40px}
+  .about-side{max-width:420px}
+}
+@media(max-width:860px){
+  .about-hero{width:100%}
+  .about-intro{grid-template-columns:1fr}
+  .about-body{padding:48px 0 80px}
+  .about-intro{padding-bottom:48px}.about-books,.about-rules,.about-channels{padding:48px 0}.about-imprint{padding-top:48px}
+  .ab-books a{grid-template-columns:1fr;gap:4px}
+  .ab-book-status{text-align:left}
+  .ab-channels{grid-template-columns:1fr}
+  .faq-group details p{padding-right:0}
+  .faq-group summary{font-size:17.5px}
+}

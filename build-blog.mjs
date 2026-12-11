@@ -5,6 +5,7 @@ import {readFile,writeFile,mkdir,rm} from 'node:fs/promises';
 import {imageSize} from './blog-src/image-size.mjs';
 import vm from 'node:vm';
 import {SITE,PUBLISHED,books as blogBooks,bookOrder,posts} from './blog-src/posts.mjs';
+import {about,faqGroups} from './blog-src/site-pages.mjs';
 
 const root=new URL('.',import.meta.url);
 const app=await readFile(new URL('app.js',root),'utf8');
@@ -30,7 +31,7 @@ const bookLD=b=>{const c=catalog[b];return {'@type':'Book','@id':abs(bookUrl(b))
 const crumbsLD=list=>({'@type':'BreadcrumbList',itemListElement:list.map(([name,url],i)=>({'@type':'ListItem',position:i+1,name,item:abs(url)}))});
 const ld=obj=>'<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org',...obj}).replace(/</g,'\\u003c')+'</script>';
 
-const navItems=[['/#/books','도서',''],['/#/serial','연재',''],['/blog','기술 블로그','blog'],['/#/about','출판사 소개',''],['/#/faq','FAQ',''],['/contact','문의','contact']];
+const navItems=[['/#/books','도서',''],['/#/serial','연재',''],['/blog','기술 블로그','blog'],['/about','출판사 소개','about'],['/faq','FAQ','faq'],['/contact','문의','contact']];
 function shell({title,desc,path,type='website',image,jsonld,body,current,extraHead}){
   return `<!doctype html>
 <html lang="ko">
@@ -212,23 +213,71 @@ ${crumbs([['스피커스','/'],['문의','']])}
     jsonld:[{'@type':'ContactPage',name:'스피커스 출판사 문의',url:abs('/contact'),inLanguage:'ko',about:{...publisher,email:CONTACT_EMAIL,contactPoint:{'@type':'ContactPoint',contactType:'customer support',email:CONTACT_EMAIL,availableLanguage:['ko']}}},crumbsLD([['스피커스','/'],['문의','/contact']])]});
 }
 
+const linkEmail=t=>esc(t).replace(CONTACT_EMAIL,'<a href="mailto:'+CONTACT_EMAIL+'">'+CONTACT_EMAIL+'</a>');
+function aboutPage(){
+  const bookRows=bookOrder.map(b=>{const c=catalog[b];return `<li><a href="${bookUrl(b)}"><span class="ab-book-title">『${esc(c.title)}』</span><span class="ab-book-sub">${esc(c.subtitle)}</span><span class="ab-book-status">${esc(c.status)}${c.date?' · '+esc(c.date):''}</span></a></li>`;}).join('');
+  const body=`<div class="about-page">
+<div class="shell page about-top">
+${crumbs([['스피커스','/'],['출판사 소개','']])}
+<h1>${about.title}</h1>
+<p class="about-lede">${esc(about.lede)}</p>
+</div>
+<figure class="about-hero"><img src="/assets/about-desk.webp" width="1280" height="720" alt="햇빛이 비스듬히 드는 흰 종이 위에 표지가 빈 검은 책 네 권과 반으로 접은 주황색 종이, 가장자리가 거친 교정지 묶음이 놓인 책상" fetchpriority="high"></figure>
+<div class="shell about-body">
+<section class="about-intro" aria-label="스피커스에 대하여">${about.intro.map(p=>'<p>'+esc(p)+'</p>').join('')}</section>
+<section class="about-books" aria-labelledby="ab-books"><h2 id="ab-books">지금까지 낸 책</h2><ul class="ab-books">${bookRows}</ul></section>
+<section class="about-rules" aria-labelledby="ab-rules">
+<figure class="about-side"><img src="/assets/about-edges.webp" width="632" height="648" alt="어두운 배경 앞, 검은 표지 아래로 미색 책장 단면이 겹겹이 보이고 주황색 가름끈이 늘어진 책 모서리" loading="lazy"></figure>
+<div><h2 id="ab-rules">${esc(about.rules.h)}</h2><p class="qa">${esc(about.rules.a)}</p>
+<dl class="ab-rules">${about.rules.items.map(([t,d])=>'<div><dt>'+esc(t)+'</dt><dd>'+esc(d)+'</dd></div>').join('')}</dl></div>
+</section>
+<section class="about-channels" aria-labelledby="ab-ch"><h2 id="ab-ch">${esc(about.channels.h)}</h2><p class="qa">${esc(about.channels.a)}</p>
+<ul class="ab-channels">${about.channels.items.map(([t,d,u])=>'<li><a href="'+u+'"><span class="ab-ch-t">'+esc(t)+'</span><span class="ab-ch-d">'+esc(d)+'</span></a></li>').join('')}</ul></section>
+<section class="about-imprint" aria-labelledby="ab-imp"><h2 id="ab-imp">판권과 연락처</h2>
+<dl class="facts">${imprint.map(([l,v])=>'<div><dt>'+l+'</dt><dd>'+v+'</dd></div>').join('')}<div><dt>문의</dt><dd><a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> · <a href="/contact">웹 문의 양식</a></dd></div></dl></section>
+</div>
+</div>`;
+  return shell({title:'출판사 소개 | 스피커스 출판사',desc:about.desc,path:'/about',image:'/assets/about-desk.webp',current:'about',body,
+    jsonld:[{'@type':'AboutPage',name:'스피커스 출판사 소개',url:abs('/about'),inLanguage:'ko',description:about.desc,primaryImageOfPage:abs('/assets/about-desk.webp'),
+      mainEntity:{...publisher,'@id':abs('/')+'#publisher',founder:author,email:CONTACT_EMAIL,foundingDate:'2026-12-01',foundingLocation:'경기도 화성시 동탄구',sameAs:['https://www.youtube.com/@PMLife-e5e','https://carrotcap.upaper.kr/'],
+        publishingPrinciples:abs('/about'),owns:bookOrder.map(b=>({'@type':'Book',name:catalog[b].title,url:abs(bookUrl(b))}))}},
+      crumbsLD([['스피커스','/'],['출판사 소개','/about']])]});
+}
+function faqPage(){
+  const all=faqGroups.flatMap(g=>g.items);
+  const desc='스피커스 출판사 자주 묻는 질문. 책과 출간 예정, 구매처와 미리보기, 기술 블로그와 유튜브 강의, 원고·강연·제휴 문의 방법을 정리했습니다.';
+  const body=`<div class="shell page faq-page">
+${crumbs([['스피커스','/'],['자주 묻는 질문','']])}
+<h1>자주 묻는 질문</h1>
+<p class="lede">찾는 답이 없으면 <a href="/contact">문의 양식</a>이나 <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>로 물어봐 주세요.</p>
+<nav class="faq-jump" aria-label="질문 묶음"><ul>${faqGroups.map((g,i)=>'<li><a href="#faq-g'+(i+1)+'">'+esc(g.h)+'</a></li>').join('')}</ul></nav>
+${faqGroups.map((g,i)=>`<section class="faq-group" id="faq-g${i+1}" aria-labelledby="faq-g${i+1}-h"><h2 id="faq-g${i+1}-h">${esc(g.h)}</h2>${g.items.map(([q,a])=>'<details><summary>'+esc(q)+'</summary><p>'+linkEmail(a)+'</p></details>').join('')}</section>`).join('\n')}
+<p class="faq-more"><a href="/about">출판사 소개</a> · <a href="/#/books">도서 목록</a> · <a href="/blog">기술 블로그</a> · <a href="/contact">문의하기</a></p>
+</div>`;
+  return shell({title:'자주 묻는 질문 | 스피커스 출판사',desc,path:'/faq',image:'/assets/about-desk.webp',current:'faq',body,
+    jsonld:[{'@type':'FAQPage',url:abs('/faq'),inLanguage:'ko',mainEntity:all.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))},crumbsLD([['스피커스','/'],['자주 묻는 질문','/faq']])]});
+}
+
 const out=async(path,html)=>{const dir=new URL('.'+path+'/',root);await mkdir(dir,{recursive:true});await writeFile(new URL('index.html',dir),html);};
 await rm(new URL('blog/',root),{recursive:true,force:true});
 await rm(new URL('books/',root),{recursive:true,force:true});
 await rm(new URL('contact/',root),{recursive:true,force:true});
 await out('/blog',indexPage());
 await out('/contact',contactPage());
+for(const d of ['about','faq'])await rm(new URL(d+'/',root),{recursive:true,force:true});
+await out('/about',aboutPage());
+await out('/faq',faqPage());
 for(const b of bookOrder){await out(seriesUrl(b),seriesPage(b));await out(bookUrl(b),bookPage(b));}
 for(const p of ordered)await out(postUrl(p),await postPage(p));
 
-const urls=['/','/contact','/blog',...bookOrder.map(seriesUrl),...bookOrder.map(bookUrl),...ordered.map(postUrl)];
+const urls=['/','/about','/faq','/contact','/blog',...bookOrder.map(seriesUrl),...bookOrder.map(bookUrl),...ordered.map(postUrl)];
 await writeFile(new URL('sitemap.xml',root),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+urls.map(u=>{const p=ordered.find(x=>postUrl(x)===u);return '  <url><loc>'+abs(u==='/'?'/':u)+'</loc><lastmod>'+PUBLISHED+'</lastmod>'+(p?p.figs.map(f=>'<image:image><image:loc>'+abs('/assets/blog/'+p.slug+'/'+f.file)+'</image:loc></image:image>').join(''):'')+'</url>';}).join('\n')+'\n</urlset>\n');
 await writeFile(new URL('robots.txt',root),['User-agent: *','Allow: /','','User-agent: GPTBot','Allow: /','','User-agent: OAI-SearchBot','Allow: /','','User-agent: ChatGPT-User','Allow: /','','User-agent: ClaudeBot','Allow: /','','User-agent: PerplexityBot','Allow: /','','User-agent: Google-Extended','Allow: /','','Sitemap: '+abs('/sitemap.xml'),''].join('\n'));
 await writeFile(new URL('llms.txt',root),[
   '# 스피커스 출판사 (Speakers)','','> 기술과 삶을 다루는 출판사입니다. 저자 정재용(Jaeyong Jeong, 당근대장)의 책 네 권과, 각 책의 핵심 내용을 연재 순서대로 요약한 기술 블로그를 냅니다. 블로그 글은 모두 출간본 본문에 근거하며 실제 본문 발췌 이미지를 함께 싣습니다.','',
   '## 도서',...bookOrder.map(b=>'- ['+catalog[b].title+']('+abs(bookUrl(b))+'): '+catalog[b].subtitle+(catalog[b].isbn?' (ISBN '+catalog[b].isbn+')':'')),'',
   '## 기술 블로그',...bookOrder.flatMap(b=>['','### '+blogBooks[b].title+' 연재',...ofBook(b).map(p=>'- ['+p.ep+'편 '+p.title+']('+abs(postUrl(p))+'): '+p.answer)]),'',
-  '## 참고','- [문의하기]('+abs('/contact')+'): 메일 '+CONTACT_EMAIL+' 또는 웹 문의 양식','- [기술 블로그 전체]('+abs('/blog')+')','- [사이트맵]('+abs('/sitemap.xml')+')','- [유튜브 당근대장 AIUX Life](https://www.youtube.com/@PMLife-e5e)',''].join('\n'));
+  '## 참고','- [출판사 소개]('+abs('/about')+'): '+about.desc,'- [자주 묻는 질문]('+abs('/faq')+'): 구매처, 미리보기, 강의, 원고·강연 문의','- [문의하기]('+abs('/contact')+'): 메일 '+CONTACT_EMAIL+' 또는 웹 문의 양식','- [기술 블로그 전체]('+abs('/blog')+')','- [사이트맵]('+abs('/sitemap.xml')+')','- [유튜브 당근대장 AIUX Life](https://www.youtube.com/@PMLife-e5e)',''].join('\n'));
 
 // SPA의 기술 블로그 목록 갱신
 const list='/* BLOG-LIST:START (build-blog.mjs가 생성) */\nconst blogPosts = '+JSON.stringify(ordered.map(p=>({slug:p.slug,title:p.title,lead:seriesLabel(p)+' · '+p.desc,href:postUrl(p)})))+';\n/* BLOG-LIST:END */';

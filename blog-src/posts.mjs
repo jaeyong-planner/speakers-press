@@ -1,6 +1,7 @@
 // 기술 블로그 원고. 모든 내용은 각 책의 출간본 내지 PDF에서 확인한 범위만 요약한다.
 // figs.page는 PDF 쪽 번호(인쇄 쪽 번호와 같거나 가까움), file은 assets/blog/<slug>/ 아래 파일명이다.
-export const SITE = 'https://speakers-press.vercel.app';
+// 사이트 대표 주소. spbk.kr은 Vercel 설정상 www.spbk.kr로 308 이동하므로 200을 돌려주는 www 주소를 쓴다.
+export const SITE = 'https://www.spbk.kr';
 export const PUBLISHED = '2026-12-11';
 export const books = {
   'ai-service-planning': {title:'AI 서비스 기획', subtitle:'기획자에서 AI 기획자로 — 실무로 익히는 AI 서비스 기획', isbn:'9791122365108', cover:'/assets/cover-ai-service-planning.jpg', series:'AI 서비스 기획 연재',

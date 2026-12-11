@@ -3,10 +3,10 @@ import {readdir,readFile,stat} from 'node:fs/promises';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import vm from 'node:vm';
-import {checkBlog,checkContact} from './check-blog.mjs';
+import {checkBlog,checkContact,checkSitePages} from './check-blog.mjs';
 
 const root=fileURLToPath(new URL('.',import.meta.url));
-const required=['contact.js','api/contact.js','docs/google-apps-script-contact.gs','docs/contact-setup.md','contact/index.html','blog.css','blog.js','build-blog.mjs','check-blog.mjs','blog-src/posts.mjs','robots.txt','sitemap.xml','llms.txt','blog/index.html','index.html','styles.css','app.js','README.md','check.mjs','serve.mjs','vercel.json','assets/cover-ai-service-planning.jpg','assets/cover-built-anyway.jpg','assets/cover-aiux.jpg','assets/cover-vlam.jpg','assets/fonts/gowun-batang-400.woff','assets/fonts/gowun-batang-700.woff','assets/fonts/pretendard-400.woff','assets/fonts/pretendard-700.woff'];
+const required=['about/index.html','faq/index.html','assets/about-desk.webp','assets/about-edges.webp','blog-src/site-pages.mjs','contact.js','api/contact.js','docs/google-apps-script-contact.gs','docs/contact-setup.md','contact/index.html','blog.css','blog.js','build-blog.mjs','check-blog.mjs','blog-src/posts.mjs','robots.txt','sitemap.xml','llms.txt','blog/index.html','index.html','styles.css','app.js','README.md','check.mjs','serve.mjs','vercel.json','assets/cover-ai-service-planning.jpg','assets/cover-built-anyway.jpg','assets/cover-aiux.jpg','assets/cover-vlam.jpg','assets/fonts/gowun-batang-400.woff','assets/fonts/gowun-batang-700.woff','assets/fonts/pretendard-400.woff','assets/fonts/pretendard-700.woff'];
 const STORE='https://carrotcap.upaper.kr/';
 const purchases=[
   ['https://carrotcap.upaper.kr/content/1234328','https://product.kyobobook.co.kr/detail/S000222131925','https://www.amazon.com/dp/B0HP88W9BR','https://www.amazon.co.jp/dp/B0H7W2VX5K'],
@@ -27,7 +27,7 @@ const lectureLinks=[
   ['https://www.youtube.com/@PMLife-e5e']
 ];
 const bookPaths=['books/ai-service-planning','books/against-the-odds','books/aiux','books/vlam'];
-const paths=['','about','books',...bookPaths,'serial','serial/the-first-question','serial/a-second-reading','tech','faq','signup','me','privacy','terms','kakao'];
+const paths=['','books',...bookPaths,'serial','serial/the-first-question','serial/a-second-reading','tech','signup','me','privacy','terms','kakao'];
 // 사용자가 공개 문의처로 지정한 주소 하나만 예외로 둔다. 다른 이메일은 모두 차단한다.
 const PUBLIC_EMAIL='good1621@gmail.com';
 const knownDigits=['2026-12-11','280-19-02474','2026-12-01','9791122365108','9791122365122','2026-12-20','2026-12-22','2026-000208','979-11'];
@@ -111,7 +111,8 @@ try{
   const css=await readFile(join(root,'styles.css'),'utf8');
   const app=await readFile(join(root,'app.js'),'utf8');
   assert(/<footer\b[\s\S]*id="imprint"[\s\S]*<\/footer>/.test(html),'footer binding');
-  const footerLinks=hrefs(html).filter(x=>/^https?:/.test(x));
+  const footerLinks=hrefs(html).filter(x=>/^https?:/.test(x)&&!x.startsWith('https://www.spbk.kr/'));
+  assert(html.includes('<link rel="canonical" href="https://www.spbk.kr/">'),'index canonical');
   assert.deepEqual(footerLinks,[STORE],'footer external links');
   const render=makeRenderer(app);
   const allowed=new Set(paths);
@@ -148,8 +149,8 @@ try{
       if(url.startsWith('#/'))assert(allowed.has(url.slice(2)),'unknown route '+url);
       else if(url.startsWith('#'))assert(html.includes('id="'+url.slice(1)+'"'),'missing anchor');
       else if(url.startsWith('./'))assert((await stat(join(root,url))).isFile(),'missing resource');
-      else if(/^\/(blog|books|contact)(\/|$)/.test(url))assert((await stat(join(root,url,'index.html'))).isFile(),'missing static page '+url);
-      else assert(url==='data:,'||url==='mailto:'+PUBLIC_EMAIL||url===STORE||purchases.flat().includes(url)||lectureLinks.flat().includes(url),'unexpected URL '+url);
+      else if(/^\/(blog|books|contact|about|faq)(\/|$)/.test(url))assert((await stat(join(root,url,'index.html'))).isFile(),'missing static page '+url);
+      else assert(url==='data:,'||url==='https://www.spbk.kr/'||url==='mailto:'+PUBLIC_EMAIL||url===STORE||purchases.flat().includes(url)||lectureLinks.flat().includes(url),'unexpected URL '+url);
     }
     for(const m of body.matchAll(/\bsrc="([^"]+)"/g))assert((await stat(join(root,m[1]))).isFile(),'missing image '+m[1]);
   }
@@ -158,11 +159,13 @@ try{
   assert(render('tech').body.includes('href="/blog/'),'tech list links to static posts');
   const blog=await checkBlog(root,{text,assert});
   assert(html.includes('href="mailto:'+PUBLIC_EMAIL+'"')&&html.includes('href="/contact"'),'index contact links');
-  assert(render('faq').body.includes(PUBLIC_EMAIL)&&render('privacy').body.includes('문의 양식'),'faq/privacy mention contact');
+  assert(render('privacy').body.includes('문의 양식'),'faq/privacy mention contact');
   const contact=await checkContact(root,assert,PUBLIC_EMAIL);
-  const slop=antiSlop(css+await readFile(join(root,'blog.css'),'utf8'),html,app,[...renders,...blog.pages,(await readFile(join(root,'contact/index.html'),'utf8')).replace(/<script[\s\S]*?<\/script>/g,'').replace(/<head>[\s\S]*?<\/head>/,'')]);
+  const pagesSummary=await checkSitePages(root,assert,PUBLIC_EMAIL,checkPublication);
+  const slop=antiSlop(css+await readFile(join(root,'blog.css'),'utf8'),html,app,[...renders,...blog.pages,...await Promise.all(['contact','about','faq'].map(async d=>(await readFile(join(root,d+'/index.html'),'utf8')).replace(/<script[\s\S]*?<\/script>/g,'').replace(/<head>[\s\S]*?<\/head>/,'')))]);
   await scan(root);
   console.log(blog.summary);
   console.log(contact);
+  console.log(pagesSummary);
   console.log('PASS | screens=12+3+'+blog.pages.length+' static | purchase links=8 | store link=1 | imprint fields=5 | isbn/price/date=2 books | covers=4 | anti-slop(uppercase,italic,numbering,cards,cliches)='+Object.values(slop).join('/')+' | broken internal links=0 | sensitive patterns=0 | env files=0');
 }catch(error){console.error('FAIL | '+error.message);process.exitCode=1;}

@@ -106,12 +106,6 @@ function previewHTML(book){
     +'<ol class="pv-strip">'+nums.map(n=>'<li><button type="button" data-pv-go="'+n+'" aria-label="'+n+'쪽 보기"'+(n===1?' aria-current="true"':'')+'>'+n+'</button></li>').join('')+'</ol>'
     +'<button type="button" class="pv-zoom" data-pv="zoom">크게 보기</button></div></section>';
 }
-const faq = [
-  ['책은 어디에서 살 수 있나요?','도서 상세 화면에서 유페이퍼, 교보문고 또는 Amazon의 영문판·일본어판 링크를 선택해 주세요. 주문과 결제는 해당 서점에서 진행합니다.'],
-  ['AIUX는 언제 나오나요?','현재 출간 예정입니다. 확정된 출간일은 아직 안내하지 않습니다.'],
-  ['로그인 없이 읽을 수 있나요?','도서 소개, 연재, 기술 글은 로그인 없이 읽을 수 있습니다. 카카오 로그인과 채널 추가는 준비 중입니다.'],
-  ['출판사에 어떻게 문의하나요?','good1621@gmail.com으로 메일을 보내거나, 문의 페이지의 웹 양식에 제목과 내용, 첨부 파일을 남겨 주세요. 웹 문의는 스피커스의 구글 드라이브 문의 보관함에 저장됩니다.']
-];
 const pages = new Map();
 pages.set('',home);
 pages.set('books',()=>page('도서 목록',catalog()));
@@ -120,8 +114,8 @@ Object.entries(sections).forEach(([g,label])=>{
   pages.set(g,()=>page(label,(g==='tech'?'<p class="note">네 권의 책 핵심 내용을 연재 순서대로 요약하고 실제 본문 일부를 함께 실었습니다. 책별로 모아 보려면 '+ext('/blog','기술 블로그 전체 목록','ul')+'으로 가세요.</p>':'<p class="note">아래 글은 사이트 미리보기를 위한 원고입니다.</p>')+entries(g)));
   articles[g].filter(a=>!a.href).forEach(a=>pages.set(g+'/'+a.slug,()=>page(a.title,'<article class="prose"><p class="lede">'+a.lead+'</p>'+a.body.map(([h,p])=>'<h2>'+h+'</h2><p>'+p+'</p>').join('')+'</article>',backTo(g,label),'reading')));
 });
-pages.set('about',()=>page('출판사 소개','<div class="prose"><h2>스피커스가 만드는 책</h2><p>스피커스는 기술과 삶을 다루는 출판사입니다. AI 서비스를 만드는 사람의 실무와 세상의 판단 앞에서 자기 길을 찾는 사람의 이야기를 책으로 소개합니다.</p><p>철학과 가치 연재에서는 읽고 쓰는 일을, 기술 블로그에서는 독자가 직접 따라 해 볼 수 있는 기술을 다룹니다.</p><h2>판권</h2><dl class="facts">'+imprintHTML+'</dl><h2>스토어</h2><p>'+ext(STORE,'스피커스 페이퍼 스토어에서 책 보기','ul')+'</p><h2>문의</h2><p>문의 안내 준비 중</p></div>','','reading'));
-pages.set('faq',()=>page('자주 묻는 질문','<div class="prose">'+faq.map(([q,a])=>'<details><summary>'+q+'</summary><p>'+a+'</p></details>').join('')+'</div>','','reading'));
+// 출판사 소개와 FAQ는 정적 페이지(/about, /faq)로 옮겼다. 예전 해시 주소는 그쪽으로 보낸다.
+const movedRoutes = {about:'/about', faq:'/faq'};
 pages.set('signup',()=>page('카카오 이용 안내','<div class="prose"><h2>카카오 로그인</h2><p>회원 기능은 준비 중입니다. 책과 글은 바로 읽을 수 있습니다.</p><button disabled>카카오 로그인, 준비 중</button><h2>카카오톡 채널</h2><p>채널 추가는 로그인과 별도로 선택하는 기능입니다.</p><button disabled>채널 추가, 준비 중</button><p class="actions">'+link('me','내 서재 안내','ul')+link('privacy','개인정보처리방침','ul')+link('terms','이용약관','ul')+'</p></div>','','reading'));
 pages.set('me',()=>page('내 서재','<div class="prose"><p>북마크와 연재 알림은 회원 기능을 열 때 제공할 예정입니다. 카카오 채널 연결 상태는 현재 미연결입니다.</p></div>',backTo('signup','카카오 이용 안내'),'reading'));
 pages.set('privacy',()=>page('개인정보처리방침','<div class="prose"><p>이 사이트에는 로그인 세션과 추적 스크립트가 없습니다. 개인정보를 받는 곳은 문의 양식 하나뿐입니다.</p><h2>문의 양식</h2><p>문의 양식에 적은 회신 이메일, 제목, 내용, 첨부 파일은 답을 드리기 위해서만 스피커스의 구글 드라이브 문의 보관함에 저장합니다. 다른 곳에 제공하지 않으며, 삭제를 원하시면 good1621@gmail.com으로 요청해 주세요.</p><h2>외부 서점</h2><p>외부 서점으로 이동하면 해당 서점의 개인정보처리방침이 적용됩니다.</p></div>','','reading'));
@@ -129,6 +123,7 @@ pages.set('terms',()=>page('이용약관','<div class="prose"><p>도서 소개�
 function render(){
   let route = location.hash.replace(/^#\/?/,'');
   if(route==='kakao') route='signup';
+  if(movedRoutes[route]){ location.replace(movedRoutes[route]); return; }
   const screen = pages.get(route);
   const main = document.querySelector('main');
   main.innerHTML = screen ? screen() : page('페이지를 찾을 수 없어요',link('','홈으로 돌아가기','ul'));

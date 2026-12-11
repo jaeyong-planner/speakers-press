@@ -2,6 +2,7 @@
 import {readFile,stat} from 'node:fs/promises';
 import {join} from 'node:path';
 import {SITE,posts,bookOrder,books} from './blog-src/posts.mjs';
+import {faqGroups} from './blog-src/site-pages.mjs';
 import {imageSize} from './blog-src/image-size.mjs';
 const lectures=new Set(Object.values(books).map(b=>b.lecture[0]));
 const STORE='https://carrotcap.upaper.kr/';
@@ -106,4 +107,35 @@ export async function checkContact(root,assert,EMAIL){
   const nc=await call('POST',ok);assert(nc.status===503&&nc.json.code==='not_configured'&&nc.json.ok===false,'unconfigured never claims success');
   assert.equal((await call('POST',{...ok,email:'x'})).status,400,'invalid 400');
   return 'CONTACT PASS | mailto+copy | fields=4 (제목·이메일·내용·첨부) | honeypot | validator cases='+cases.length+' | unconfigured=503 not_configured';
+}
+
+// 출판사 소개와 FAQ 정적 페이지, 도메인 전환 검증
+export async function checkSitePages(root,assert,EMAIL,checkPublication){
+  assert.equal(SITE,'https://www.spbk.kr','site base');
+  const read=p=>readFile(join(root,p),'utf8');
+  const about=await read('about/index.html'),faq=await read('faq/index.html');
+  for(const [p,h] of [['/about',about],['/faq',faq]]){
+    assert(h.includes('<link rel="canonical" href="'+SITE+p+'">')&&h.includes('<meta property="og:url" content="'+SITE+p+'">'),'canonical '+p);
+    assert(h.includes('href="'+p+'" aria-current="page"'),'nav current '+p);
+  }
+  checkPublication(about);
+  assert(about.includes('/assets/about-desk.webp')&&about.includes('/assets/about-edges.webp')&&/alt="[^"]{20,}"/.test(about),'about images');
+  for(const b of bookOrder)assert(about.includes('href="/books/'+b+'"'),'about lists '+b);
+  const banned=['혁신','미래를 선도','패러다임','차세대','게임 체인저','시너지','여정','한계를 넘','새로운 기준','최고의','세계 최초'];
+  for(const w of banned)for(const [n,h] of [['about',about],['faq',faq]])assert(!h.replace(/<script[\s\S]*?<\/script>/g,'').includes(w),'cliche "'+w+'" in '+n);
+  const ld=Array.from(faq.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),m=>JSON.parse(m[1]));
+  const f=ld.find(x=>x['@type']==='FAQPage');const n=faqGroups.flatMap(g=>g.items).length;
+  assert(f&&f.mainEntity.length===n,'faq json-ld count');
+  assert.equal((faq.match(/<details>/g)||[]).length,n,'faq details count');
+  assert.equal((faq.match(/class="faq-group"/g)||[]).length,4,'faq groups');
+  assert(faq.includes('href="mailto:'+EMAIL+'"')&&faq.includes('href="/contact"')&&faq.includes('3MB'),'faq contact info');
+  const aj=Array.from(about.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),m=>JSON.parse(m[1]));
+  assert(aj.some(x=>x['@type']==='AboutPage'&&x.mainEntity.email===EMAIL),'AboutPage json-ld');
+  // 모든 생성물이 새 도메인을 쓰는지
+  for(const p of ['sitemap.xml','robots.txt','llms.txt','index.html','blog/index.html','contact/index.html','blog/rejection-is-data/index.html','books/aiux/index.html']){
+    const t=await read(p);assert(!t.includes('speakers-press.vercel.app'),'old domain in '+p);
+  }
+  const sm=await read('sitemap.xml');for(const p of ['/about','/faq','/contact'])assert(sm.includes('<loc>'+SITE+p+'</loc>'),'sitemap '+p);
+  const ll=await read('llms.txt');assert(ll.includes(SITE+'/about')&&ll.includes(SITE+'/faq'),'llms about/faq');
+  return 'PAGES PASS | about(images=2, books=4, imprint) | faq groups=4 questions='+n+' json-ld | base='+SITE+' | old domain refs=0';
 }

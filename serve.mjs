@@ -7,7 +7,7 @@ const contactHandler=createRequire(import.meta.url)('./api/contact.js');
 const root=fileURLToPath(new URL('.',import.meta.url));
 const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.jpg':'image/jpeg','.webp':'image/webp','.woff':'font/woff','.xml':'application/xml','.txt':'text/plain'};
 // 공개 범위: 루트의 사이트 파일, assets, blog, books 아래만 서빙한다.
-const publicRoots=['assets','blog','books','contact'];
+const publicRoots=['assets','blog','books','contact','about','faq'];
 const rootFiles=new Set(['index.html','styles.css','app.js','blog.css','blog.js','contact.js','robots.txt','sitemap.xml','llms.txt']);
 async function locate(path){
   let rel=decodeURIComponent(path).replace(/^\/+/,'');
