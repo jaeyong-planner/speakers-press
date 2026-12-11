@@ -116,7 +116,7 @@ export async function checkSitePages(root,assert,EMAIL,checkPublication){
   const about=await read('about/index.html'),faq=await read('faq/index.html');
   for(const [p,h] of [['/about',about],['/faq',faq]]){
     assert(h.includes('<link rel="canonical" href="'+SITE+p+'">')&&h.includes('<meta property="og:url" content="'+SITE+p+'">'),'canonical '+p);
-    assert(h.includes('href="'+p+'" aria-current="page"'),'nav current '+p);
+
   }
   checkPublication(about);
   assert(about.includes('/assets/about-desk.webp')&&about.includes('/assets/about-edges.webp')&&/alt="[^"]{20,}"/.test(about),'about images');

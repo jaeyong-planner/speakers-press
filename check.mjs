@@ -160,6 +160,12 @@ try{
   const blog=await checkBlog(root,{text,assert});
   assert(html.includes('href="mailto:'+PUBLIC_EMAIL+'"')&&html.includes('href="/contact"'),'index contact links');
   assert(render('privacy').body.includes('문의 양식'),'faq/privacy mention contact');
+  for(const f of ['index.html','about/index.html','faq/index.html','contact/index.html','blog/index.html','blog/rejection-is-data/index.html','books/aiux/index.html','blog/series/aiux/index.html']){
+    const h=await readFile(join(root,f),'utf8');
+    const gnb=(h.match(/<header[\s\S]*?<\/header>/)||[''])[0], foot=(h.match(/<footer[\s\S]*?<\/footer>/)||[''])[0];
+    assert(/aria-label="주 메뉴"/.test(gnb)&&!/href="\/?(faq|contact)"|>FAQ<|>문의</.test(gnb),'GNB must not contain FAQ/문의 in '+f);
+    assert(foot.includes('href="/faq"')&&foot.includes('href="/contact"'),'footer links to /faq and /contact in '+f);
+  }
   const contact=await checkContact(root,assert,PUBLIC_EMAIL);
   const pagesSummary=await checkSitePages(root,assert,PUBLIC_EMAIL,checkPublication);
   const slop=antiSlop(css+await readFile(join(root,'blog.css'),'utf8'),html,app,[...renders,...blog.pages,...await Promise.all(['contact','about','faq'].map(async d=>(await readFile(join(root,d+'/index.html'),'utf8')).replace(/<script[\s\S]*?<\/script>/g,'').replace(/<head>[\s\S]*?<\/head>/,'')))]);
