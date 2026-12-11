@@ -3,9 +3,10 @@ import {readdir,readFile,stat} from 'node:fs/promises';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import vm from 'node:vm';
+import {checkBlog} from './check-blog.mjs';
 
 const root=fileURLToPath(new URL('.',import.meta.url));
-const required=['index.html','styles.css','app.js','README.md','check.mjs','serve.mjs','vercel.json','assets/cover-ai-service-planning.jpg','assets/cover-built-anyway.jpg','assets/cover-aiux.jpg','assets/cover-vlam.jpg','assets/fonts/gowun-batang-400.woff','assets/fonts/gowun-batang-700.woff','assets/fonts/pretendard-400.woff','assets/fonts/pretendard-700.woff'];
+const required=['blog.css','blog.js','build-blog.mjs','check-blog.mjs','blog-src/posts.mjs','robots.txt','sitemap.xml','llms.txt','blog/index.html','index.html','styles.css','app.js','README.md','check.mjs','serve.mjs','vercel.json','assets/cover-ai-service-planning.jpg','assets/cover-built-anyway.jpg','assets/cover-aiux.jpg','assets/cover-vlam.jpg','assets/fonts/gowun-batang-400.woff','assets/fonts/gowun-batang-700.woff','assets/fonts/pretendard-400.woff','assets/fonts/pretendard-700.woff'];
 const STORE='https://carrotcap.upaper.kr/';
 const purchases=[
   ['https://carrotcap.upaper.kr/content/1234328','https://product.kyobobook.co.kr/detail/S000222131925','https://www.amazon.com/dp/B0HP88W9BR','https://www.amazon.co.jp/dp/B0H7W2VX5K'],
@@ -26,7 +27,7 @@ const lectureLinks=[
   ['https://www.youtube.com/@PMLife-e5e']
 ];
 const bookPaths=['books/ai-service-planning','books/against-the-odds','books/aiux','books/vlam'];
-const paths=['','about','books',...bookPaths,'serial','serial/the-first-question','serial/a-second-reading','tech','tech/sharing-a-chapter','faq','signup','me','privacy','terms','kakao'];
+const paths=['','about','books',...bookPaths,'serial','serial/the-first-question','serial/a-second-reading','tech','faq','signup','me','privacy','terms','kakao'];
 const knownDigits=['2026-12-11','280-19-02474','2026-12-01','9791122365108','9791122365122','2026-12-20','2026-12-22','2026-000208','979-11'];
 const patterns={
   phone:/(?<!\d)(?:\+82[-. ]?1[016789]|01[016789])[-. ]?\d{3,4}[-. ]?\d{4}(?!\d)/,
@@ -144,13 +145,17 @@ try{
       if(url.startsWith('#/'))assert(allowed.has(url.slice(2)),'unknown route '+url);
       else if(url.startsWith('#'))assert(html.includes('id="'+url.slice(1)+'"'),'missing anchor');
       else if(url.startsWith('./'))assert((await stat(join(root,url))).isFile(),'missing resource');
+      else if(/^\/(blog|books)(\/|$)/.test(url))assert((await stat(join(root,url,'index.html'))).isFile(),'missing static page '+url);
       else assert(url==='data:,'||url===STORE||purchases.flat().includes(url)||lectureLinks.flat().includes(url),'unexpected URL '+url);
     }
     for(const m of body.matchAll(/\bsrc="([^"]+)"/g))assert((await stat(join(root,m[1]))).isFile(),'missing image '+m[1]);
   }
   assert.equal(purchases.flat().filter(u=>allExternal.has(u)).length,8,'8 purchase links reachable');
   assert(render('unknown-path').body.includes('페이지를 찾을 수 없어요'));
-  const slop=antiSlop(css,html,app,renders);
+  assert(render('tech').body.includes('href="/blog/'),'tech list links to static posts');
+  const blog=await checkBlog(root,{text,assert});
+  const slop=antiSlop(css+await readFile(join(root,'blog.css'),'utf8'),html,app,[...renders,...blog.pages]);
   await scan(root);
-  console.log('PASS | screens=13+3 | purchase links=8 | store link=1 | imprint fields=5 | isbn/price/date=2 books | covers=4 | anti-slop(uppercase,italic,numbering,cards,cliches)='+Object.values(slop).join('/')+' | broken internal links=0 | sensitive patterns=0 | env files=0');
+  console.log(blog.summary);
+  console.log('PASS | screens=12+3+'+blog.pages.length+' static | purchase links=8 | store link=1 | imprint fields=5 | isbn/price/date=2 books | covers=4 | anti-slop(uppercase,italic,numbering,cards,cliches)='+Object.values(slop).join('/')+' | broken internal links=0 | sensitive patterns=0 | env files=0');
 }catch(error){console.error('FAIL | '+error.message);process.exitCode=1;}

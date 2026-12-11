@@ -50,3 +50,11 @@ node check.mjs   # 파일, 판권, 구매 링크, 개인정보, 디자인 금지
 - 『AI 서비스 기획』: 한국어 PLT1SUMny2tbw, 영어 PLFVfkgH1w568, 일본어 PLRX9p_vQIuco 재생목록.
 - 『세상이 안 된다고 한 사람들』: 한국어 PLZFtdgVr4CfQ, 영어(Built Anyway) PLEpiYNOFW7xk, 일본어 PLeuBhFdbjHR8 재생목록.
 - 『AIUX』, 『VLAM 서비스 구축』: 전용 강의가 아직 없어 연재 예정으로 안내하고 당근대장 AIUX Life 채널(@PMLife-e5e)로 연결합니다.
+
+## 기술 블로그 (정적 생성, AEO·GEO 패턴)
+
+- 원고: `blog-src/posts.mjs` — 네 권의 책을 연재 순서대로 요약한 글 10편. 모든 내용은 출간본 본문에서 확인한 범위만 씁니다.
+- 생성: `node build-blog.mjs` — `/blog`, `/blog/<글>`, 책별 필터 `/blog/series/<책>`, 도서 정적 페이지 `/books/<책>`, `sitemap.xml`, `robots.txt`, `llms.txt`를 만들고 `app.js`의 기술 블로그 목록(BLOG-LIST 표시 사이)을 갱신합니다.
+- 글마다 같은 패턴: 핵심 요약 답변 블록, 질문형 소제목과 바로 뒤 1~2문장 답, 책에 근거한 표, 실제 본문 발췌 이미지(`assets/blog/<글>/pXXX.webp`, 900px, 클릭하면 크게 보기), 자주 묻는 질문, 도서·미리보기·강의 링크, 이전·다음 편.
+- 구조화 데이터: `BlogPosting`+`TechArticle`, `FAQPage`, `BreadcrumbList`, `Book` JSON-LD를 각 페이지 HTML에 직접 넣어 자바스크립트 없이도 읽힙니다.
+- 검증: `node check.mjs`가 `check-blog.mjs`를 함께 실행해 글 수, 연재 순서, 메타와 canonical, JSON-LD, 이미지, 링크, sitemap·robots·llms, 안티슬롭, 민감정보 0건을 확인합니다.

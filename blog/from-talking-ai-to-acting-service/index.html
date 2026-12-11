@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>말하는 AI에서 책임지고 행동하는 서비스로 | 『VLAM 서비스 구축』 연재 1편 | 스피커스 기술 블로그</title>
+  <meta name="description" content="『VLAM 서비스 구축』 머리말을 요약합니다. 모델의 유창한 대답과 현실 상태 변경 사이의 간극, 사실 검증 원칙, 독자별 읽기 경로를 정리합니다.">
+  <link rel="canonical" href="https://speakers-press.vercel.app/blog/from-talking-ai-to-acting-service">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta property="og:site_name" content="스피커스 출판사">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="말하는 AI에서 책임지고 행동하는 서비스로 | 『VLAM 서비스 구축』 연재 1편 | 스피커스 기술 블로그">
+  <meta property="og:description" content="『VLAM 서비스 구축』 머리말을 요약합니다. 모델의 유창한 대답과 현실 상태 변경 사이의 간극, 사실 검증 원칙, 독자별 읽기 경로를 정리합니다.">
+  <meta property="og:url" content="https://speakers-press.vercel.app/blog/from-talking-ai-to-acting-service">
+  <meta property="og:image" content="https://speakers-press.vercel.app/assets/blog/from-talking-ai-to-acting-service/p002.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="/assets/fonts/gowun-batang-700.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/blog.css">
+  <script defer src="/blog.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":["BlogPosting","TechArticle"],"@id":"https://speakers-press.vercel.app/blog/from-talking-ai-to-acting-service#post","headline":"말하는 AI에서 책임지고 행동하는 서비스로","description":"『VLAM 서비스 구축』 머리말을 요약합니다. 모델의 유창한 대답과 현실 상태 변경 사이의 간극, 사실 검증 원칙, 독자별 읽기 경로를 정리합니다.","abstract":"『VLAM 서비스 구축』은 모델이 장면을 정확히 설명해도 현실의 컵은 1mm도 움직이지 않는다는 간극에서 출발합니다. 사람이 본 장면과 말한 목적이 모델의 판단을 거쳐 권한이 확인된 행동과 검증 가능한 결과로 이어지는 과정을 처음부터 끝까지 추적하는 책입니다.","inLanguage":"ko","datePublished":"2026-12-11","dateModified":"2026-12-11","author":{"@type":"Person","name":"정재용","alternateName":["Jaeyong Jeong","당근대장"]},"publisher":{"@type":"Organization","name":"스피커스","alternateName":"Speakers","url":"https://speakers-press.vercel.app/"},"mainEntityOfPage":"https://speakers-press.vercel.app/blog/from-talking-ai-to-acting-service","url":"https://speakers-press.vercel.app/blog/from-talking-ai-to-acting-service","image":["https://speakers-press.vercel.app/assets/blog/from-talking-ai-to-acting-service/p002.webp","https://speakers-press.vercel.app/assets/blog/from-talking-ai-to-acting-service/p003.webp"],"isPartOf":{"@type":"CreativeWorkSeries","name":"VLAM 서비스 구축 연재","url":"https://speakers-press.vercel.app/blog/series/vlam"},"position":1,"about":{"@type":"Book","@id":"https://speakers-press.vercel.app/books/vlam#book","name":"VLAM 서비스 구축","alternativeHeadline":"보는 AI에서 행동하는 서비스까지","author":{"@type":"Person","name":"정재용","alternateName":["Jaeyong Jeong","당근대장"]},"publisher":{"@type":"Organization","name":"스피커스","alternateName":"Speakers","url":"https://speakers-press.vercel.app/"},"inLanguage":"ko","url":"https://speakers-press.vercel.app/books/vlam","image":"https://speakers-press.vercel.app/assets/cover-vlam.jpg","datePublished":"2026-12-11"},"isBasedOn":{"@type":"Book","@id":"https://speakers-press.vercel.app/books/vlam#book","name":"VLAM 서비스 구축","alternativeHeadline":"보는 AI에서 행동하는 서비스까지","author":{"@type":"Person","name":"정재용","alternateName":["Jaeyong Jeong","당근대장"]},"publisher":{"@type":"Organization","name":"스피커스","alternateName":"Speakers","url":"https://speakers-press.vercel.app/"},"inLanguage":"ko","url":"https://speakers-press.vercel.app/books/vlam","image":"https://speakers-press.vercel.app/assets/cover-vlam.jpg","datePublished":"2026-12-11"},"keywords":"VLAM 서비스 구축, 연재 1편, 이 책이 다루는 간극은 무엇인가요?, 이 책의 사실은 어떻게 검증되었나요?, 기획자는 수식과 코드를 어떻게 읽으면 되나요?","speakable":{"@type":"SpeakableSpecification","cssSelector":[".answer p",".qa"]}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"이 책은 로봇 개발자만 읽는 책인가요?","acceptedAnswer":{"@type":"Answer","text":"아닙니다. 머리말은 서비스 기획자와 PM, 백엔드 개발자, 로보틱스 엔지니어, 연구자와 의사결정자를 위한 읽기 경로를 따로 제시합니다."}},{"@type":"Question","name":"책은 어떻게 구성되어 있나요?","acceptedAnswer":{"@type":"Answer","text":"6부 18장과 부록 4종입니다. 1~3부는 로봇 지각과 행동 표현 등 원전을 정리하고, 4~5부는 서비스 연동과 로컬 배치, 평가, 거버넌스로 확장합니다."}},{"@type":"Question","name":"코딩 없이 실습할 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"머리말은 각 장의 동반 웹 시뮬레이터에서 코딩 없이 슬라이더와 장애 주입 버튼으로 판정 경계를 확인할 수 있다고 안내합니다."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"스피커스","item":"https://speakers-press.vercel.app/"},{"@type":"ListItem","position":2,"name":"기술 블로그","item":"https://speakers-press.vercel.app/blog"},{"@type":"ListItem","position":3,"name":"VLAM 서비스 구축 연재","item":"https://speakers-press.vercel.app/blog/series/vlam"},{"@type":"ListItem","position":4,"name":"말하는 AI에서 책임지고 행동하는 서비스로","item":"https://speakers-press.vercel.app/blog/from-talking-ai-to-acting-service"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Book","@id":"https://speakers-press.vercel.app/books/vlam#book","name":"VLAM 서비스 구축","alternativeHeadline":"보는 AI에서 행동하는 서비스까지","author":{"@type":"Person","name":"정재용","alternateName":["Jaeyong Jeong","당근대장"]},"publisher":{"@type":"Organization","name":"스피커스","alternateName":"Speakers","url":"https://speakers-press.vercel.app/"},"inLanguage":"ko","url":"https://speakers-press.vercel.app/books/vlam","image":"https://speakers-press.vercel.app/assets/cover-vlam.jpg","datePublished":"2026-12-11"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">본문 바로가기</a>
+  <header><div class="bar">
+    <a class="brand" href="/" aria-label="스피커스 홈"><span class="brand-ko">스피커스</span><span class="brand-en">Speakers</span></a>
+    <nav aria-label="주 메뉴"><a href="/#/books">도서</a><a href="/#/serial">연재</a><a href="/blog" aria-current="page">기술 블로그</a><a href="/#/about">출판사 소개</a><a href="/#/faq">FAQ</a></nav>
+  </div></header>
+  <main id="main" tabindex="-1">
+<div class="shell page reading blog-post">
+<nav class="crumbs" aria-label="현재 위치"><ol><li><a href="/">스피커스</a></li><li><a href="/blog">기술 블로그</a></li><li><a href="/blog/series/vlam">VLAM 서비스 구축 연재</a></li><li><span aria-current="page">1편</span></li></ol></nav>
+<article class="post" lang="ko">
+<header class="post-head"><p class="post-series"><a href="/blog/series/vlam">『VLAM 서비스 구축』 연재 1편</a> · 머리말과 이 책의 활용법 (2~7쪽)</p><h1>말하는 AI에서 책임지고 행동하는 서비스로</h1><p class="post-meta">글 정재용 · <time datetime="2026-12-11">2026년 12월 11일</time> · 근거 『VLAM 서비스 구축』 머리말과 이 책의 활용법 (2~7쪽)</p></header>
+<section class="answer" aria-labelledby="answer-h"><h2 id="answer-h">핵심 요약</h2><p>『VLAM 서비스 구축』은 모델이 장면을 정확히 설명해도 현실의 컵은 1mm도 움직이지 않는다는 간극에서 출발합니다. 사람이 본 장면과 말한 목적이 모델의 판단을 거쳐 권한이 확인된 행동과 검증 가능한 결과로 이어지는 과정을 처음부터 끝까지 추적하는 책입니다.</p></section>
+<section aria-labelledby="q1"><h2 id="q1">이 책이 다루는 간극은 무엇인가요?</h2><p class="qa">모델이 &quot;아래 칸에 놓으세요&quot;라고 유창하게 답해도 현실의 컵은 움직이지 않고, 사내 시스템의 주문 상태도 저절로 바뀌지 않는다는 간극입니다.</p><p>머리말은 이 분야에서 흔한 오류 두 가지를 짚습니다. 하나는 로봇 제어 논문의 시각-언어-행동 모델을 모든 소프트웨어 에이전트나 상용 기기와 동일시하는 과장이고, 다른 하나는 로봇 정책 모델의 원리만 나열한 채 실제 서비스 운영에 필요한 권한, 도구 실행, 기억, 거버넌스를 다루지 않는 단절입니다.</p></section>
+<figure class="capture"><a class="capture-zoom" href="/assets/blog/from-talking-ai-to-acting-service/p002.webp" data-zoom aria-label="본문 발췌 크게 보기, VLAM 서비스 구축 2쪽"><img src="/assets/blog/from-talking-ai-to-acting-service/p002.webp" width="900" height="1271" alt="『VLAM 서비스 구축』 2쪽 머리말. 모델의 유창한 대답과 현실 상태 변경 사이의 간극을 설명하는 본문" loading="lazy" decoding="async"></a><figcaption>본문 발췌 · 『VLAM 서비스 구축』 p.2 — 머리말 — 말하는 AI에서 책임지고 행동하는 서비스로</figcaption></figure>
+<section aria-labelledby="q2"><h2 id="q2">이 책의 사실은 어떻게 검증되었나요?</h2><p class="qa">머리말에 따르면 원문 대조를 마친 195건의 원전 자료를 토대로 하며, 모든 성능과 수치는 원전 카드 번호와 측정 단위를 함께 적습니다.</p><p>산업 현장 사례와 수치 계산 예시는 이해를 돕기 위해 재구성한 시나리오이며, 원전 연구와 공식 벤치마크 실측치와 구분해 서술한다고 밝힙니다.</p></section>
+<figure class="post-table"><table><caption>책의 표 0-1을 줄여 옮긴 독자별 권장 읽기 경로</caption><thead><tr><th scope="col">독자</th><th scope="col">먼저 읽을 곳</th></tr></thead><tbody><tr><th scope="row">서비스 기획자, PM, 테크 리드</th><td>1부, 3부, 4부와 12·17·18장</td></tr><tr><th scope="row">AI·백엔드 서비스 구축</th><td>1·2장, 4부, 5부 전체</td></tr><tr><th scope="row">로보틱스·ML 엔지니어</th><td>2부 전체, 3부와 13·15·17·18장</td></tr><tr><th scope="row">연구자, 의사결정자, 컴플라이언스</th><td>1부, 6장, 3부와 17·18장</td></tr></tbody></table></figure>
+<section aria-labelledby="q3"><h2 id="q3">기획자는 수식과 코드를 어떻게 읽으면 되나요?</h2><p class="qa">머리말은 비개발 직군을 위한 3단계 판정 독해법을 제시합니다. 수식을 외우지 않고 입력 변수, 합격과 보류의 기준, 시뮬레이터에서의 변곡점만 확인하면 됩니다.</p><ul class="post-list"><li>입력 변수 확인: 수식 앞 문단에서 어떤 물리 제약이 들어가는지 본다</li><li>합격과 보류 기준 파악: 수식 뒤의 릴리스 기준을 요구사항과 검증 기준으로 삼는다</li><li>웹 시뮬레이터 체험: 슬라이더와 장애 주입 버튼으로 비용과 성공률이 무너지는 지점을 본다</li></ul></section>
+<figure class="capture"><a class="capture-zoom" href="/assets/blog/from-talking-ai-to-acting-service/p003.webp" data-zoom aria-label="본문 발췌 크게 보기, VLAM 서비스 구축 3쪽"><img src="/assets/blog/from-talking-ai-to-acting-service/p003.webp" width="900" height="1271" alt="『VLAM 서비스 구축』 3쪽. 원전 카드 번호와 측정 단위를 함께 적는 사실 검증 원칙과 독자 유형별 권장 읽기 경로 표" loading="lazy" decoding="async"></a><figcaption>본문 발췌 · 『VLAM 서비스 구축』 p.3 — 사실 검증 원칙과 표 0-1 독자별 읽기 경로</figcaption></figure>
+<section class="post-faq" aria-labelledby="faq-h"><h2 id="faq-h">자주 묻는 질문</h2><h3>이 책은 로봇 개발자만 읽는 책인가요?</h3><p>아닙니다. 머리말은 서비스 기획자와 PM, 백엔드 개발자, 로보틱스 엔지니어, 연구자와 의사결정자를 위한 읽기 경로를 따로 제시합니다.</p><h3>책은 어떻게 구성되어 있나요?</h3><p>6부 18장과 부록 4종입니다. 1~3부는 로봇 지각과 행동 표현 등 원전을 정리하고, 4~5부는 서비스 연동과 로컬 배치, 평가, 거버넌스로 확장합니다.</p><h3>코딩 없이 실습할 수 있나요?</h3><p>머리말은 각 장의 동반 웹 시뮬레이터에서 코딩 없이 슬라이더와 장애 주입 버튼으로 판정 경계를 확인할 수 있다고 안내합니다.</p></section>
+<section class="post-more" aria-labelledby="more-h"><h2 id="more-h">책과 강의로 더 읽기</h2><ul class="post-links">
+<li><a href="/books/vlam">『VLAM 서비스 구축』 도서 정보</a><span>저자, 출간 정보, 구매처</span></li>
+<li><a href="/#/books/vlam">내지 미리보기 10쪽</a><span>도서 상세에서 실제 본문을 넘겨 봅니다</span></li>
+<li><a href="https://www.youtube.com/@PMLife-e5e">당근대장 AIUX Life 채널 (동영상 강의 연재 예정)</a><span>유튜브 당근대장 AIUX Life</span></li>
+<li><a href="/blog/series/vlam">『VLAM 서비스 구축』 연재 전체</a><span>2편</span></li>
+</ul></section>
+<nav class="episodes" aria-label="연재 이동"><span class="ep-empty">이 연재의 첫 편입니다</span><a rel="next" href="/blog/closed-loop-action-service"><span>다음 편 · 2편</span>설명하는 AI만으로 부족한 이유: 폐루프 행동 서비스의 첫 원칙</a></nav>
+</article>
+</div>
+  </main>
+  <footer><div class="shell">
+    <div class="footgrid">
+      <div class="footbrand"><a class="wordmark" href="/">스피커스</a><p class="footline">기술과 삶을 다루는 출판사</p></div>
+      <nav class="footnav" aria-label="바닥 메뉴"><a href="https://carrotcap.upaper.kr/">스피커스 페이퍼 스토어</a><a href="/blog">기술 블로그</a><a href="/#/privacy">개인정보처리방침</a><a href="/#/terms">이용약관</a></nav>
+    </div>
+    <dl id="imprint"><div><dt>상호</dt><dd>스피커스 (Speakers)</dd></div><div><dt>대표</dt><dd>정재용</dd></div><div><dt>사업자등록번호</dt><dd>280-19-02474 (동화성세무서 · 간이과세자)</dd></div><div><dt>출판사 신고번호</dt><dd>제 2026-000208 호 (2026-12-01, 화성시 동탄구)</dd></div><div><dt>국립중앙도서관 발행자번호</dt><dd>(979-11) 223651</dd></div></dl>
+    <p class="footnote">문의 안내 준비 중</p>
+  </div></footer>
+</body>
+</html>

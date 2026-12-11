@@ -37,6 +37,9 @@ const aiuxToc = [
   ['제6부 화면·명세·가이드라인·코드로 완성하는 실무 구현',['Agentic UX 12개 패턴 완전 정복: 실행 전·중·후의 화면 문법','에이전트 UX 컴포넌트 17종 설계 사전','AIUX 기술명세서 12항목 작성 실전','사내 AI 제품 UX 가이드라인 수립과 에이전트 플로우 감사','초보자도 따라 만드는 React 에이전트 UX 구현 핸즈온']],
   ['제7부 AIUX가 여는 미래',['AIUX가 바꾸는 7대 업종과 업종별 미래 준비 전략','스마트 글래스 시대의 음성 UX와 목표 중심 자율 완료 플로우','플랫폼과 앱의 위기, 그리고 AI가 선택하는 사회','앞으로 우리는 무엇을 준비하고 바라봐야 하는가']]
 ];
+/* BLOG-LIST:START (build-blog.mjs가 생성) */
+const blogPosts = [{"slug":"ai-planning-where-to-start","title":"AI 기획은 어디서부터 시작해야 할까","lead":"『AI 서비스 기획』 연재 1편 · 『AI 서비스 기획』 서문과 1부 도입을 바탕으로, AI 기획을 기술 도입이 아니라 문제 정의와 가치 설계로 시작하는 관점을 정리합니다.","href":"/blog/ai-planning-where-to-start"},{"slug":"what-is-ai-four-definitions","title":"AI란 무엇인가: 네 가지 정의와 두 번의 겨울이 남긴 교훈","lead":"『AI 서비스 기획』 연재 2편 · 『AI 서비스 기획』 1장 1절을 요약합니다. 학문·법률·실무·비즈니스 네 관점의 AI 정의, 약인공지능과 강인공지능의 차이, AI 발전 7단계와 두 번의 AI 겨울을 정리합니다.","href":"/blog/what-is-ai-four-definitions"},{"slug":"where-ai-stands-today","title":"정보 유통의 축이 AI로 옮겨 갈 때 기획자가 볼 것","lead":"『AI 서비스 기획』 연재 3편 · 『AI 서비스 기획』 1장 2절을 요약합니다. 신문에서 생성형 AI까지 정보 유통의 변화, 그리고 sLLM·VLM·vLLM·LAM이라는 실무 스택의 네 기둥을 정리합니다.","href":"/blog/where-ai-stands-today"},{"slug":"before-you-fold-the-idea","title":"안 된다는 말을 처음 들은 날, 이 책을 펴는 이유","lead":"『세상이 안 된다고 한 사람들』 연재 1편 · 『세상이 안 된다고 한 사람들』 서문을 요약합니다. 거절을 데이터로 읽는 태도, 인물 이야기와 해설을 구분하는 원칙, 각 장의 구성을 정리합니다.","href":"/blog/before-you-fold-the-idea"},{"slug":"rejection-is-data","title":"거절은 데이터다: 멜라니 퍼킨스와 사라 블레이클리","lead":"『세상이 안 된다고 한 사람들』 연재 2편 · 『세상이 안 된다고 한 사람들』 1장을 요약합니다. 거절의 이유를 다음 설명에 담은 멜라니 퍼킨스와, 준비가 없어도 시작한 사라 블레이클리의 선택을 정리합니다.","href":"/blog/rejection-is-data"},{"slug":"when-no-one-gives-a-chance","title":"아무도 기회를 주지 않을 때: 베시 콜먼과 마리아 몬테소리","lead":"『세상이 안 된다고 한 사람들』 연재 3편 · 『세상이 안 된다고 한 사람들』 2장을 요약합니다. 닫힌 문 앞에서 다른 곳에서 배운 베시 콜먼과, 관찰로 교육 방법을 시험한 마리아 몬테소리의 선택을 정리합니다.","href":"/blog/when-no-one-gives-a-chance"},{"slug":"from-talking-ai-to-acting-service","title":"말하는 AI에서 책임지고 행동하는 서비스로","lead":"『VLAM 서비스 구축』 연재 1편 · 『VLAM 서비스 구축』 머리말을 요약합니다. 모델의 유창한 대답과 현실 상태 변경 사이의 간극, 사실 검증 원칙, 독자별 읽기 경로를 정리합니다.","href":"/blog/from-talking-ai-to-acting-service"},{"slug":"closed-loop-action-service","title":"설명하는 AI만으로 부족한 이유: 폐루프 행동 서비스의 첫 원칙","lead":"『VLAM 서비스 구축』 연재 2편 · 『VLAM 서비스 구축』 1장을 요약합니다. 언어 모델과 시각-언어 모델이 설명에서 멈추는 이유, 그리고 \"모델이 말했다\"와 \"실행되었다\"를 분리해 기록하는 설계 원칙을 정리합니다.","href":"/blog/closed-loop-action-service"},{"slug":"from-operating-screens-to-delegating-goals","title":"사람은 조작에서 빠지고 판정에 남는다","lead":"『AIUX』 연재 1편 · 『AIUX』 서문을 요약합니다. 요청의 단위가 조작의 순서에서 결과의 문장으로 바뀐 변화와, 이 책이 하지 않는 약속, 7부 구성을 정리합니다.","href":"/blog/from-operating-screens-to-delegating-goals"},{"slug":"chain-of-operation-to-chain-of-delegation","title":"조작의 사슬에서 위임의 사슬로: 네 마디에 남는 판단","lead":"『AIUX』 연재 2편 · 『AIUX』 1장을 요약합니다. 찾기, 비교하기, 입력하기, 확인하기라는 조작의 네 마디와, 위임한 뒤에도 사람에게 남는 판단을 정리합니다.","href":"/blog/chain-of-operation-to-chain-of-delegation"}];
+/* BLOG-LIST:END */
 const articles = {
   serial:[
     {slug:'the-first-question',title:'책은 어떤 질문에서 시작할까요',lead:'목차를 짜기 전에 독자가 책을 펼치는 순간을 생각해 봅니다.',body:[
@@ -46,11 +49,7 @@ const articles = {
       ['연필이 멈춘 자리','처음 읽을 때 뜻이 통했던 문장도 소리 내어 읽으면 입이 멈추는 자리가 있습니다. 그 자리에 작은 표시를 하고 앞 문장으로 돌아갑니다. 누가 무엇을 하는지 흐려진 곳인지, 한 호흡에 두 가지 생각을 담았는지 살펴봅니다.'],
       ['독자의 여백','고쳐 쓴 두 문장 사이를 비워 놓고 한 번 더 읽습니다. 독자가 자기 경험을 떠올릴 시간이 생겼다면 그 여백을 남깁니다. 퇴고는 설명을 더하는 일만큼, 독자가 따라갈 속도를 찾는 일이기도 합니다.']]}
   ],
-  tech:[
-    {slug:'sharing-a-chapter',title:'한 편의 글에 주소 하나를 주는 법',lead:'정적 사이트에서 해시 주소로 글을 열고 공유하는 방법을 살펴봅니다.',body:[
-      ['주소의 뒷부분 읽기','책갈피를 끼운 책은 원하는 쪽에서 다시 펼 수 있습니다. 웹에서도 주소의 # 뒤에 글을 식별하는 이름을 적으면 비슷한 일을 할 수 있습니다. 이 페이지를 새 탭에 붙여 넣어 보세요. 브라우저가 같은 파일을 연 뒤 자바스크립트가 해당 글을 표시합니다.'],
-      ['뒤로 가기도 함께 시험하기','목록에서 글로 이동한 뒤 뒤로 가기를 누릅니다. 목록을 다시 보여 주려면 프로그램이 주소의 변경을 감지해야 합니다. 저장해 둔 주소로 방문하기, 새로 고침하기, 뒤로 가기까지 각각 시험하면 독자가 실제로 읽는 흐름을 확인할 수 있습니다.']]}
-  ]
+  tech:blogPosts
 };
 const sections = {serial:'철학과 가치 연재', tech:'기술 블로그'};
 const imprintHTML = imprint.map(([l,v])=>'<div><dt>'+l+'</dt><dd>'+v+'</dd></div>').join('');
@@ -59,7 +58,7 @@ const ext = (url,label,css='') => '<a class="'+css+'" href="'+url+'">'+label+'</
 const coverImg = (b,css='') => '<span class="book" data-book><span class="book-body"><img class="'+css+'" src="'+b.cover+'" width="'+b.w+'" height="'+b.h+'" alt="『'+b.title+'』 표지" loading="lazy"><span class="book-pages" aria-hidden="true"></span><span class="book-shine" aria-hidden="true"></span></span></span>';
 const metaLine = b => [b.author,b.status].filter(Boolean).join(', ');
 const catalog = () => '<ol class="catalog">'+books.map(b=>'<li class="entry"><a class="entry-cover" href="#/books/'+b.slug+'" tabindex="-1" aria-hidden="true">'+coverImg(b,'cover')+'</a><div class="entry-text"><h3 class="entry-title"><a href="#/books/'+b.slug+'">'+b.title+'</a></h3>'+(b.subtitle?'<p class="entry-sub">'+b.subtitle+'</p>':'')+'<p class="entry-intro">'+b.intro+'</p></div><dl class="entry-meta"><div><dt>지은이</dt><dd>'+b.author+'</dd></div><div><dt>상태</dt><dd>'+b.status+'</dd></div>'+(b.date?'<div><dt>출판일</dt><dd>'+b.date+'</dd></div>':'')+(b.price?'<div><dt>정가</dt><dd>'+b.price+'</dd></div>':'')+'</dl></li>').join('')+'</ol>';
-const entries = g => '<ul class="list">'+articles[g].map(a=>'<li><a href="#/'+g+'/'+a.slug+'"><span class="t">'+a.title+'</span><span class="m">'+a.lead+'</span></a></li>').join('')+'</ul>';
+const entries = g => '<ul class="list">'+articles[g].map(a=>'<li><a href="'+(a.href||'#/'+g+'/'+a.slug)+'"><span class="t">'+a.title+'</span><span class="m">'+a.lead+'</span></a></li>').join('')+'</ul>';
 const sectionHead = (t,path) => '<div class="sechead"><h2>'+t+'</h2>'+link(path,'전체 보기','more')+'</div>';
 const page = (title,body,back='',cls='') => '<div class="shell page '+cls+'">'+back+'<h1>'+title+'</h1>'+body+'</div>';
 const backTo = (path,label) => link(path,label+' 목록으로','back');
@@ -118,8 +117,8 @@ pages.set('',home);
 pages.set('books',()=>page('도서 목록',catalog()));
 books.forEach(b=>pages.set('books/'+b.slug,()=>bookPage(b)));
 Object.entries(sections).forEach(([g,label])=>{
-  pages.set(g,()=>page(label,'<p class="note">아래 글은 사이트 미리보기를 위한 원고입니다.</p>'+entries(g)));
-  articles[g].forEach(a=>pages.set(g+'/'+a.slug,()=>page(a.title,'<article class="prose"><p class="lede">'+a.lead+'</p>'+a.body.map(([h,p])=>'<h2>'+h+'</h2><p>'+p+'</p>').join('')+'</article>',backTo(g,label),'reading')));
+  pages.set(g,()=>page(label,(g==='tech'?'<p class="note">네 권의 책 핵심 내용을 연재 순서대로 요약하고 실제 본문 일부를 함께 실었습니다. 책별로 모아 보려면 '+ext('/blog','기술 블로그 전체 목록','ul')+'으로 가세요.</p>':'<p class="note">아래 글은 사이트 미리보기를 위한 원고입니다.</p>')+entries(g)));
+  articles[g].filter(a=>!a.href).forEach(a=>pages.set(g+'/'+a.slug,()=>page(a.title,'<article class="prose"><p class="lede">'+a.lead+'</p>'+a.body.map(([h,p])=>'<h2>'+h+'</h2><p>'+p+'</p>').join('')+'</article>',backTo(g,label),'reading')));
 });
 pages.set('about',()=>page('출판사 소개','<div class="prose"><h2>스피커스가 만드는 책</h2><p>스피커스는 기술과 삶을 다루는 출판사입니다. AI 서비스를 만드는 사람의 실무와 세상의 판단 앞에서 자기 길을 찾는 사람의 이야기를 책으로 소개합니다.</p><p>철학과 가치 연재에서는 읽고 쓰는 일을, 기술 블로그에서는 독자가 직접 따라 해 볼 수 있는 기술을 다룹니다.</p><h2>판권</h2><dl class="facts">'+imprintHTML+'</dl><h2>스토어</h2><p>'+ext(STORE,'스피커스 페이퍼 스토어에서 책 보기','ul')+'</p><h2>문의</h2><p>문의 안내 준비 중</p></div>','','reading'));
 pages.set('faq',()=>page('자주 묻는 질문','<div class="prose">'+faq.map(([q,a])=>'<details><summary>'+q+'</summary><p>'+a+'</p></details>').join('')+'</div>','','reading'));
@@ -141,7 +140,7 @@ function render(){
   document.querySelector('meta[property="og:title"]').content = document.title;
   document.querySelector('meta[property="og:description"]').content = summary;
   document.querySelectorAll('nav a').forEach(a=>{
-    if(route.split('/')[0]===a.hash.slice(2)) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
+    if((a.hash&&route.split('/')[0]===a.hash.slice(2))||(route.split('/')[0]==='tech'&&a.getAttribute('href')==='/blog')) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
   });
 }
 document.querySelector('#imprint').innerHTML = imprintHTML;

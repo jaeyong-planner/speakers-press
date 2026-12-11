@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>조작의 사슬에서 위임의 사슬로: 네 마디에 남는 판단 | 『AIUX』 연재 2편 | 스피커스 기술 블로그</title>
+  <meta name="description" content="『AIUX』 1장을 요약합니다. 찾기, 비교하기, 입력하기, 확인하기라는 조작의 네 마디와, 위임한 뒤에도 사람에게 남는 판단을 정리합니다.">
+  <link rel="canonical" href="https://speakers-press.vercel.app/blog/chain-of-operation-to-chain-of-delegation">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta property="og:site_name" content="스피커스 출판사">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="조작의 사슬에서 위임의 사슬로: 네 마디에 남는 판단 | 『AIUX』 연재 2편 | 스피커스 기술 블로그">
+  <meta property="og:description" content="『AIUX』 1장을 요약합니다. 찾기, 비교하기, 입력하기, 확인하기라는 조작의 네 마디와, 위임한 뒤에도 사람에게 남는 판단을 정리합니다.">
+  <meta property="og:url" content="https://speakers-press.vercel.app/blog/chain-of-operation-to-chain-of-delegation">
+  <meta property="og:image" content="https://speakers-press.vercel.app/assets/blog/chain-of-operation-to-chain-of-delegation/p017.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="/assets/fonts/gowun-batang-700.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/blog.css">
+  <script defer src="/blog.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":["BlogPosting","TechArticle"],"@id":"https://speakers-press.vercel.app/blog/chain-of-operation-to-chain-of-delegation#post","headline":"조작의 사슬에서 위임의 사슬로: 네 마디에 남는 판단","description":"『AIUX』 1장을 요약합니다. 찾기, 비교하기, 입력하기, 확인하기라는 조작의 네 마디와, 위임한 뒤에도 사람에게 남는 판단을 정리합니다.","abstract":"『AIUX』 1장은 화면을 다루는 일을 찾기, 비교하기, 입력하기, 확인하기라는 네 마디의 사슬로 봅니다. 위임하면 사람은 목적을 정하고, 무엇이 중요한지 정하고, 의도를 분명히 말하고, 되돌릴 수 없는 지점만 승인하는 판단을 맡게 됩니다.","inLanguage":"ko","datePublished":"2026-12-11","dateModified":"2026-12-11","author":{"@type":"Person","name":"정재용","alternateName":["Jaeyong Jeong","당근대장"]},"publisher":{"@type":"Organization","name":"스피커스","alternateName":"Speakers","url":"https://speakers-press.vercel.app/"},"mainEntityOfPage":"https://speakers-press.vercel.app/blog/chain-of-operation-to-chain-of-delegation","url":"https://speakers-press.vercel.app/blog/chain-of-operation-to-chain-of-delegation","image":["https://speakers-press.vercel.app/assets/blog/chain-of-operation-to-chain-of-delegation/p017.webp","https://speakers-press.vercel.app/assets/blog/chain-of-operation-to-chain-of-delegation/p018.webp"],"isPartOf":{"@type":"CreativeWorkSeries","name":"AIUX 연재","url":"https://speakers-press.vercel.app/blog/series/aiux"},"position":2,"about":{"@type":"Book","@id":"https://speakers-press.vercel.app/books/aiux#book","name":"AIUX","alternativeHeadline":"AI에게 일을 맡기는 경험을 설계하다","author":{"@type":"Person","name":"정재용","alternateName":["Jaeyong Jeong","당근대장"]},"publisher":{"@type":"Organization","name":"스피커스","alternateName":"Speakers","url":"https://speakers-press.vercel.app/"},"inLanguage":"ko","url":"https://speakers-press.vercel.app/books/aiux","image":"https://speakers-press.vercel.app/assets/cover-aiux.jpg"},"isBasedOn":{"@type":"Book","@id":"https://speakers-press.vercel.app/books/aiux#book","name":"AIUX","alternativeHeadline":"AI에게 일을 맡기는 경험을 설계하다","author":{"@type":"Person","name":"정재용","alternateName":["Jaeyong Jeong","당근대장"]},"publisher":{"@type":"Organization","name":"스피커스","alternateName":"Speakers","url":"https://speakers-press.vercel.app/"},"inLanguage":"ko","url":"https://speakers-press.vercel.app/books/aiux","image":"https://speakers-press.vercel.app/assets/cover-aiux.jpg"},"keywords":"AIUX, 연재 2편, 조작의 사슬은 어떤 네 마디로 이루어지나요?, 위임하기 전에 무엇을 정해야 하나요?, 위임과 지시, 자율과 방임은 어떻게 구분하나요?","speakable":{"@type":"SpeakableSpecification","cssSelector":[".answer p",".qa"]}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"에이전트에게 일을 맡기려면 가장 먼저 무엇을 해야 하나요?","acceptedAnswer":{"@type":"Answer","text":"결과를 문장으로 쓰는 일입니다. 책은 결과를 문장으로 쓰지 못하면 위임할 수 없다고 말합니다."}},{"@type":"Question","name":"승인은 어디에 두어야 하나요?","acceptedAnswer":{"@type":"Answer","text":"되돌릴 수 없는 지점입니다. 메일 발송처럼 되돌릴 수 없는 단계만 사람에게 남기고, 초안 저장처럼 되돌릴 수 있는 단계는 맡길 수 있습니다."}},{"@type":"Question","name":"위임과 지시는 어떻게 다른가요?","acceptedAnswer":{"@type":"Answer","text":"책은 실행 칸이 비어 있는 업무를 위임이 아니라 지시라고 구분합니다."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"스피커스","item":"https://speakers-press.vercel.app/"},{"@type":"ListItem","position":2,"name":"기술 블로그","item":"https://speakers-press.vercel.app/blog"},{"@type":"ListItem","position":3,"name":"AIUX 연재","item":"https://speakers-press.vercel.app/blog/series/aiux"},{"@type":"ListItem","position":4,"name":"조작의 사슬에서 위임의 사슬로: 네 마디에 남는 판단","item":"https://speakers-press.vercel.app/blog/chain-of-operation-to-chain-of-delegation"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Book","@id":"https://speakers-press.vercel.app/books/aiux#book","name":"AIUX","alternativeHeadline":"AI에게 일을 맡기는 경험을 설계하다","author":{"@type":"Person","name":"정재용","alternateName":["Jaeyong Jeong","당근대장"]},"publisher":{"@type":"Organization","name":"스피커스","alternateName":"Speakers","url":"https://speakers-press.vercel.app/"},"inLanguage":"ko","url":"https://speakers-press.vercel.app/books/aiux","image":"https://speakers-press.vercel.app/assets/cover-aiux.jpg"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">본문 바로가기</a>
+  <header><div class="bar">
+    <a class="brand" href="/" aria-label="스피커스 홈"><span class="brand-ko">스피커스</span><span class="brand-en">Speakers</span></a>
+    <nav aria-label="주 메뉴"><a href="/#/books">도서</a><a href="/#/serial">연재</a><a href="/blog" aria-current="page">기술 블로그</a><a href="/#/about">출판사 소개</a><a href="/#/faq">FAQ</a></nav>
+  </div></header>
+  <main id="main" tabindex="-1">
+<div class="shell page reading blog-post">
+<nav class="crumbs" aria-label="현재 위치"><ol><li><a href="/">스피커스</a></li><li><a href="/blog">기술 블로그</a></li><li><a href="/blog/series/aiux">AIUX 연재</a></li><li><span aria-current="page">2편</span></li></ol></nav>
+<article class="post" lang="ko">
+<header class="post-head"><p class="post-series"><a href="/blog/series/aiux">『AIUX』 연재 2편</a> · 1장 화면을 조작하는 일에서 목표를 맡기는 일로 (17~26쪽)</p><h1>조작의 사슬에서 위임의 사슬로: 네 마디에 남는 판단</h1><p class="post-meta">글 정재용 · <time datetime="2026-12-11">2026년 12월 11일</time> · 근거 『AIUX』 1장 화면을 조작하는 일에서 목표를 맡기는 일로 (17~26쪽)</p></header>
+<section class="answer" aria-labelledby="answer-h"><h2 id="answer-h">핵심 요약</h2><p>『AIUX』 1장은 화면을 다루는 일을 찾기, 비교하기, 입력하기, 확인하기라는 네 마디의 사슬로 봅니다. 위임하면 사람은 목적을 정하고, 무엇이 중요한지 정하고, 의도를 분명히 말하고, 되돌릴 수 없는 지점만 승인하는 판단을 맡게 됩니다.</p></section>
+<section aria-labelledby="q1"><h2 id="q1">조작의 사슬은 어떤 네 마디로 이루어지나요?</h2><p class="qa">찾기, 비교하기, 입력하기, 확인하기입니다. 마디마다 작고 반복적인 사람의 판단이 들어가 있고, 전체는 하나의 목표를 향합니다.</p><p>책은 우리가 이 작은 판단들을 &quot;일&quot;이라고 부르지 않고 &quot;쓰는 것&quot;이라고 불러 왔다고 말합니다. 사람은 결과를 얻기 위해 도구를 썼고, 쓰는 동안 도구의 절차에 자신을 맞췄습니다.</p></section>
+<figure class="capture"><a class="capture-zoom" href="/assets/blog/chain-of-operation-to-chain-of-delegation/p017.webp" data-zoom aria-label="본문 발췌 크게 보기, AIUX 17쪽"><img src="/assets/blog/chain-of-operation-to-chain-of-delegation/p017.webp" width="900" height="1262" alt="『AIUX』 17쪽 1장 첫 면. 결과가 무엇인가, 어디까지 손대도 되는가, 무엇을 물어봐야 하는가라는 세 질문을 정리한 표" loading="lazy" decoding="async"></a><figcaption>본문 발췌 · 『AIUX』 p.17 — 1장 도입 — 이 장이 던지는 세 질문</figcaption></figure>
+<section aria-labelledby="q2"><h2 id="q2">위임하기 전에 무엇을 정해야 하나요?</h2><p class="qa">1장은 세 질문을 던집니다. 결과가 무엇인가, 어디까지 손대도 되는가, 무엇을 물어봐야 하는가입니다. 결과를 문장으로 쓰지 못하면 위임할 수 없습니다.</p><ul class="post-list"><li>결과를 문장으로 쓴다</li><li>손대도 되는 범위를 정한다</li><li>되돌릴 수 없는 지점만 사람에게 남긴다</li></ul></section>
+<figure class="post-table"><table><caption>책의 표 &quot;네 마디에 남는 판단&quot;을 옮긴 정리</caption><thead><tr><th scope="col">마디</th><th scope="col">사람이 하던 일</th><th scope="col">위임 뒤에 남는 것</th></tr></thead><tbody><tr><th scope="row">찾기</th><td>어느 화면으로 갈지 고른다</td><td>목적을 정한다</td></tr><tr><th scope="row">비교하기</th><td>조건을 나란히 놓고 본다</td><td>무엇이 중요한지 정한다</td></tr><tr><th scope="row">입력하기</th><td>의도를 형식에 맞춘다</td><td>의도를 분명히 말한다</td></tr><tr><th scope="row">확인하기</th><td>결과가 의도와 같은지 본다</td><td>되돌릴 수 없는 지점만 승인한다</td></tr></tbody></table></figure>
+<section aria-labelledby="q3"><h2 id="q3">위임과 지시, 자율과 방임은 어떻게 구분하나요?</h2><p class="qa">실행 칸이 비어 있는 업무는 위임이 아니라 지시이고, 판단 칸이 비어 있는 업무는 자율이 아니라 방임입니다. 위임은 사람이 하던 일을 비우는 것이 아니라 명시하는 것입니다.</p><p>책은 단계마다 되돌릴 수 있는지 표시하라고 권합니다. 메일 발송은 되돌릴 수 없고 초안 저장은 되돌릴 수 있습니다. 이 구분을 미리 해 두면 승인 지점이 저절로 드러납니다. 검증도 &quot;잘했는지 본다&quot;가 아니라 &quot;발송 기록의 수신자와 첨부 파일 이름이 요청과 일치하는지 본다&quot;처럼 적어야 합니다.</p></section>
+<figure class="capture"><a class="capture-zoom" href="/assets/blog/chain-of-operation-to-chain-of-delegation/p018.webp" data-zoom aria-label="본문 발췌 크게 보기, AIUX 18쪽"><img src="/assets/blog/chain-of-operation-to-chain-of-delegation/p018.webp" width="900" height="1262" alt="『AIUX』 18쪽. 찾기, 비교하기, 입력하기, 확인하기 네 마디에서 사람이 하던 일과 위임 뒤에 남는 판단을 비교한 표" loading="lazy" decoding="async"></a><figcaption>본문 발췌 · 『AIUX』 p.18 — 표 — 네 마디에 남는 판단</figcaption></figure>
+<section class="post-faq" aria-labelledby="faq-h"><h2 id="faq-h">자주 묻는 질문</h2><h3>에이전트에게 일을 맡기려면 가장 먼저 무엇을 해야 하나요?</h3><p>결과를 문장으로 쓰는 일입니다. 책은 결과를 문장으로 쓰지 못하면 위임할 수 없다고 말합니다.</p><h3>승인은 어디에 두어야 하나요?</h3><p>되돌릴 수 없는 지점입니다. 메일 발송처럼 되돌릴 수 없는 단계만 사람에게 남기고, 초안 저장처럼 되돌릴 수 있는 단계는 맡길 수 있습니다.</p><h3>위임과 지시는 어떻게 다른가요?</h3><p>책은 실행 칸이 비어 있는 업무를 위임이 아니라 지시라고 구분합니다.</p></section>
+<section class="post-more" aria-labelledby="more-h"><h2 id="more-h">책과 강의로 더 읽기</h2><ul class="post-links">
+<li><a href="/books/aiux">『AIUX』 도서 정보</a><span>저자, 출간 정보, 구매처</span></li>
+<li><a href="/#/books/aiux">내지 미리보기 10쪽</a><span>도서 상세에서 실제 본문을 넘겨 봅니다</span></li>
+<li><a href="https://www.youtube.com/@PMLife-e5e">당근대장 AIUX Life 채널 (동영상 강의 연재 예정)</a><span>유튜브 당근대장 AIUX Life</span></li>
+<li><a href="/blog/series/aiux">『AIUX』 연재 전체</a><span>2편</span></li>
+</ul></section>
+<nav class="episodes" aria-label="연재 이동"><a rel="prev" href="/blog/from-operating-screens-to-delegating-goals"><span>이전 편 · 1편</span>사람은 조작에서 빠지고 판정에 남는다</a><span class="ep-empty">이 연재의 마지막 편입니다</span></nav>
+</article>
+</div>
+  </main>
+  <footer><div class="shell">
+    <div class="footgrid">
+      <div class="footbrand"><a class="wordmark" href="/">스피커스</a><p class="footline">기술과 삶을 다루는 출판사</p></div>
+      <nav class="footnav" aria-label="바닥 메뉴"><a href="https://carrotcap.upaper.kr/">스피커스 페이퍼 스토어</a><a href="/blog">기술 블로그</a><a href="/#/privacy">개인정보처리방침</a><a href="/#/terms">이용약관</a></nav>
+    </div>
+    <dl id="imprint"><div><dt>상호</dt><dd>스피커스 (Speakers)</dd></div><div><dt>대표</dt><dd>정재용</dd></div><div><dt>사업자등록번호</dt><dd>280-19-02474 (동화성세무서 · 간이과세자)</dd></div><div><dt>출판사 신고번호</dt><dd>제 2026-000208 호 (2026-12-01, 화성시 동탄구)</dd></div><div><dt>국립중앙도서관 발행자번호</dt><dd>(979-11) 223651</dd></div></dl>
+    <p class="footnote">문의 안내 준비 중</p>
+  </div></footer>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>정보 유통의 축이 AI로 옮겨 갈 때 기획자가 볼 것 | 『AI 서비스 기획』 연재 3편 | 스피커스 기술 블로그</title>
+  <meta name="description" content="『AI 서비스 기획』 1장 2절을 요약합니다. 신문에서 생성형 AI까지 정보 유통의 변화, 그리고 sLLM·VLM·vLLM·LAM이라는 실무 스택의 네 기둥을 정리합니다.">
+  <link rel="canonical" href="https://speakers-press.vercel.app/blog/where-ai-stands-today">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta property="og:site_name" content="스피커스 출판사">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="정보 유통의 축이 AI로 옮겨 갈 때 기획자가 볼 것 | 『AI 서비스 기획』 연재 3편 | 스피커스 기술 블로그">
+  <meta property="og:description" content="『AI 서비스 기획』 1장 2절을 요약합니다. 신문에서 생성형 AI까지 정보 유통의 변화, 그리고 sLLM·VLM·vLLM·LAM이라는 실무 스택의 네 기둥을 정리합니다.">
+  <meta property="og:url" content="https://speakers-press.vercel.app/blog/where-ai-stands-today">
+  <meta property="og:image" content="https://speakers-press.vercel.app/assets/blog/where-ai-stands-today/p025.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="/assets/fonts/gowun-batang-700.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/blog.css">
+  <script defer src="/blog.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":["BlogPosting","TechArticle"],"@id":"https://speakers-press.vercel.app/blog/where-ai-stands-today#post","headline":"정보 유통의 축이 AI로 옮겨 갈 때 기획자가 볼 것","description":"『AI 서비스 기획』 1장 2절을 요약합니다. 신문에서 생성형 AI까지 정보 유통의 변화, 그리고 sLLM·VLM·vLLM·LAM이라는 실무 스택의 네 기둥을 정리합니다.","abstract":"『AI 서비스 기획』은 생성형 AI를 새 도구 하나가 아니라 정보 유통 질서가 다시 짜이는 사건으로 읽습니다. 사람들의 시간과 주의가 검색창에서 대화창으로 옮겨 가고 있으며, 실무에서는 sLLM, VLM, vLLM, LAM을 알맞게 조합해 운영하는 일이 경쟁의 중심이 되었다고 정리합니다.","inLanguage":"ko","datePublished":"2026-12-11","dateModified":"2026-12-11","author":{"@type":"Person","name":"정재용","alternateName":["Jaeyong Jeong","당근대장"]},"publisher":{"@type":"Organization","name":"스피커스","alternateName":"Speakers","url":"https://speakers-press.vercel.app/"},"mainEntityOfPage":"https://speakers-press.vercel.app/blog/where-ai-stands-today","url":"https://speakers-press.vercel.app/blog/where-ai-stands-today","image":["https://speakers-press.vercel.app/assets/blog/where-ai-stands-today/p025.webp","https://speakers-press.vercel.app/assets/blog/where-ai-stands-today/p033.webp"],"isPartOf":{"@type":"CreativeWorkSeries","name":"AI 서비스 기획 연재","url":"https://speakers-press.vercel.app/blog/series/ai-service-planning"},"position":3,"about":{"@type":"Book","@id":"https://speakers-press.vercel.app/books/ai-service-planning#book","name":"AI 서비스 기획","alternativeHeadline":"기획자에서 AI 기획자로 — 실무로 익히는 AI 서비스 기획","author":{"@type":"Person","name":"정재용","alternateName":["Jaeyong Jeong","당근대장"]},"publisher":{"@type":"Organization","name":"스피커스","alternateName":"Speakers","url":"https://speakers-press.vercel.app/"},"inLanguage":"ko","url":"https://speakers-press.vercel.app/books/ai-service-planning","image":"https://speakers-press.vercel.app/assets/cover-ai-service-planning.jpg","isbn":"9791122365108","datePublished":"2026-12-20"},"isBasedOn":{"@type":"Book","@id":"https://speakers-press.vercel.app/books/ai-service-planning#book","name":"AI 서비스 기획","alternativeHeadline":"기획자에서 AI 기획자로 — 실무로 익히는 AI 서비스 기획","author":{"@type":"Person","name":"정재용","alternateName":["Jaeyong Jeong","당근대장"]},"publisher":{"@type":"Organization","name":"스피커스","alternateName":"Speakers","url":"https://speakers-press.vercel.app/"},"inLanguage":"ko","url":"https://speakers-press.vercel.app/books/ai-service-planning","image":"https://speakers-press.vercel.app/assets/cover-ai-service-planning.jpg","isbn":"9791122365108","datePublished":"2026-12-20"},"keywords":"AI 서비스 기획, 연재 3편, 정보 유통은 어떻게 바뀌어 왔나요?, sLLM, VLM, vLLM, LAM은 각각 어떤 문제인가요?, 기획 문서에는 무엇을 남겨야 하나요?","speakable":{"@type":"SpeakableSpecification","cssSelector":[".answer p",".qa"]}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"생성형 AI는 검색을 대체하나요?","acceptedAnswer":{"@type":"Answer","text":"책은 사람들의 시간과 주의가 검색창에서 대화형 인터페이스로 이동하기 시작했다고 봅니다. 그 이동이 새로운 서비스와 비즈니스 모델을 연다고 정리합니다."}},{"@type":"Question","name":"sLLM은 언제 쓰나요?","acceptedAnswer":{"@type":"Answer","text":"금융, 공공, 제조처럼 데이터를 외부로 보낼 수 없는 조직이 폐쇄망에서 특정 업무용으로 운영할 때 씁니다. 근거 검색과 함께 써야 성과가 납니다."}},{"@type":"Question","name":"LAM과 LLM은 무엇이 다른가요?","acceptedAnswer":{"@type":"Answer","text":"책은 LLM을 무엇을 할지 말하는 모델로, LAM을 무엇을 했는지 보고하는 모델로 구분합니다."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"스피커스","item":"https://speakers-press.vercel.app/"},{"@type":"ListItem","position":2,"name":"기술 블로그","item":"https://speakers-press.vercel.app/blog"},{"@type":"ListItem","position":3,"name":"AI 서비스 기획 연재","item":"https://speakers-press.vercel.app/blog/series/ai-service-planning"},{"@type":"ListItem","position":4,"name":"정보 유통의 축이 AI로 옮겨 갈 때 기획자가 볼 것","item":"https://speakers-press.vercel.app/blog/where-ai-stands-today"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Book","@id":"https://speakers-press.vercel.app/books/ai-service-planning#book","name":"AI 서비스 기획","alternativeHeadline":"기획자에서 AI 기획자로 — 실무로 익히는 AI 서비스 기획","author":{"@type":"Person","name":"정재용","alternateName":["Jaeyong Jeong","당근대장"]},"publisher":{"@type":"Organization","name":"스피커스","alternateName":"Speakers","url":"https://speakers-press.vercel.app/"},"inLanguage":"ko","url":"https://speakers-press.vercel.app/books/ai-service-planning","image":"https://speakers-press.vercel.app/assets/cover-ai-service-planning.jpg","isbn":"9791122365108","datePublished":"2026-12-20"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">본문 바로가기</a>
+  <header><div class="bar">
+    <a class="brand" href="/" aria-label="스피커스 홈"><span class="brand-ko">스피커스</span><span class="brand-en">Speakers</span></a>
+    <nav aria-label="주 메뉴"><a href="/#/books">도서</a><a href="/#/serial">연재</a><a href="/blog" aria-current="page">기술 블로그</a><a href="/#/about">출판사 소개</a><a href="/#/faq">FAQ</a></nav>
+  </div></header>
+  <main id="main" tabindex="-1">
+<div class="shell page reading blog-post">
+<nav class="crumbs" aria-label="현재 위치"><ol><li><a href="/">스피커스</a></li><li><a href="/blog">기술 블로그</a></li><li><a href="/blog/series/ai-service-planning">AI 서비스 기획 연재</a></li><li><span aria-current="page">3편</span></li></ol></nav>
+<article class="post" lang="ko">
+<header class="post-head"><p class="post-series"><a href="/blog/series/ai-service-planning">『AI 서비스 기획』 연재 3편</a> · 1장 2절 AI 기술의 현주소 (25~38쪽)</p><h1>정보 유통의 축이 AI로 옮겨 갈 때 기획자가 볼 것</h1><p class="post-meta">글 정재용 · <time datetime="2026-12-11">2026년 12월 11일</time> · 근거 『AI 서비스 기획』 1장 2절 AI 기술의 현주소 (25~38쪽)</p></header>
+<section class="answer" aria-labelledby="answer-h"><h2 id="answer-h">핵심 요약</h2><p>『AI 서비스 기획』은 생성형 AI를 새 도구 하나가 아니라 정보 유통 질서가 다시 짜이는 사건으로 읽습니다. 사람들의 시간과 주의가 검색창에서 대화창으로 옮겨 가고 있으며, 실무에서는 sLLM, VLM, vLLM, LAM을 알맞게 조합해 운영하는 일이 경쟁의 중심이 되었다고 정리합니다.</p></section>
+<section aria-labelledby="q1"><h2 id="q1">정보 유통은 어떻게 바뀌어 왔나요?</h2><p class="qa">발행에서 검색으로, 검색에서 추천으로, 추천에서 생성으로 바뀌었습니다. 책은 매체가 바뀔 때마다 새로운 승자가 나왔다고 봅니다.</p><p>책은 부의 흐름이 사람들이 가장 오래 머무는 기술을 따라 움직여 왔다고 말합니다. 그래서 사람들이 검색창 대신 대화창에서 질문하고 비교하고 결정하기 시작하면, 기획자는 그 흐름 안에 어떤 가치 제안을 둘지 고민해야 합니다.</p></section>
+<figure class="capture"><a class="capture-zoom" href="/assets/blog/where-ai-stands-today/p025.webp" data-zoom aria-label="본문 발췌 크게 보기, AI 서비스 기획 25쪽"><img src="/assets/blog/where-ai-stands-today/p025.webp" width="900" height="1206" alt="『AI 서비스 기획』 25쪽. 1990년대 신문에서 2020년대 생성형 AI까지 정보 유통 방식과 수익 구조, 핵심 가치를 비교한 표" loading="lazy" decoding="async"></a><figcaption>본문 발췌 · 『AI 서비스 기획』 p.25 — 표 1-8 정보 유통 패러다임의 변화</figcaption></figure>
+<section aria-labelledby="q2"><h2 id="q2">sLLM, VLM, vLLM, LAM은 각각 어떤 문제인가요?</h2><p class="qa">책은 한 줄로 정리합니다. sLLM은 어디에 둘 것인가, VLM은 무엇을 볼 것인가, vLLM은 얼마에 몇 번 돌릴 것인가, LAM은 어디까지 실행할 것인가의 문제입니다.</p><ul class="post-list"><li>sLLM: 특정 업무에 맞춰 경량화한 언어 모델로, 데이터를 밖으로 보낼 수 없는 조직이 폐쇄망에서 직접 운영한다</li><li>VLM: 이미지와 텍스트를 함께 이해하며 문서, 도면, 화면을 읽는 에이전트의 눈이다</li><li>vLLM: 모델을 빠르고 싸게 돌리기 위한 오픈소스 서빙 엔진이다</li><li>LAM: 목표를 받아 계획을 세우고 도구와 화면을 조작해 일을 끝내는 모델이다</li></ul></section>
+<figure class="post-table"><table><caption>책의 표 1-8을 옮긴 정보 유통 패러다임의 변화</caption><thead><tr><th scope="col">시대</th><th scope="col">주요 매체</th><th scope="col">유통 방식</th><th scope="col">핵심 가치</th></tr></thead><tbody><tr><th scope="row">1990년대</th><td>신문, 잡지, TV</td><td>일방향 전달</td><td>정보 접근</td></tr><tr><th scope="row">2000년대</th><td>포털, 검색엔진</td><td>검색 기반</td><td>정보 중개</td></tr><tr><th scope="row">2010년대</th><td>모바일, SNS</td><td>추천 기반</td><td>개인화</td></tr><tr><th scope="row">2020년대</th><td>생성형 AI</td><td>대화 기반</td><td>지식 생성</td></tr></tbody></table></figure>
+<section aria-labelledby="q3"><h2 id="q3">기획 문서에는 무엇을 남겨야 하나요?</h2><p class="qa">책은 업무별 라우팅 표, 근거와 평가, 권한과 감사를 표로 남기라고 권합니다. 어떤 요청을 어느 모델로 보낼지, 답변마다 어떤 문서를 근거로 삼았는지 기록하는 일입니다.</p><p>sLLM은 학습 시점 이후의 정보를 모르므로 근거 검색과 오케스트레이션 없이 단독으로 쓰면 기대만큼 성과가 나지 않는다는 점도 책은 짚어 둡니다.</p></section>
+<figure class="capture"><a class="capture-zoom" href="/assets/blog/where-ai-stands-today/p033.webp" data-zoom aria-label="본문 발췌 크게 보기, AI 서비스 기획 33쪽"><img src="/assets/blog/where-ai-stands-today/p033.webp" width="900" height="1206" alt="『AI 서비스 기획』 33쪽. sLLM, VLM, vLLM, LAM 네 가지 실무 스택을 설명하는 본문" loading="lazy" decoding="async"></a><figcaption>본문 발췌 · 『AI 서비스 기획』 p.33 — sLLM·VLM·vLLM·LAM, 2026년 실무 스택의 네 기둥</figcaption></figure>
+<section class="post-faq" aria-labelledby="faq-h"><h2 id="faq-h">자주 묻는 질문</h2><h3>생성형 AI는 검색을 대체하나요?</h3><p>책은 사람들의 시간과 주의가 검색창에서 대화형 인터페이스로 이동하기 시작했다고 봅니다. 그 이동이 새로운 서비스와 비즈니스 모델을 연다고 정리합니다.</p><h3>sLLM은 언제 쓰나요?</h3><p>금융, 공공, 제조처럼 데이터를 외부로 보낼 수 없는 조직이 폐쇄망에서 특정 업무용으로 운영할 때 씁니다. 근거 검색과 함께 써야 성과가 납니다.</p><h3>LAM과 LLM은 무엇이 다른가요?</h3><p>책은 LLM을 무엇을 할지 말하는 모델로, LAM을 무엇을 했는지 보고하는 모델로 구분합니다.</p></section>
+<section class="post-more" aria-labelledby="more-h"><h2 id="more-h">책과 강의로 더 읽기</h2><ul class="post-links">
+<li><a href="/books/ai-service-planning">『AI 서비스 기획』 도서 정보</a><span>저자, 출간 정보, 구매처</span></li>
+<li><a href="/#/books/ai-service-planning">내지 미리보기 10쪽</a><span>도서 상세에서 실제 본문을 넘겨 봅니다</span></li>
+<li><a href="https://www.youtube.com/playlist?list=PLT1SUMny2tbw">AI 서비스 기획 한국어 강의 재생목록</a><span>유튜브 당근대장 AIUX Life</span></li>
+<li><a href="/blog/series/ai-service-planning">『AI 서비스 기획』 연재 전체</a><span>3편</span></li>
+</ul></section>
+<nav class="episodes" aria-label="연재 이동"><a rel="prev" href="/blog/what-is-ai-four-definitions"><span>이전 편 · 2편</span>AI란 무엇인가: 네 가지 정의와 두 번의 겨울이 남긴 교훈</a><span class="ep-empty">이 연재의 마지막 편입니다</span></nav>
+</article>
+</div>
+  </main>
+  <footer><div class="shell">
+    <div class="footgrid">
+      <div class="footbrand"><a class="wordmark" href="/">스피커스</a><p class="footline">기술과 삶을 다루는 출판사</p></div>
+      <nav class="footnav" aria-label="바닥 메뉴"><a href="https://carrotcap.upaper.kr/">스피커스 페이퍼 스토어</a><a href="/blog">기술 블로그</a><a href="/#/privacy">개인정보처리방침</a><a href="/#/terms">이용약관</a></nav>
+    </div>
+    <dl id="imprint"><div><dt>상호</dt><dd>스피커스 (Speakers)</dd></div><div><dt>대표</dt><dd>정재용</dd></div><div><dt>사업자등록번호</dt><dd>280-19-02474 (동화성세무서 · 간이과세자)</dd></div><div><dt>출판사 신고번호</dt><dd>제 2026-000208 호 (2026-12-01, 화성시 동탄구)</dd></div><div><dt>국립중앙도서관 발행자번호</dt><dd>(979-11) 223651</dd></div></dl>
+    <p class="footnote">문의 안내 준비 중</p>
+  </div></footer>
+</body>
+</html>
