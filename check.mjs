@@ -111,6 +111,22 @@ try{
   const css=await readFile(join(root,'styles.css'),'utf8');
   const app=await readFile(join(root,'app.js'),'utf8');
   assert(/<footer\b[\s\S]*id="imprint"[\s\S]*<\/footer>/.test(html),'footer binding');
+  // 히어로 조형: 받침대·조형 컨테이너는 고정(transform:none), 좌우 마우스 스크럽 프레임은 정해진 개수와 용량 안에서만
+  {
+    assert(/\.kv-tilt\{[^}]*transform:none/.test(css)&&!/\.kv-(tilt|stage|img|scrub)\{[^}]*transform:(?!none)/.test(css),'kv sculpture must stay transform:none');
+    assert(!/kv-head|kv-heads|GAZE/.test(app),'no per-head rotation layers');
+    const m=app.match(/<canvas class="kv-scrub" width="1108" height="538" aria-hidden="true" data-frames="(\d+)" data-center="(\d+)" data-cut="(\d+)">/);
+    assert(m,'kv scrub canvas');
+    const n=+m[1],c=+m[2];
+    assert(n>=15&&n<=21&&c>0&&c<n-1,'kv scrub frame count '+n);
+    assert(app.includes('<img class="kv-img" src="./assets/kv/scrub/center.webp" width="1108" height="538"'),'kv first paint is the center frame');
+    assert(app.includes('c.drawImage(scrub.base, 0, cut'),'pedestal always drawn from the center frame');
+    let total=(await stat(join(root,'assets/kv/scrub/center.webp'))).size;
+    for(let i=0;i<n;i++){const st=await stat(join(root,'assets/kv/scrub/f'+String(i).padStart(2,'0')+'.webp'));assert(st.isFile());total+=st.size;}
+    assert(total<=2*1024*1024,'kv scrub frames total '+total);
+    assert(/reduceMotion\.matches \|\| !finePointer\.matches/.test(app),'kv scrub off for reduced motion and touch');
+    assert((await stat(join(root,'assets/kv-characters.webp'))).isFile(),'kv-characters fallback kept');
+  }
   const footerLinks=hrefs(html).filter(x=>/^https?:/.test(x)&&!x.startsWith('https://spbk.kr/'));
   assert(html.includes('<link rel="canonical" href="https://spbk.kr/">'),'index canonical');
   assert.deepEqual(footerLinks,[STORE],'footer external links');

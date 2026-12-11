@@ -72,7 +72,7 @@ const page = (title,body,back='',cls='') => '<div class="shell page '+cls+'">'+b
 const backTo = (path,label) => link(path,label+' 목록으로','back');
 function home(){
   return '<div class="hero"><canvas class="hero-code" aria-hidden="true"></canvas><div class="shell"><section class="opening"><div class="opening-copy"><h1 class="opening-title">책으로<br>생각을<br>건넵니다</h1><div class="opening-side"><p class="opening-statement">스피커스는 AI 서비스를 만드는 사람의 실무와, 안 된다는 말 앞에서 길을 찾는 사람의 이야기를 책으로 냅니다.</p><p class="opening-links">'+link('books','도서 목록 보기','ul')+ext(STORE,'스피커스 페이퍼 스토어','ul')+'</p></div></div>'
-      +'<figure class="kv" id="kv"><div class="kv-stage"><div class="kv-tilt"><img class="kv-img" src="./assets/kv/kv-base.webp" width="1108" height="538" alt="『세상이 안 된다고 한 사람들』 표지의 다섯 인물을 점토 조각으로 빚은 입체 조형" draggable="false"><span class="kv-heads" aria-hidden="true"><img class="kv-head" src="./assets/kv/head-a.webp" width="158" height="172" alt="" draggable="false" data-amp="0.65" style="left:7.581%;top:0.000%;width:14.260%;transform-origin:57.59% 93.6%"><img class="kv-head" src="./assets/kv/head-b.webp" width="156" height="176" alt="" draggable="false" data-amp="1.0" style="left:28.249%;top:7.063%;width:14.079%;transform-origin:58.97% 93.75%"><img class="kv-head" src="./assets/kv/head-c.webp" width="170" height="166" alt="" draggable="false" data-amp="0.3" style="left:47.112%;top:20.074%;width:15.343%;transform-origin:50.0% 93.37%"><img class="kv-head" src="./assets/kv/head-d.webp" width="159" height="166" alt="" draggable="false" data-amp="1.0" style="left:63.718%;top:12.639%;width:14.350%;transform-origin:59.12% 93.37%"><img class="kv-head" src="./assets/kv/head-e.webp" width="135" height="151" alt="" draggable="false" data-amp="1.0" style="left:82.220%;top:4.647%;width:12.184%;transform-origin:54.81% 95.36%"></span></div><div class="kv-shadow" aria-hidden="true"></div></div><figcaption class="kv-caption"><span>『세상이 안 된다고 한 사람들』의 다섯 인물</span><span class="kv-hint">조형은 그대로 두고, 다섯 인물은 정면을 보다가 커서나 손가락을 따라 고개를 돌립니다</span></figcaption></figure>'
+      +'<figure class="kv" id="kv"><div class="kv-stage"><div class="kv-tilt"><img class="kv-img" src="./assets/kv/scrub/center.webp" width="1108" height="538" alt="『세상이 안 된다고 한 사람들』 표지의 다섯 인물을 점토 조각으로 빚은 입체 조형" draggable="false" fetchpriority="high"><canvas class="kv-scrub" width="1108" height="538" aria-hidden="true" data-frames="19" data-center="9" data-cut="440"></canvas></div><div class="kv-shadow" aria-hidden="true"></div></div><figcaption class="kv-caption"><span>『세상이 안 된다고 한 사람들』의 다섯 인물</span><span class="kv-hint">받침대는 그대로 두고, 마우스를 좌우로 움직이면 다섯 인물이 함께 고개를 돌립니다</span></figcaption></figure>'
       +'</section></div></div>'
     +'<div class="shell"><section class="block">'+sectionHead('스피커스의 책','books')+catalog()+'</section>'
     +'<div class="columns">'+Object.keys(sections).map(g=>'<section class="block">'+sectionHead(sections[g],g)+(g==='tech'?techTabs(4):entries(g))+'</section>').join('')+'</div></div>';
@@ -155,55 +155,55 @@ render();
 const mq = q => window.matchMedia ? window.matchMedia(q) : {matches:false};
 const reduceMotion = mq('(prefers-reduced-motion: reduce)');
 const finePointer = mq('(hover: hover) and (pointer: fine)');
-let kvState = null;
-let kvRAF = 0;
 
 function spring(s, k, d){ s.v += (s.t - s.x) * k; s.v *= d; s.x += s.v; }
 const clamp = (v,lo,hi) => Math.max(lo, Math.min(hi, v));
 
-/* 조형은 고정한다. 다섯 인물의 얼굴만 정면을 보다가, 커서가 히어로 안에 있으면 목을 축으로 커서를 바라본다. */
-const gaze = {x:0, y:0, on:false};
-const gazeOn = e => { if(reduceMotion.matches) return; const h = document.querySelector('.hero'); if(!h) return; const r = h.getBoundingClientRect(); if(e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom){ gaze.x = e.clientX; gaze.y = e.clientY; gaze.on = true; } else gaze.on = false; };
-window.addEventListener('pointermove', gazeOn, {passive:true});
-window.addEventListener('pointerdown', gazeOn, {passive:true});
-const gazeOff = () => { gaze.on = false; };
-window.addEventListener('pointerup', e => { if(e.pointerType !== 'mouse') gazeOff(); }, {passive:true});
-window.addEventListener('pointercancel', gazeOff, {passive:true});
-if(document.documentElement && document.documentElement.addEventListener) document.documentElement.addEventListener('mouseleave', gazeOff);
-window.addEventListener('blur', gazeOff);
-
-const GAZE = {yaw:44, pitch:30, roll:10, reachX:430, reachY:300};
-function kvFrame(){
-  const s = kvState;
-  if(!s || !s.el.isConnected){ kvRAF = 0; return; }
-  for(const h of s.heads){
-    let tx = 0, ty = 0;
-    if(gaze.on && !reduceMotion.matches){
-      const r = h.node.getBoundingClientRect();
-      const px = r.left + r.width * h.ox, py = r.top + r.height * h.oy;
-      tx = Math.tanh((gaze.x - px) / GAZE.reachX);
-      ty = Math.tanh((gaze.y - py) / GAZE.reachY);
-    }
-    h.vx.t = tx; h.vy.t = ty;
-    spring(h.vx, 0.06, 0.80); spring(h.vy, 0.06, 0.80);
-    const x = h.vx.x * h.amp, y = h.vy.x * h.amp;
-    const yaw = x * GAZE.yaw, pitch = -y * GAZE.pitch;
-    const roll = GAZE.roll * (0.55 * x + 0.45 * x * -y);
-    h.node.style.transform = 'perspective(560px) translate3d(' + (x * 5).toFixed(2) + 'px,' + (y * 3.5).toFixed(2) + 'px,0) rotateX(' + pitch.toFixed(2) + 'deg) rotateY(' + yaw.toFixed(2) + 'deg) rotateZ(' + roll.toFixed(2) + 'deg)';
-  }
-  kvRAF = requestAnimationFrame(kvFrame);
+/* 받침대와 조형은 고정한다. 데스크톱에서 마우스를 좌우로 움직이면 Grok 영상에서 고른 정면 구간 프레임을 넘겨 다섯 인물이 함께 고개를 돌린다.
+   첫 화면은 가운데 프레임 이미지이고, 프레임이 모두 디코드된 뒤에만 캔버스로 바꾼다. 터치 기기와 동작 줄이기 설정에서는 가운데 프레임에 머문다. */
+const scrub = {t:0, x:0, k:-1, on:false, raf:0, el:null, frames:null, base:null, ctx:null, center:0, n:0, cut:0};
+const scrubTarget = e => { if(!scrub.on || e.pointerType === 'touch') return; const w = window.innerWidth || 1; scrub.t = clamp((e.clientX / w) * 2 - 1, -1, 1); scrubKick(); };
+const scrubRest = () => { scrub.t = 0; scrubKick(); };
+window.addEventListener('pointermove', scrubTarget, {passive:true});
+if(document.documentElement && document.documentElement.addEventListener) document.documentElement.addEventListener('mouseleave', scrubRest);
+window.addEventListener('blur', scrubRest);
+function scrubKick(){ if(!scrub.raf && scrub.on) scrub.raf = requestAnimationFrame(scrubFrame); }
+function scrubFrame(){
+  scrub.raf = 0;
+  if(!scrub.on || !scrub.el || !scrub.el.isConnected){ scrub.on = false; return; }
+  scrub.x += (scrub.t - scrub.x) * 0.14;
+  if(Math.abs(scrub.t - scrub.x) < 0.002) scrub.x = scrub.t;
+  const half = scrub.center, span = scrub.n - 1 - scrub.center;
+  const k = Math.round(scrub.center + (scrub.x < 0 ? scrub.x * half : scrub.x * span));
+  if(k !== scrub.k){ scrub.k = k; scrubDraw(k); }
+  if(scrub.x !== scrub.t) scrub.raf = requestAnimationFrame(scrubFrame);
 }
-
+// 위쪽(인물)은 고른 프레임, 아래쪽(받침대)은 언제나 가운데 프레임에서 그려 받침대가 한 픽셀도 움직이지 않는다.
+function scrubDraw(k){
+  const c = scrub.ctx, w = scrub.el.width, h = scrub.el.height, cut = scrub.cut;
+  c.clearRect(0, 0, w, h);
+  c.drawImage(scrub.frames[k], 0, 0, w, cut);
+  c.drawImage(scrub.base, 0, cut, w, h - cut, 0, cut, w, h - cut);
+  scrub.el.dataset.frame = k;
+}
 function initKV(){
-  const el = document.querySelector('#kv');
-  kvState = null;
-  if(!el || typeof el.querySelector !== 'function') return;
-  kvState = {
-    el,
-    heads:[...el.querySelectorAll('.kv-head')].map((node,i)=>{ const o = (node.style.transformOrigin || '50% 90%').split(' ').map(v => parseFloat(v) / 100); return {node, i, ox:o[0], oy:o[1], amp:parseFloat(node.dataset.amp || '1'), vx:{x:0,v:0,t:0}, vy:{x:0,v:0,t:0}}; })
-  };
-  if(!kvRAF) kvRAF = requestAnimationFrame(kvFrame);
+  scrub.on = false;
+  const el = document.querySelector('#kv .kv-scrub');
+  if(!el || typeof el.getContext !== 'function' || reduceMotion.matches || !finePointer.matches) return;
+  const n = parseInt(el.dataset.frames, 10) || 0, center = parseInt(el.dataset.center, 10) || 0, cut = parseInt(el.dataset.cut, 10) || el.height;
+  const base = el.parentNode.querySelector('.kv-img');
+  const ctx = el.getContext('2d'); if(!ctx || n < 3) return;
+  const srcs = Array.from({length:n}, (_, i) => './assets/kv/scrub/f' + String(i).padStart(2, '0') + '.webp');
+  const imgs = srcs.map(src => { const im = new Image(); im.decoding = 'async'; im.src = src; return im; });
+  Promise.all(imgs.concat(base).map(im => im.decode ? im.decode() : Promise.resolve())).then(() => {
+    if(!el.isConnected || reduceMotion.matches) return;
+    Object.assign(scrub, {el, ctx, frames:imgs, base, cut, center, n, k:-1, x:0, on:true});
+    scrubDraw(center); scrub.k = center;
+    el.closest('.kv-tilt').classList.add('is-scrub');
+    scrubKick();
+  }).catch(() => {});
 }
+if(reduceMotion.addEventListener) reduceMotion.addEventListener('change', () => { if(reduceMotion.matches){ scrub.on = false; const t = document.querySelector('#kv .kv-tilt'); if(t) t.classList.remove('is-scrub'); } });
 
 function initBooks(){
   document.querySelectorAll('.book').forEach(book => {
