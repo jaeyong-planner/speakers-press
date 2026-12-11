@@ -155,7 +155,7 @@ const thumbs={};
 for(const b of bookOrder){const d=await imageSize(new URL('assets/thumbs/'+b+'.webp',root));thumbs[b]={src:'/assets/thumbs/'+b+'.webp',w:d.width,h:d.height};}
 const thumbImg=b=>`<span class="pi-cover"><img src="${thumbs[b].src}" width="${thumbs[b].w}" height="${thumbs[b].h}" alt="" loading="lazy" decoding="async"></span>`;
 const postList=list=>'<ol class="post-index">'+list.map(p=>`<li data-book="${p.book}"><a href="${postUrl(p)}">${thumbImg(p.book)}<span class="pi-series">${esc(seriesLabel(p))}<time datetime="${pubDate(p)}">${pubDate(p)}</time></span><span class="pi-title">${esc(p.title)}</span><span class="pi-desc">${esc(p.desc)}</span></a></li>`).join('')+'</ol>';
-const tabBtn=(k,label,n,sel)=>`<button type="button" role="tab" class="tab" id="tab-blog-${k}" aria-selected="${sel}" aria-controls="panel-blog" tabindex="${sel?0:-1}" data-filter="${k}">${esc(label)} <span class="n">${n}</span></button>`;
+const tabBtn=(k,label,n,sel)=>`<button type="button" role="tab" class="tab" id="tab-blog-${k}" aria-selected="${sel}" aria-controls="panel-blog" tabindex="${sel?0:-1}" data-filter="${k}">${esc(label)}</button>`;
 const blogTabs=`<div class="tabs" data-tabs><div class="tablist" role="tablist" aria-label="책별로 기술 블로그 보기">${tabBtn('all','전체',newest.length,true)}${bookOrder.map(b=>tabBtn(b,blogBooks[b].title,ofBook(b).length,false)).join('')}</div>`;
 const tabMore=b=>`<p class="tab-more" data-more="${b}" hidden><a href="${seriesUrl(b)}">『${esc(blogBooks[b].title)}』 연재만 따로 보기</a><a href="${bookUrl(b)}">도서 정보</a></p>`;
 const itemList=list=>({'@type':'ItemList',itemListElement:list.map((p,i)=>({'@type':'ListItem',position:i+1,url:abs(postUrl(p)),name:p.title}))});
