@@ -13,8 +13,8 @@ const books = [
     author:'정재용', status:'출간', cover:'./assets/cover-vlam.jpg', w:900, h:1271, date:'2026-12-11', price:'28,000원', toc:'6부 18장, 부록 4종',
     intro:'화면 속 언어 모델과 시각 모델이 현실의 행동으로 이어지려면 무엇이 필요한지 다룹니다. 로봇의 시각-언어-행동 모델부터 서비스 아키텍처, 온프레미스 배치, 성능 평가와 거버넌스까지 6부 18장으로 잇습니다.',
     stores:[], pending:'서점 등록 준비 중입니다. 구매처는 확정되면 이곳에 안내합니다.'},
-  {slug:'aiux', title:'AIUX', subtitle:'AI에게 일을 맡기는 경험을 설계하다', author:'정재용', status:'출간 예정', cover:'./assets/cover-aiux.jpg', w:900, h:1277, stores:[],
-    intro:'화면을 조작하던 사람이 목표를 맡기는 사람으로 바뀔 때 제품의 무엇이 달라지는지 다룹니다. 발견부터 위임, 승인, 검증까지 에이전트 시대의 제품 설계를 원고로 준비하고 있습니다. 출간일과 구매처는 확정되면 이곳에 안내합니다.'}
+  {slug:'aiux', title:'AIUX', subtitle:'AI에게 일을 맡기는 경험을 설계하다', author:'정재용', status:'출간 예정', cover:'./assets/cover-aiux.jpg', w:900, h:1275, toc:'블루개정판 · 7부 27장, A5 821쪽', previewNote:'블루개정판 PDF가 공개되기 전이라, 같은 원고의 12월 7일 조판 내지에서 가려 뽑았습니다.', stores:[],
+    intro:'화면을 조작하던 사람이 목표를 맡기는 사람으로 바뀔 때 제품의 무엇이 달라지는지 다룹니다. 발견부터 위임, 승인, 검증까지 에이전트 시대의 제품 설계를 원고로 준비하고 있습니다. 블루개정판은 7부 27장, A5 821쪽으로 엮었으며, 출간일과 구매처는 확정되면 이곳에 안내합니다.'}
 ];
 const imprint = [
   ['상호','스피커스 (Speakers)'],['대표','정재용'],['사업자등록번호','280-19-02474 (동화성세무서 · 간이과세자)'],
@@ -77,9 +77,23 @@ function bookPage(book){
   const meta = [['지은이',book.author],['구성',book.toc],['ISBN',book.isbn],['출판일',book.date],['정가',book.price]].filter(([,v])=>v);
   const facts = '<dl class="facts">'+meta.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'<div><dt>상태</dt><dd>'+book.status+'</dd></div></dl>';
   const buy = book.stores.length ? '<h2 class="sub">서점에서 보기</h2><ul class="buy">'+book.stores.map(([n,u])=>'<li>'+ext(u,n,'ul')+'</li>').join('')+'</ul><p class="note">가격과 구매 조건은 각 서점 페이지의 안내를 따릅니다.</p>' : (book.slug==='aiux'?'<p class="status">출간 예정</p>':'')+(book.pending?'<p class="note pending">'+book.pending+'</p>':'');
-  const toc = book.slug==='vlam' ? tocHTML(vlamToc) : book.slug==='aiux' ? tocHTML(aiuxToc)+'<p class="note">차례는 실무보강판 원고 기준이며 출간 전에 바뀔 수 있습니다.</p>' : '';
+  const toc = book.slug==='vlam' ? tocHTML(vlamToc) : book.slug==='aiux' ? tocHTML(aiuxToc)+'<p class="note">차례는 블루개정판 원고 기준이며 출간 전에 바뀔 수 있습니다.</p>' : '';
   const content = '<div class="detail"><figure class="detail-cover">'+coverImg(book,'cover')+'</figure><div class="detail-text">'+(book.subtitle?'<p class="sub-title">'+book.subtitle+'</p>':'')+'<p class="lede">'+book.intro+'</p>'+facts+buy+(book.stores.length?'<details><summary>정오표 안내</summary><p>정오표 공개 준비 중</p></details>':'')+toc+'</div></div>';
-  return page(book.title,content,backTo('books','도서'),'detail-page');
+  return page(book.title,content+previewHTML(book),backTo('books','도서'),'detail-page');
+}
+const PREVIEW_PAGES = 10;
+const previewSrc = (slug,i) => './assets/previews/'+slug+'/p'+String(i).padStart(2,'0')+'.webp';
+function previewHTML(book){
+  const nums = Array.from({length:PREVIEW_PAGES},(_,i)=>i+1);
+  return '<section class="preview" data-preview="'+book.slug+'" aria-label="『'+book.title+'』 미리보기 '+PREVIEW_PAGES+'쪽">'
+    +'<div class="pv-head"><h2 class="sub">미리보기 · '+PREVIEW_PAGES+'쪽</h2><p class="note">'+(book.previewNote||'출간본 내지에서 가려 뽑은 '+PREVIEW_PAGES+'쪽입니다.')+'</p></div>'
+    +'<div class="pv-stage" tabindex="0" role="group" aria-roledescription="미리보기 쪽 넘기기" aria-label="미리보기 쪽 넘기기, 왼쪽 오른쪽 방향키로 넘깁니다">'
+    +'<button type="button" class="pv-side pv-prev" data-pv="prev" aria-label="이전 쪽">이전</button>'
+    +'<div class="pv-sheet"><img class="pv-img" src="'+previewSrc(book.slug,1)+'" width="900" height="1263" alt="『'+book.title+'』 미리보기 1쪽" decoding="async"></div>'
+    +'<button type="button" class="pv-side pv-next" data-pv="next" aria-label="다음 쪽">다음</button></div>'
+    +'<div class="pv-bar"><span class="pv-count" aria-live="polite">1 / '+PREVIEW_PAGES+'</span>'
+    +'<ol class="pv-strip">'+nums.map(n=>'<li><button type="button" data-pv-go="'+n+'" aria-label="'+n+'쪽 보기"'+(n===1?' aria-current="true"':'')+'>'+n+'</button></li>').join('')+'</ol>'
+    +'<button type="button" class="pv-zoom" data-pv="zoom">크게 보기</button></div></section>';
 }
 const faq = [
   ['책은 어디에서 살 수 있나요?','도서 상세 화면에서 유페이퍼, 교보문고 또는 Amazon의 영문판·일본어판 링크를 선택해 주세요. 주문과 결제는 해당 서점에서 진행합니다.'],
@@ -293,5 +307,63 @@ function initBooks(){
   });
 }
 
-function initInteractions(){ if(typeof document.querySelectorAll !== 'function' || typeof requestAnimationFrame !== 'function') return; initKV(); initBooks(); }
+function initPreview(){
+  document.querySelectorAll('[data-preview]').forEach(root => {
+    if(root.dataset.bound) return;
+    root.dataset.bound = '1';
+    const slug = root.dataset.preview, img = root.querySelector('.pv-img'), count = root.querySelector('.pv-count');
+    const stage = root.querySelector('.pv-stage');
+    const btns = [...root.querySelectorAll('[data-pv-go]')];
+    const st = {i:1, modal:null};
+    const warm = n => { if(n>=1 && n<=PREVIEW_PAGES){ const im = new Image(); im.src = previewSrc(slug,n); } };
+    const show = n => {
+      st.i = ((n-1+PREVIEW_PAGES) % PREVIEW_PAGES) + 1;
+      img.src = previewSrc(slug,st.i);
+      img.alt = '『'+(root.getAttribute('aria-label')||'').replace(/^『|』.*$/g,'')+'』 미리보기 '+st.i+'쪽';
+      count.textContent = st.i+' / '+PREVIEW_PAGES;
+      btns.forEach(b => b.getAttribute('data-pv-go') == st.i ? b.setAttribute('aria-current','true') : b.removeAttribute('aria-current'));
+      root.dataset.page = String(st.i);
+      warm(st.i+1); warm(st.i-1);
+      if(st.modal){ st.modal.querySelector('img').src = previewSrc(slug,st.i); st.modal.querySelector('.pv-mcount').textContent = st.i+' / '+PREVIEW_PAGES; }
+    };
+    root.dataset.page = '1';
+    root.addEventListener('click', e => {
+      const t = e.target.closest('[data-pv],[data-pv-go]'); if(!t) return;
+      if(t.dataset.pvGo) show(+t.dataset.pvGo);
+      else if(t.dataset.pv === 'next') show(st.i+1);
+      else if(t.dataset.pv === 'prev') show(st.i-1);
+      else if(t.dataset.pv === 'zoom') openModal();
+    });
+    stage.addEventListener('keydown', e => {
+      if(e.key === 'ArrowRight'){ e.preventDefault(); show(st.i+1); }
+      else if(e.key === 'ArrowLeft'){ e.preventDefault(); show(st.i-1); }
+      else if(e.key === 'Enter'){ openModal(); }
+    });
+    // swipe
+    let sx = 0, sy = 0, tracking = false;
+    stage.addEventListener('pointerdown', e => { if(e.target.closest('button')) return; tracking = true; sx = e.clientX; sy = e.clientY; });
+    const endSwipe = e => {
+      if(!tracking) return; tracking = false;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if(Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)*1.3) show(dx < 0 ? st.i+1 : st.i-1);
+      else if(Math.abs(dx) < 6 && Math.abs(dy) < 6 && e.target.closest('.pv-sheet')) openModal();
+    };
+    stage.addEventListener('pointerup', endSwipe);
+    stage.addEventListener('pointercancel', () => { tracking = false; });
+    function openModal(){
+      if(st.modal) return;
+      const m = document.createElement('div');
+      m.className = 'pv-modal'; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); m.setAttribute('aria-label','미리보기 크게 보기');
+      m.innerHTML = '<div class="pv-mbar"><span class="pv-mcount">'+st.i+' / '+PREVIEW_PAGES+'</span><span class="pv-mctrl"><button type="button" data-m="prev">이전</button><button type="button" data-m="next">다음</button><button type="button" data-m="close" class="pv-close">닫기</button></span></div><div class="pv-mscroll"><img src="'+previewSrc(slug,st.i)+'" alt="미리보기 크게 보기"></div>';
+      document.body.appendChild(m); document.body.classList.add('pv-lock'); st.modal = m;
+      m.addEventListener('click', e => { const t = e.target.closest('[data-m]'); if(!t) return; if(t.dataset.m==='close') closeModal(); else show(st.i + (t.dataset.m==='next'?1:-1)); });
+      m.querySelector('[data-m="close"]').focus();
+      document.addEventListener('keydown', onKey);
+    }
+    function closeModal(){ if(!st.modal) return; st.modal.remove(); st.modal = null; document.body.classList.remove('pv-lock'); document.removeEventListener('keydown', onKey); stage.focus({preventScroll:true}); }
+    function onKey(e){ if(e.key==='Escape') closeModal(); else if(e.key==='ArrowRight') show(st.i+1); else if(e.key==='ArrowLeft') show(st.i-1); }
+    warm(2);
+  });
+}
+function initInteractions(){ if(typeof document.querySelectorAll !== 'function' || typeof requestAnimationFrame !== 'function') return; initKV(); initBooks(); initPreview(); }
 initInteractions();
