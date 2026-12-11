@@ -2,19 +2,40 @@
 const STORE = 'https://carrotcap.upaper.kr/';
 const books = [
   {slug:'ai-service-planning', title:'AI 서비스 기획', subtitle:'기획자에서 AI 기획자로 — 실무로 익히는 AI 서비스 기획',
-    author:'정재용', status:'출간', cover:'./assets/cover-ai-service-planning.jpg', isbn:'9791122365108', date:'2026-12-20', price:'28,000원', toc:'5부 15장 49절',
+    author:'정재용', status:'출간', cover:'./assets/cover-ai-service-planning.jpg', w:600, h:856, isbn:'9791122365108', date:'2026-12-20', price:'28,000원', toc:'5부 15장 49절',
     intro:'AI 서비스를 기획할 때 어떤 문제부터 정의하고 어떤 기준으로 결과를 평가할까요? 서비스 기획자가 실무에서 바로 따라갈 수 있게 5부 15장 49절로 엮었습니다.',
     stores:[['유페이퍼','https://carrotcap.upaper.kr/content/1234328'],['교보문고','https://product.kyobobook.co.kr/detail/S000222131925'],['Amazon 영문판','https://www.amazon.com/dp/B0HP88W9BR'],['Amazon 일본어판','https://www.amazon.co.jp/dp/B0H7W2VX5K']]},
   {slug:'against-the-odds', title:'세상이 안 된다고 한 사람들', subtitle:'안 된다는 말을 들은 날, 다음 행동을 고르는 법',
-    author:'정재용', status:'출간', cover:'./assets/cover-built-anyway.jpg', isbn:'9791122365122', date:'2026-12-22', price:'18,000원', toc:'4부 19장',
+    author:'정재용', status:'출간', cover:'./assets/cover-built-anyway.jpg', w:600, h:856, isbn:'9791122365122', date:'2026-12-22', price:'18,000원', toc:'4부 19장',
     intro:'대학생 창업가를 위한 열아홉 개의 질문으로 4부 19장을 구성했습니다. 한국어판과 영문판, 일본어판을 각 서점에서 만날 수 있습니다.',
     stores:[['유페이퍼','https://carrotcap.upaper.kr/content/1234167'],['교보문고','https://product.kyobobook.co.kr/detail/S000222131921'],['Amazon 영문판 Built Anyway','https://www.amazon.com/dp/B0HH978Y4T'],['Amazon 일본어판','https://www.amazon.co.jp/dp/B0HFZWX2B5']]},
-  {slug:'aiux', title:'AIUX', subtitle:'', author:'', status:'출간 예정', cover:'', stores:[],
-    intro:'에이전트와 함께 일하는 플랫폼으로의 전환을 다루는 원고를 준비하고 있습니다. 출간일과 구매처는 확정되면 이곳에 안내합니다.'}
+  {slug:'vlam', title:'VLAM 서비스 구축', subtitle:'보는 AI에서 행동하는 서비스까지',
+    author:'정재용', status:'출간', cover:'./assets/cover-vlam.jpg', w:900, h:1271, date:'2026-12-11', price:'28,000원', toc:'6부 18장, 부록 4종',
+    intro:'화면 속 언어 모델과 시각 모델이 현실의 행동으로 이어지려면 무엇이 필요한지 다룹니다. 로봇의 시각-언어-행동 모델부터 서비스 아키텍처, 온프레미스 배치, 성능 평가와 거버넌스까지 6부 18장으로 잇습니다.',
+    stores:[], pending:'서점 등록 준비 중입니다. 구매처는 확정되면 이곳에 안내합니다.'},
+  {slug:'aiux', title:'AIUX', subtitle:'AI에게 일을 맡기는 경험을 설계하다', author:'정재용', status:'출간 예정', cover:'./assets/cover-aiux.jpg', w:900, h:1277, stores:[],
+    intro:'화면을 조작하던 사람이 목표를 맡기는 사람으로 바뀔 때 제품의 무엇이 달라지는지 다룹니다. 발견부터 위임, 승인, 검증까지 에이전트 시대의 제품 설계를 원고로 준비하고 있습니다. 출간일과 구매처는 확정되면 이곳에 안내합니다.'}
 ];
 const imprint = [
   ['상호','스피커스 (Speakers)'],['대표','정재용'],['사업자등록번호','280-19-02474 (동화성세무서 · 간이과세자)'],
   ['출판사 신고번호','제 2026-000208 호 (2026-12-01, 화성시 동탄구)'],['국립중앙도서관 발행자번호','(979-11) 223651']
+];
+const vlamToc = [
+  ['제1부 피지컬 AI와 VLAM 패러다임',['화면 속 AI에서 행동하는 AI로의 사회적·산업적 전환','VLAM의 정의, 용어 계보와 연구 범위']],
+  ['제2부 VLAM 핵심 아키텍처와 검증 원리',['보는 모델에서 움직이는 정책으로: 행동 표현 아키텍처','시연 데이터 아키텍처와 학습 단위','화면 에이전트(GUI)와 세계모델(WAM)','성공률·강건성·일반화 검증 체계']],
+  ['제3부 상용·공개 생태계와 글로벌 5개국 전략',['현재 상용·공개 VLAM 대표 모델과 오픈 프레임워크 지형도','다섯 나라, 다섯 가지 연구·상용화 전략 (한·중·미·일·인)']],
+  ['제4부 행동 서비스 아키텍처: 지각·실행·기억',['인간 행동 인식과 특성공학','추천·자율 행동·API와 MCP 실행 경계','퍼소나·에이전트 메모리·사람과 기기 관계망']],
+  ['제5부 실전 E2E 구축, 온프레미스 최적화와 거버넌스',['핵심 기술 맵과 학습 경로','공개 VLA 모델 빌드·미세조정·양자화 및 실시간 실행 패키징','스마트글래스·로컬 에이전트 E2E 구축·배포','실시간 프레즌스·선제 추론·제어값 스트리밍·외부 전화망 E2E 구현','6GB 로컬 온프레미스 배치와 리소스·전력·통신 최적화','VLAM 서비스 통합 성능평가 체계','VLAM 서비스의 품질 유지, AI 윤리와 법적·규제 거버넌스']],
+  ['제6부 레퍼런스 부록: 용어·근거·템플릿·원전 색인',['부록 A. VLAM 핵심 용어사전','부록 B. 근거 대장 (Evidence Ledger 21건)','부록 C. 실전 설계·빌드·평가·운영 템플릿','부록 D. 원전 195건 주제별·5개국별 색인']]
+];
+const aiuxToc = [
+  ['제1부 왜 에이전트와 함께 일하는 플랫폼인가',['화면을 조작하는 일에서 목표를 맡기는 일로','이용자는 어디에서 에이전트에게 일을 맡기는가','사람이 방문하던 서비스에 에이전트가 찾아온다','사내 사례: 에이전트 데스크로 전환을 구체화하기']],
+  ['제2부 일을 맡기는 경험',['누구를 위해, 어디까지 맡기도록 설계하는가','위임과 인계: 부탁을 이어받을 수 있는 일로 만들기','스스로 응대하고, 사람은 중요한 행동을 승인한다','에이전트가 읽고 행동하는 화면']],
+  ['제3부 에이전트가 찾고 쓰게 하기, AEO·GEO',['답변 엔진 최적화와 생성 엔진 최적화의 범위','구조화 데이터와 인용 가능한 콘텐츠','크롤 가능성과 llms.txt: 무엇을 열어 둘 것인가','MCP와 API로 실행에 연결하고 발견·인용·실행을 따로 재기']],
+  ['제4부 플랫폼을 떠받치는 기반',['메모리와 지식: 기억보다 먼저 정본과 근거','연동과 트리거: 연결에서 일이 시작되기까지','안전·권한·감사: 맡긴 범위를 지키는 기반']],
+  ['제5부 노하우를 자기 일에 옮기기',['평가와 시나리오: 잘된 답변을 넘어 일을 검증하기','로드맵과 위험: 작은 범위에서 다음 단계로','자기 서비스와 콘텐츠에 적용하기']],
+  ['제6부 화면·명세·가이드라인·코드로 완성하는 실무 구현',['Agentic UX 12개 패턴 완전 정복: 실행 전·중·후의 화면 문법','에이전트 UX 컴포넌트 17종 설계 사전','AIUX 기술명세서 12항목 작성 실전','사내 AI 제품 UX 가이드라인 수립과 에이전트 플로우 감사','초보자도 따라 만드는 React 에이전트 UX 구현 핸즈온']],
+  ['제7부 AIUX가 여는 미래',['AIUX가 바꾸는 7대 업종과 업종별 미래 준비 전략','스마트 글래스 시대의 음성 UX와 목표 중심 자율 완료 플로우','플랫폼과 앱의 위기, 그리고 AI가 선택하는 사회','앞으로 우리는 무엇을 준비하고 바라봐야 하는가']]
 ];
 const articles = {
   serial:[
@@ -35,26 +56,28 @@ const sections = {serial:'철학과 가치 연재', tech:'기술 블로그'};
 const imprintHTML = imprint.map(([l,v])=>'<div><dt>'+l+'</dt><dd>'+v+'</dd></div>').join('');
 const link = (path,label,css='') => '<a class="'+css+'" href="#/'+path+'">'+label+'</a>';
 const ext = (url,label,css='') => '<a class="'+css+'" href="'+url+'">'+label+'</a>';
-const coverImg = (b,css='') => b.cover
-  ? '<img class="'+css+'" src="'+b.cover+'" width="600" height="856" alt="『'+b.title+'』 표지" loading="lazy">'
-  : '<div class="'+css+' nocover" role="img" aria-label="『'+b.title+'』 표지 준비 중"><span>'+b.title+'</span><small>표지 준비 중</small></div>';
-const shelf = () => '<ul class="shelf">'+books.map(b=>'<li><a href="#/books/'+b.slug+'">'+coverImg(b,'cover')+'<span class="t">'+b.title+'</span><span class="m">'+[b.author,b.status].filter(Boolean).join(' · ')+'</span></a></li>').join('')+'</ul>';
+const coverImg = (b,css='') => '<img class="'+css+'" src="'+b.cover+'" width="'+b.w+'" height="'+b.h+'" alt="『'+b.title+'』 표지" loading="lazy">';
+const metaLine = b => [b.author,b.status].filter(Boolean).join(', ');
+const catalog = () => '<ol class="catalog">'+books.map(b=>'<li class="entry"><a class="entry-cover" href="#/books/'+b.slug+'" tabindex="-1" aria-hidden="true">'+coverImg(b,'cover')+'</a><div class="entry-text"><h3 class="entry-title"><a href="#/books/'+b.slug+'">'+b.title+'</a></h3>'+(b.subtitle?'<p class="entry-sub">'+b.subtitle+'</p>':'')+'<p class="entry-intro">'+b.intro+'</p></div><dl class="entry-meta"><div><dt>지은이</dt><dd>'+b.author+'</dd></div><div><dt>상태</dt><dd>'+b.status+'</dd></div>'+(b.date?'<div><dt>출판일</dt><dd>'+b.date+'</dd></div>':'')+(b.price?'<div><dt>정가</dt><dd>'+b.price+'</dd></div>':'')+'</dl></li>').join('')+'</ol>';
 const entries = g => '<ul class="list">'+articles[g].map(a=>'<li><a href="#/'+g+'/'+a.slug+'"><span class="t">'+a.title+'</span><span class="m">'+a.lead+'</span></a></li>').join('')+'</ul>';
 const sectionHead = (t,path) => '<div class="sechead"><h2>'+t+'</h2>'+link(path,'전체 보기','more')+'</div>';
-const page = (title,body,back='') => '<div class="shell page">'+back+'<h1>'+title+'</h1>'+body+'</div>';
-const backTo = (path,label) => link(path,'이전 화면으로 · '+label,'back');
+const page = (title,body,back='',cls='') => '<div class="shell page '+cls+'">'+back+'<h1>'+title+'</h1>'+body+'</div>';
+const backTo = (path,label) => link(path,label+' 목록으로','back');
 function home(){
-  const lead = books[0];
-  return '<div class="shell"><section class="hero"><div class="copy"><h1>한 권의 책이 생각을 바꾸는 순간을 만듭니다</h1><p class="lede">스피커스는 AI 서비스를 만드는 사람의 실무와, 안 된다는 말 앞에서 길을 찾는 사람의 이야기를 책으로 냅니다.</p><p class="actions">'+link('books','도서 둘러보기','cta')+ext(STORE,'스피커스 페이퍼 스토어','plain')+'</p></div><div class="lead-cover"><a href="#/books/'+lead.slug+'">'+coverImg(lead,'cover big')+'</a></div></section>'
-    +'<section class="block">'+sectionHead('스피커스의 책','books')+shelf()+'</section>'
+  return '<div class="shell"><section class="opening"><h1 class="opening-title">책으로<br>생각을<br>건넵니다</h1><div class="opening-side"><p class="opening-statement">스피커스는 AI 서비스를 만드는 사람의 실무와, 안 된다는 말 앞에서 길을 찾는 사람의 이야기를 책으로 냅니다.</p><p class="opening-links">'+link('books','도서 목록 보기','ul')+ext(STORE,'스피커스 페이퍼 스토어','ul')+'</p></div></section>'
+    +'<section class="block">'+sectionHead('스피커스의 책','books')+catalog()+'</section>'
     +'<div class="columns">'+Object.keys(sections).map(g=>'<section class="block">'+sectionHead(sections[g],g)+entries(g)+'</section>').join('')+'</div></div>';
 }
+function tocHTML(toc){
+  return '<section class="toc"><h2 class="sub">차례</h2>'+toc.map(([part,chs])=>'<div class="toc-part"><h3>'+part+'</h3><ul>'+chs.map(c=>'<li>'+c+'</li>').join('')+'</ul></div>').join('')+'</section>';
+}
 function bookPage(book){
-  const meta = [['저자',book.author],['구성',book.toc],['ISBN',book.isbn],['출판일',book.date],['정가',book.price]].filter(([,v])=>v&&!/^\s*$/.test(v)&&!/(undefined)/.test(v));
-  const facts = book.isbn ? '<dl class="facts">'+meta.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl>' : '';
-  const buy = book.stores.length ? '<h2 class="sub">서점에서 보기</h2><ul class="buy">'+book.stores.map(([n,u],i)=>'<li>'+ext(u,n,i===0?'cta':'plain')+'</li>').join('')+'</ul><p class="note">가격과 구매 조건은 각 서점 페이지의 안내를 따릅니다.</p>' : '<p class="status">출간 예정</p>';
-  const content = '<div class="detail"><div>'+coverImg(book,'cover big')+'</div><div>'+(book.subtitle?'<p class="sub-title">'+book.subtitle+'</p>':'')+'<p class="lede">'+book.intro+'</p>'+facts+buy+(book.stores.length?'<details><summary>정오표 안내</summary><p>정오표 공개 준비 중</p></details>':'')+'</div></div>';
-  return page(book.title,content,backTo('books','도서 목록'));
+  const meta = [['지은이',book.author],['구성',book.toc],['ISBN',book.isbn],['출판일',book.date],['정가',book.price]].filter(([,v])=>v);
+  const facts = '<dl class="facts">'+meta.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'<div><dt>상태</dt><dd>'+book.status+'</dd></div></dl>';
+  const buy = book.stores.length ? '<h2 class="sub">서점에서 보기</h2><ul class="buy">'+book.stores.map(([n,u])=>'<li>'+ext(u,n,'ul')+'</li>').join('')+'</ul><p class="note">가격과 구매 조건은 각 서점 페이지의 안내를 따릅니다.</p>' : (book.slug==='aiux'?'<p class="status">출간 예정</p>':'')+(book.pending?'<p class="note pending">'+book.pending+'</p>':'');
+  const toc = book.slug==='vlam' ? tocHTML(vlamToc) : book.slug==='aiux' ? tocHTML(aiuxToc)+'<p class="note">차례는 실무보강판 원고 기준이며 출간 전에 바뀔 수 있습니다.</p>' : '';
+  const content = '<div class="detail"><figure class="detail-cover">'+coverImg(book,'cover')+'</figure><div class="detail-text">'+(book.subtitle?'<p class="sub-title">'+book.subtitle+'</p>':'')+'<p class="lede">'+book.intro+'</p>'+facts+buy+(book.stores.length?'<details><summary>정오표 안내</summary><p>정오표 공개 준비 중</p></details>':'')+toc+'</div></div>';
+  return page(book.title,content,backTo('books','도서'),'detail-page');
 }
 const faq = [
   ['책은 어디에서 살 수 있나요?','도서 상세 화면에서 유페이퍼, 교보문고 또는 Amazon의 영문판·일본어판 링크를 선택해 주세요. 주문과 결제는 해당 서점에서 진행합니다.'],
@@ -64,27 +87,27 @@ const faq = [
 ];
 const pages = new Map();
 pages.set('',home);
-pages.set('books',()=>page('도서 목록',shelf()));
+pages.set('books',()=>page('도서 목록',catalog()));
 books.forEach(b=>pages.set('books/'+b.slug,()=>bookPage(b)));
 Object.entries(sections).forEach(([g,label])=>{
   pages.set(g,()=>page(label,'<p class="note">아래 글은 사이트 미리보기를 위한 원고입니다.</p>'+entries(g)));
-  articles[g].forEach(a=>pages.set(g+'/'+a.slug,()=>page(a.title,'<article class="prose"><p class="lede">'+a.lead+'</p>'+a.body.map(([h,p])=>'<h2>'+h+'</h2><p>'+p+'</p>').join('')+'</article>',backTo(g,label))));
+  articles[g].forEach(a=>pages.set(g+'/'+a.slug,()=>page(a.title,'<article class="prose"><p class="lede">'+a.lead+'</p>'+a.body.map(([h,p])=>'<h2>'+h+'</h2><p>'+p+'</p>').join('')+'</article>',backTo(g,label),'reading')));
 });
-pages.set('about',()=>page('출판사 소개','<div class="prose"><h2>스피커스가 만드는 책</h2><p>스피커스는 기술과 삶을 다루는 출판사입니다. AI 서비스를 만드는 사람의 실무와 세상의 판단 앞에서 자기 길을 찾는 사람의 이야기를 책으로 소개합니다.</p><p>철학과 가치 연재에서는 읽고 쓰는 일을, 기술 블로그에서는 독자가 직접 따라 해 볼 수 있는 기술을 다룹니다.</p><h2>판권</h2><dl class="facts">'+imprintHTML+'</dl><h2>스토어</h2><p>'+ext(STORE,'스피커스 페이퍼 스토어에서 책 보기')+'</p><h2>문의</h2><p>문의 안내 준비 중</p></div>'));
-pages.set('faq',()=>page('자주 묻는 질문','<div class="prose">'+faq.map(([q,a])=>'<details><summary>'+q+'</summary><p>'+a+'</p></details>').join('')+'</div>'));
-pages.set('signup',()=>page('카카오 이용 안내','<div class="prose"><h2>카카오 로그인</h2><p>회원 기능은 준비 중입니다. 책과 글은 바로 읽을 수 있습니다.</p><button disabled>카카오 로그인 · 준비 중</button><h2>카카오톡 채널</h2><p>채널 추가는 로그인과 별도로 선택하는 기능입니다.</p><button disabled>채널 추가 · 준비 중</button><p class="actions">'+link('me','내 서재 안내','plain')+link('privacy','개인정보처리방침','plain')+link('terms','이용약관','plain')+'</p></div>'));
-pages.set('me',()=>page('내 서재','<div class="prose"><p>북마크와 연재 알림은 회원 기능을 열 때 제공할 예정입니다. 카카오 채널 연결 상태는 현재 미연결입니다.</p></div>',backTo('signup','카카오 이용 안내')));
-pages.set('privacy',()=>page('개인정보처리방침','<div class="prose"><p>이 사이트에는 개인정보를 입력하는 양식, 로그인 세션, 추적 스크립트가 없습니다. 외부 서점으로 이동하면 해당 서점의 개인정보처리방침이 적용됩니다.</p></div>'));
-pages.set('terms',()=>page('이용약관','<div class="prose"><p>도서 소개와 연재는 로그인 없이 열람할 수 있습니다. 도서 가격, 구매 조건, 주문 취소와 환불은 결제한 서점의 안내를 확인해 주세요.</p></div>'));
+pages.set('about',()=>page('출판사 소개','<div class="prose"><h2>스피커스가 만드는 책</h2><p>스피커스는 기술과 삶을 다루는 출판사입니다. AI 서비스를 만드는 사람의 실무와 세상의 판단 앞에서 자기 길을 찾는 사람의 이야기를 책으로 소개합니다.</p><p>철학과 가치 연재에서는 읽고 쓰는 일을, 기술 블로그에서는 독자가 직접 따라 해 볼 수 있는 기술을 다룹니다.</p><h2>판권</h2><dl class="facts">'+imprintHTML+'</dl><h2>스토어</h2><p>'+ext(STORE,'스피커스 페이퍼 스토어에서 책 보기','ul')+'</p><h2>문의</h2><p>문의 안내 준비 중</p></div>','','reading'));
+pages.set('faq',()=>page('자주 묻는 질문','<div class="prose">'+faq.map(([q,a])=>'<details><summary>'+q+'</summary><p>'+a+'</p></details>').join('')+'</div>','','reading'));
+pages.set('signup',()=>page('카카오 이용 안내','<div class="prose"><h2>카카오 로그인</h2><p>회원 기능은 준비 중입니다. 책과 글은 바로 읽을 수 있습니다.</p><button disabled>카카오 로그인, 준비 중</button><h2>카카오톡 채널</h2><p>채널 추가는 로그인과 별도로 선택하는 기능입니다.</p><button disabled>채널 추가, 준비 중</button><p class="actions">'+link('me','내 서재 안내','ul')+link('privacy','개인정보처리방침','ul')+link('terms','이용약관','ul')+'</p></div>','','reading'));
+pages.set('me',()=>page('내 서재','<div class="prose"><p>북마크와 연재 알림은 회원 기능을 열 때 제공할 예정입니다. 카카오 채널 연결 상태는 현재 미연결입니다.</p></div>',backTo('signup','카카오 이용 안내'),'reading'));
+pages.set('privacy',()=>page('개인정보처리방침','<div class="prose"><p>이 사이트에는 개인정보를 입력하는 양식, 로그인 세션, 추적 스크립트가 없습니다. 외부 서점으로 이동하면 해당 서점의 개인정보처리방침이 적용됩니다.</p></div>','','reading'));
+pages.set('terms',()=>page('이용약관','<div class="prose"><p>도서 소개와 연재는 로그인 없이 열람할 수 있습니다. 도서 가격, 구매 조건, 주문 취소와 환불은 결제한 서점의 안내를 확인해 주세요.</p></div>','','reading'));
 function render(){
   let route = location.hash.replace(/^#\/?/,'');
   if(route==='kakao') route='signup';
   const screen = pages.get(route);
   const main = document.querySelector('main');
-  main.innerHTML = screen ? screen() : page('페이지를 찾을 수 없어요',link('','홈으로 돌아가기','cta'));
+  main.innerHTML = screen ? screen() : page('페이지를 찾을 수 없어요',link('','홈으로 돌아가기','ul'));
   const heading = main.querySelector('h1').textContent;
   document.title = route ? heading+' | 스피커스 출판사' : '스피커스 출판사';
-  const desc = main.querySelector('.lede,.prose p');
+  const desc = main.querySelector('.lede,.prose p,.opening-statement');
   const summary = desc ? desc.textContent : heading+' · 스피커스 출판사';
   document.querySelector('meta[name="description"]').content = summary;
   document.querySelector('meta[property="og:title"]').content = document.title;

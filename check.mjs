@@ -5,11 +5,11 @@ import {fileURLToPath} from 'node:url';
 import vm from 'node:vm';
 
 const root=fileURLToPath(new URL('.',import.meta.url));
-const required=['index.html','styles.css','app.js','README.md','check.mjs','serve.mjs','vercel.json','assets/cover-ai-service-planning.jpg','assets/cover-built-anyway.jpg'];
+const required=['index.html','styles.css','app.js','README.md','check.mjs','serve.mjs','vercel.json','assets/cover-ai-service-planning.jpg','assets/cover-built-anyway.jpg','assets/cover-aiux.jpg','assets/cover-vlam.jpg','assets/fonts/gowun-batang-400.woff','assets/fonts/gowun-batang-700.woff','assets/fonts/pretendard-400.woff','assets/fonts/pretendard-700.woff'];
 const STORE='https://carrotcap.upaper.kr/';
 const purchases=[
   ['https://carrotcap.upaper.kr/content/1234328','https://product.kyobobook.co.kr/detail/S000222131925','https://www.amazon.com/dp/B0HP88W9BR','https://www.amazon.co.jp/dp/B0H7W2VX5K'],
-  ['https://carrotcap.upaper.kr/content/1234167','https://product.kyobobook.co.kr/detail/S000222131921','https://www.amazon.com/dp/B0HH978Y4T','https://www.amazon.co.jp/dp/B0HFZWX2B5'],[]
+  ['https://carrotcap.upaper.kr/content/1234167','https://product.kyobobook.co.kr/detail/S000222131921','https://www.amazon.com/dp/B0HH978Y4T','https://www.amazon.co.jp/dp/B0HFZWX2B5'],[],[]
 ];
 const official=[
   ['상호','스피커스 (Speakers)'],['대표','정재용'],['사업자등록번호','280-19-02474 (동화성세무서 · 간이과세자)'],
@@ -19,9 +19,9 @@ const bookFacts=[
   ['기획자에서 AI 기획자로 — 실무로 익히는 AI 서비스 기획','9791122365108','2026-12-20','28,000원','5부 15장 49절','./assets/cover-ai-service-planning.jpg'],
   ['안 된다는 말을 들은 날, 다음 행동을 고르는 법','9791122365122','2026-12-22','18,000원','4부 19장','./assets/cover-built-anyway.jpg']
 ];
-const bookPaths=['books/ai-service-planning','books/against-the-odds','books/aiux'];
+const bookPaths=['books/ai-service-planning','books/against-the-odds','books/aiux','books/vlam'];
 const paths=['','about','books',...bookPaths,'serial','serial/the-first-question','serial/a-second-reading','tech','tech/sharing-a-chapter','faq','signup','me','privacy','terms','kakao'];
-const knownDigits=['280-19-02474','2026-12-01','9791122365108','9791122365122','2026-12-20','2026-12-22','2026-000208','979-11'];
+const knownDigits=['2026-12-11','280-19-02474','2026-12-01','9791122365108','9791122365122','2026-12-20','2026-12-22','2026-000208','979-11'];
 const patterns={
   phone:/(?<!\d)(?:\+82[-. ]?1[016789]|01[016789])[-. ]?\d{3,4}[-. ]?\d{4}(?!\d)/,
   email:/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i,
@@ -29,7 +29,7 @@ const patterns={
   birth:/(?<!\d)(?:(?:19\d{2}|20(?:0\d|1[0-5]))[-./년 ]?(?:0?[1-9]|1[0-2])[-./월 ]?(?:0?[1-9]|[12]\d|3[01])|\d{6}-[1-4]\d{6})(?!\d)/,
   key:/(?:sk-|gh[pousr]_|dsk_|eyJ)[A-Za-z0-9_.-]{8,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/
 };
-const binary=/\.(jpe?g|png|gif|webp|ico)$/i;
+const binary=/\.(jpe?g|png|gif|webp|ico|woff2?)$/i;
 async function scan(dir){
   for(const entry of await readdir(dir,{withFileTypes:true})){
     if(entry.name==='.git'&&entry.isDirectory())continue;
@@ -92,7 +92,7 @@ function antiSlop(css,html,app,renders){
   assert(!/\bLess\b[^'"<]{0,40}\.\s*More\b/i.test(app),'Less/More cliche in js');
   results.cliches=0;
   // readability proxy for the rubric: contrast
-  for(const [fg,bg] of [['#192c31','#f7f7f1'],['#4b5754','#f7f7f1'],['#8b3a2b','#f7f7f1'],['#f7f7f1','#192c31']])assert(ratio(fg,bg)>=4.5,'contrast '+fg+' on '+bg);
+  for(const [fg,bg] of [['#161616','#f3f1ea'],['#55534c','#f3f1ea'],['#8f2d1e','#f3f1ea']])assert(ratio(fg,bg)>=4.5,'contrast '+fg+' on '+bg);
   return results;
 }
 try{
@@ -110,7 +110,7 @@ try{
   for(const path of paths){
     const {body,footer}=render(path);
     renders.push(body);
-    assert(body.includes('<h1>')&&!body.includes('페이지를 찾을 수 없어요'),'unavailable route '+path);
+    assert(/<h1[ >]/.test(body)&&!body.includes('페이지를 찾을 수 없어요'),'unavailable route '+path);
     checkPublication(footer);
     if(path==='about')checkPublication(body);
     const urls=hrefs(body);
@@ -119,7 +119,8 @@ try{
     const bi=bookPaths.indexOf(path);
     if(bi>=0)assert.deepEqual(ext,purchases[bi],'purchase links '+path);
     else assert(ext.every(u=>u===STORE),'unexpected external link on '+path+': '+ext.join(','));
-    if(bi===2){assert(body.includes('출간 예정'),'AIUX status');assert.equal(ext.length,0,'AIUX has no purchase link');}
+    if(bi===2){assert(body.includes('출간 예정'),'AIUX status');assert.equal(ext.length,0,'AIUX has no purchase link');assert(body.includes('src="./assets/cover-aiux.jpg"'),'AIUX cover');}
+    if(bi===3){assert.equal(ext.length,0,'VLAM has no purchase link');for(const v of ['보는 AI에서 행동하는 서비스까지','2026-12-11','28,000원','6부 18장, 부록 4종','src="./assets/cover-vlam.jpg"'])assert(body.includes(v),'VLAM fact '+v);}
     if(bi>=0&&bi<2){
       const [sub,isbn,date,price,toc,cover]=bookFacts[bi];
       for(const v of [sub,isbn,date,price,toc])assert(body.includes(v),'book fact '+v);
@@ -138,5 +139,5 @@ try{
   assert(render('unknown-path').body.includes('페이지를 찾을 수 없어요'));
   const slop=antiSlop(css,html,app,renders);
   await scan(root);
-  console.log('PASS | screens=13+3 | purchase links=8 | store link=1 | imprint fields=5 | isbn/price/date=2 books | covers=2 | anti-slop(uppercase,italic,numbering,cards,cliches)='+Object.values(slop).join('/')+' | broken internal links=0 | sensitive patterns=0 | env files=0');
+  console.log('PASS | screens=13+3 | purchase links=8 | store link=1 | imprint fields=5 | isbn/price/date=2 books | covers=4 | anti-slop(uppercase,italic,numbering,cards,cliches)='+Object.values(slop).join('/')+' | broken internal links=0 | sensitive patterns=0 | env files=0');
 }catch(error){console.error('FAIL | '+error.message);process.exitCode=1;}
