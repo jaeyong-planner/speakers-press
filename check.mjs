@@ -124,7 +124,7 @@ try{
     let total=(await stat(join(root,'assets/kv/scrub/center.webp'))).size;
     for(let i=0;i<n;i++){const st=await stat(join(root,'assets/kv/scrub/f'+String(i).padStart(2,'0')+'.webp'));assert(st.isFile());total+=st.size;}
     assert(total<=2*1024*1024,'kv scrub frames total '+total);
-    assert(/reduceMotion\.matches \|\| !finePointer\.matches/.test(app),'kv scrub off for reduced motion and touch');
+    assert(/reduceMotion\.matches \|\| !\(anyFine\.matches \|\| window\.innerWidth >= 768\)/.test(app) && app.includes("mq('(any-pointer: fine)')"),'kv scrub: any-pointer fine or wide screen, off for reduced motion');
     assert((await stat(join(root,'assets/kv-characters.webp'))).isFile(),'kv-characters fallback kept');
   }
   const footerLinks=hrefs(html).filter(x=>/^https?:/.test(x)&&!x.startsWith('https://spbk.kr/'));

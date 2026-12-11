@@ -53,7 +53,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.025em;line-he
 .kv-shadow{position:absolute;left:6%;right:6%;bottom:-2.5%;height:7%;background:radial-gradient(ellipse at center,rgba(11,11,12,.55),rgba(11,11,12,0) 70%);opacity:.55;pointer-events:none}
 .kv-caption{display:flex;justify-content:space-between;gap:16px;margin-top:30px;padding-top:12px;border-top:1px solid var(--ink);font-size:14px;color:var(--ink)}
 .kv-hint{font-weight:400}
-@media (hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){.kv-hint{display:none}}
+@media not all and (any-pointer:fine),(prefers-reduced-motion:reduce){.kv-hint{display:none}}
 
 /* catalog on ink */
 .block{padding:72px 0 24px}

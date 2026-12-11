@@ -72,7 +72,7 @@ const page = (title,body,back='',cls='') => '<div class="shell page '+cls+'">'+b
 const backTo = (path,label) => link(path,label+' 목록으로','back');
 function home(){
   return '<div class="hero"><canvas class="hero-code" aria-hidden="true"></canvas><div class="shell"><section class="opening"><div class="opening-copy"><h1 class="opening-title">책으로<br>생각을<br>건넵니다</h1><div class="opening-side"><p class="opening-statement">스피커스는 AI 서비스를 만드는 사람의 실무와, 안 된다는 말 앞에서 길을 찾는 사람의 이야기를 책으로 냅니다.</p><p class="opening-links">'+link('books','도서 목록 보기','ul')+ext(STORE,'스피커스 페이퍼 스토어','ul')+'</p></div></div>'
-      +'<figure class="kv" id="kv"><div class="kv-stage"><div class="kv-tilt"><img class="kv-img" src="./assets/kv/scrub/center.webp" width="1108" height="538" alt="『세상이 안 된다고 한 사람들』 표지의 다섯 인물을 점토 조각으로 빚은 입체 조형" draggable="false" fetchpriority="high"><canvas class="kv-scrub" width="1108" height="538" aria-hidden="true" data-frames="19" data-center="9" data-cut="440"></canvas></div><div class="kv-shadow" aria-hidden="true"></div></div><figcaption class="kv-caption"><span>『세상이 안 된다고 한 사람들』의 다섯 인물</span><span class="kv-hint">받침대는 그대로 두고, 마우스를 좌우로 움직이면 다섯 인물이 함께 고개를 돌립니다</span></figcaption></figure>'
+      +'<figure class="kv" id="kv"><div class="kv-stage"><div class="kv-tilt"><img class="kv-img" src="./assets/kv/scrub/center.webp" width="1108" height="538" alt="『세상이 안 된다고 한 사람들』 표지의 다섯 인물을 점토 조각으로 빚은 입체 조형" draggable="false" fetchpriority="high"><canvas class="kv-scrub" width="1108" height="538" aria-hidden="true" data-frames="16" data-center="6" data-cut="455"></canvas></div><div class="kv-shadow" aria-hidden="true"></div></div><figcaption class="kv-caption"><span>『세상이 안 된다고 한 사람들』의 다섯 인물</span><span class="kv-hint">받침대는 그대로 두고, 마우스를 좌우로 움직이면 다섯 인물이 함께 고개를 돌립니다</span></figcaption></figure>'
       +'</section></div></div>'
     +'<div class="shell"><section class="block">'+sectionHead('스피커스의 책','books')+catalog()+'</section>'
     +'<div class="columns">'+Object.keys(sections).map(g=>'<section class="block">'+sectionHead(sections[g],g)+(g==='tech'?techTabs(4):entries(g))+'</section>').join('')+'</div></div>';
@@ -155,6 +155,7 @@ render();
 const mq = q => window.matchMedia ? window.matchMedia(q) : {matches:false};
 const reduceMotion = mq('(prefers-reduced-motion: reduce)');
 const finePointer = mq('(hover: hover) and (pointer: fine)');
+const anyFine = mq('(any-pointer: fine)');   // 터치 겸용 윈도 PC도 마우스가 있으면 true
 
 function spring(s, k, d){ s.v += (s.t - s.x) * k; s.v *= d; s.x += s.v; }
 const clamp = (v,lo,hi) => Math.max(lo, Math.min(hi, v));
@@ -162,16 +163,22 @@ const clamp = (v,lo,hi) => Math.max(lo, Math.min(hi, v));
 /* 받침대와 조형은 고정한다. 데스크톱에서 마우스를 좌우로 움직이면 Grok 영상에서 고른 정면 구간 프레임을 넘겨 다섯 인물이 함께 고개를 돌린다.
    첫 화면은 가운데 프레임 이미지이고, 프레임이 모두 디코드된 뒤에만 캔버스로 바꾼다. 터치 기기와 동작 줄이기 설정에서는 가운데 프레임에 머문다. */
 const scrub = {t:0, x:0, k:-1, on:false, raf:0, el:null, frames:null, base:null, ctx:null, center:0, n:0, cut:0};
-const scrubTarget = e => { if(!scrub.on || e.pointerType === 'touch') return; const w = window.innerWidth || 1; scrub.t = clamp((e.clientX / w) * 2 - 1, -1, 1); scrubKick(); };
+// 화면 가로 가운데 80% 구간에서 왼쪽 끝~오른쪽 끝 프레임에 닿는다(가장자리까지 밀지 않아도 된다).
+const scrubTarget = e => {
+  if(!scrub.on || e.pointerType === 'touch' || (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents)) return;
+  const w = window.innerWidth || 1;
+  scrub.t = clamp((e.clientX / w - 0.5) / 0.4, -1, 1); scrubKick();
+};
 const scrubRest = () => { scrub.t = 0; scrubKick(); };
 window.addEventListener('pointermove', scrubTarget, {passive:true});
+window.addEventListener('mousemove', scrubTarget, {passive:true});
 if(document.documentElement && document.documentElement.addEventListener) document.documentElement.addEventListener('mouseleave', scrubRest);
 window.addEventListener('blur', scrubRest);
 function scrubKick(){ if(!scrub.raf && scrub.on) scrub.raf = requestAnimationFrame(scrubFrame); }
 function scrubFrame(){
   scrub.raf = 0;
   if(!scrub.on || !scrub.el || !scrub.el.isConnected){ scrub.on = false; return; }
-  scrub.x += (scrub.t - scrub.x) * 0.14;
+  scrub.x += (scrub.t - scrub.x) * 0.22;
   if(Math.abs(scrub.t - scrub.x) < 0.002) scrub.x = scrub.t;
   const half = scrub.center, span = scrub.n - 1 - scrub.center;
   const k = Math.round(scrub.center + (scrub.x < 0 ? scrub.x * half : scrub.x * span));
@@ -189,7 +196,7 @@ function scrubDraw(k){
 function initKV(){
   scrub.on = false;
   const el = document.querySelector('#kv .kv-scrub');
-  if(!el || typeof el.getContext !== 'function' || reduceMotion.matches || !finePointer.matches) return;
+  if(!el || typeof el.getContext !== 'function' || reduceMotion.matches || !(anyFine.matches || window.innerWidth >= 768)) return;
   const n = parseInt(el.dataset.frames, 10) || 0, center = parseInt(el.dataset.center, 10) || 0, cut = parseInt(el.dataset.cut, 10) || el.height;
   const base = el.parentNode.querySelector('.kv-img');
   const ctx = el.getContext('2d'); if(!ctx || n < 3) return;
