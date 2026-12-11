@@ -33,7 +33,13 @@ export async function checkBlog(root,{text,assert}){
   }
   const idx=await read('blog/index.html');const ilds=await common('/blog',idx);
   assert(types(ilds).includes('Blog')&&types(ilds).includes('ItemList')&&types(ilds).includes('BreadcrumbList'),'blog index json-ld');
-  assert((idx.match(/aria-label="책별로 보기"/g)||[]).length===1&&idx.includes('href="/blog" aria-current="page"'),'blog filters');
+  assert((idx.match(/role="tablist"/g)||[]).length===1&&(idx.match(/role="tab"/g)||[]).length===bookOrder.length+1,'blog tabs');
+  assert(/role="tab" class="tab" id="tab-blog-all" aria-selected="true"/.test(idx)&&(idx.match(/aria-selected="true"/g)||[]).length===1,'blog default tab is 전체');
+  assert(idx.includes('role="tabpanel"')&&idx.includes('aria-controls="panel-blog"'),'blog tabpanel');
+  {const order=[...idx.matchAll(/<li data-book="[^"]+"><a href="\/blog\/([^"]+)"/g)].map(m=>m[1]);
+   const want=[...posts].sort((x,y)=>y.ep-x.ep||bookOrder.indexOf(x.book)-bookOrder.indexOf(y.book)).map(p=>p.slug);
+   assert.deepEqual(order,want,'blog index is newest first');}
+  assert(!/box-shadow/.test(await read('styles.css')),'no box-shadow');
   for(const p of posts)assert(idx.includes('href="/blog/'+p.slug+'"'),'index lists '+p.slug);
   for(const b of bookOrder){
     const sp=await read('blog/series/'+b+'/index.html');const lds=await common('/blog/series/'+b,sp);

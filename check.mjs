@@ -138,7 +138,8 @@ try{
     }
     else assert(ext.every(u=>u===STORE),'unexpected external link on '+path+': '+ext.join(','));
     if(bi===2){assert(body.includes('출간 예정'),'AIUX status');assert.equal(ext.filter(x=>!lectureLinks[2].includes(x)).length,0,'AIUX has no purchase link');assert(body.includes('src="./assets/cover-aiux.jpg"'),'AIUX cover');}
-    if(bi===3){assert.equal(ext.filter(x=>!lectureLinks[3].includes(x)).length,0,'VLAM has no purchase link');for(const v of ['보는 AI에서 행동하는 서비스까지','2026-12-11','28,000원','6부 18장, 부록 4종','src="./assets/cover-vlam.jpg"'])assert(body.includes(v),'VLAM fact '+v);}
+    if(bi===3){assert.equal(ext.filter(x=>!lectureLinks[3].includes(x)).length,0,'VLAM has no purchase link');for(const v of ['보는 AI에서 행동하는 서비스까지','출간 예정','6부 18장, 부록 4종','src="./assets/cover-vlam.jpg"'])assert(body.includes(v),'VLAM fact '+v);for(const v of ['2026-12-11','28,000원'])assert(!body.includes(v),'VLAM upcoming must not show '+v);}
+    if(bi>=0){const buyBtns=(body.match(/data-buy[ >]/g)||[]).length;assert.equal(buyBtns,bi<2?1:0,'buy button count '+path);}
     if(bi>=0&&bi<2){
       const [sub,isbn,date,price,toc,cover]=bookFacts[bi];
       for(const v of [sub,isbn,date,price,toc])assert(body.includes(v),'book fact '+v);

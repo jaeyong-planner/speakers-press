@@ -208,3 +208,4 @@ footer .footnote a{text-decoration:underline;text-underline-offset:.28em}
   .faq-group details p{padding-right:0}
   .faq-group summary{font-size:17.5px}
 }
+.pi-series time{display:block;margin-top:4px;color:var(--bone-dim);font-size:13px;font-variant-numeric:tabular-nums}
