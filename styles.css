@@ -237,3 +237,11 @@ footer dt{color:var(--ink);font-weight:700}
 .lec-links a:hover{color:var(--orange);padding-left:10px}
 @media(max-width:860px){.lectures{grid-template-columns:1fr;margin-top:64px;gap:8px}.lec-links{margin-top:18px}}
 .page>.lede+.list{margin-top:40px}
+
+/* 공유하기 */
+.share-row{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:18px 0 0}
+.share-btn{font:700 14px/1 var(--sans);color:var(--bone);background:transparent;border:1px solid var(--bone);border-radius:0;padding:11px 18px;margin:0;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.share-btn:hover{background:var(--bone);color:var(--ink)}
+.share-btn.is-done{border-color:var(--orange);color:var(--orange)}
+.share-btn.is-done:hover{background:transparent}
+.share-status{font-size:13px;color:var(--bone-dim);min-height:1em}

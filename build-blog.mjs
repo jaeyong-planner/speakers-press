@@ -16,7 +16,7 @@ const imprint=ctx.imprint;
 // 공유 카드(og:image) 크기: 실제 파일에서 읽는다
 const OG_BRAND='/assets/og-speakers.png';
 const ogDims={};
-for(const f of [OG_BRAND,...ctx.books.map(x=>x.cover.replace(/^\.\//,'/')),...posts.flatMap(p=>p.figs.map(f=>'/assets/blog/'+p.slug+'/'+f.file))])ogDims[f]=await imageSize(new URL('.'+f,new URL('.',import.meta.url)));
+for(const f of [OG_BRAND,...ctx.books.map(x=>'/assets/og-book-'+x.slug+'.png'),...ctx.books.map(x=>x.cover.replace(/^\.\//,'/')),...posts.flatMap(p=>p.figs.map(f=>'/assets/blog/'+p.slug+'/'+f.file))])ogDims[f]=await imageSize(new URL('.'+f,new URL('.',import.meta.url)));
 
 const CONTACT_EMAIL='good1621@gmail.com';
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -36,7 +36,7 @@ const crumbsLD=list=>({'@type':'BreadcrumbList',itemListElement:list.map(([name,
 const ld=obj=>'<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org',...obj}).replace(/</g,'\\u003c')+'</script>';
 
 const navItems=[['/#/books','도서',''],['/#/serial','연재',''],['/blog','기술 블로그','blog'],['/about','출판사 소개','about']];
-function shell({title,desc,path,type='website',image,jsonld,body,current,extraHead}){
+function shell({title,desc,path,type='website',image,imageAlt,jsonld,body,current,extraHead}){
   return `<!doctype html>
 <html lang="ko">
 <head>
@@ -56,7 +56,7 @@ function shell({title,desc,path,type='website',image,jsonld,body,current,extraHe
   <meta property="og:image" content="${abs(image)}">
   <meta property="og:image:width" content="${ogDims[image].width}">
   <meta property="og:image:height" content="${ogDims[image].height}">
-  <meta property="og:image:alt" content="${esc(image===OG_BRAND?'스피커스 — 현장의 지식을 책으로 나누다':title)}">
+  <meta property="og:image:alt" content="${esc(imageAlt||(image===OG_BRAND?'스피커스 — 현장의 지식을 책으로 나누다':title))}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${esc(title)}">
   <meta name="twitter:description" content="${esc(desc)}">
@@ -69,7 +69,8 @@ function shell({title,desc,path,type='website',image,jsonld,body,current,extraHe
   <link rel="preload" href="/assets/fonts/gowun-batang-700.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/blog.css">
-  <script defer src="/blog.js"></script>${extraHead||''}
+  <script defer src="/blog.js"></script>
+  <script defer src="/share.js"></script>${extraHead||''}
   ${jsonld.map(ld).join('\n  ')}
 </head>
 <body>
@@ -187,11 +188,12 @@ ${crumbs([['스피커스','/'],['도서','/#/books'],[c.title,'']])}
 <div class="detail-text"><h1>${esc(c.title)}</h1><p class="sub-title">${esc(c.subtitle)}</p><p class="lede">${esc(c.intro)}</p>
 <dl class="facts">${facts.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+esc(v)+'</dd></div>').join('')}</dl>
 ${c.stores.length?'<h2 class="book-h">구매처</h2><ul class="post-links">'+c.stores.map(([n,u])=>'<li><a href="'+u+'">'+esc(n)+'</a></li>').join('')+'</ul>':'<p class="status">'+esc(c.status)+'</p>'}
+<p class="share-row"><button type="button" class="share-btn" data-share data-url="${abs(bookUrl(b))}" data-title="${esc('『'+c.title+'』 | 스피커스')}" data-text="${esc(c.subtitle)}" aria-label="${esc('『'+c.title+'』 링크 공유하기')}">공유하기</button><span class="share-status" role="status" aria-live="polite"></span></p>
 <h2 class="book-h">더 보기</h2><ul class="post-links"><li><a href="${spaBook(b)}">내지 미리보기 10쪽과 목차</a></li><li><a href="${bk.lecture[0]}">${esc(bk.lecture[1])}</a></li></ul>
 <h2 class="book-h">이 책의 기술 블로그 연재</h2>${postList(list)}
 </div></div>
 </div>`;
-  return shell({title:'『'+c.title+'』 | 스피커스 출판사',desc,path:bookUrl(b),type:'book',image:cover(b),current:'',body,
+  return shell({title:'『'+c.title+'』 | 스피커스 출판사',desc,path:bookUrl(b),type:'book',image:'/assets/og-book-'+b+'.png',imageAlt:'『'+c.title+'』 표지 — 스피커스',current:'',body,
     jsonld:[{...bookLD(b),description:c.intro,numberOfPages:undefined,...(c.price?{offers:c.stores.length?c.stores.map(([n,u])=>({'@type':'Offer',url:u,seller:{'@type':'Organization',name:n}})):undefined}:{})},crumbsLD([['스피커스','/'],['도서','/#/books'],[c.title,bookUrl(b)]])]});
 }
 

@@ -171,6 +171,26 @@ try{
   const pagesSummary=await checkSitePages(root,assert,PUBLIC_EMAIL,checkPublication);
   const slop=antiSlop(css+await readFile(join(root,'blog.css'),'utf8'),html,app,[...renders,...blog.pages,...await Promise.all(['contact','about','faq'].map(async d=>(await readFile(join(root,d+'/index.html'),'utf8')).replace(/<script[\s\S]*?<\/script>/g,'').replace(/<head>[\s\S]*?<\/head>/,'')))]);
   await scan(root);
+  // 공유 카드: 사이트 대표 카드와 도서별 카드가 있고, 각 페이지가 자기 카드를 가리키며, 공유하기 버튼이 있다
+  const PNG=async f=>{const b=await readFile(join(root,f));assert(b.toString('ascii',1,4)==='PNG','not png '+f);assert(b.readUInt32BE(16)===1200&&b.readUInt32BE(20)===630,'og size '+f);};
+  await PNG('assets/og-speakers.png');
+  for(const p of ['index.html','about/index.html','blog/index.html','faq/index.html','contact/index.html']){
+    const h=await readFile(join(root,p),'utf8');
+    assert(h.includes('property="og:image" content="https://spbk.kr/assets/og-speakers.png"')&&h.includes('name="twitter:image" content="https://spbk.kr/assets/og-speakers.png"'),'og image '+p);
+    assert(h.includes('og:image:width" content="1200"')&&h.includes('og:image:height" content="630"'),'og size meta '+p);
+  }
+  const bookSlugs=[...app.matchAll(/\{slug:'([a-z-]+)', title:'([^']+)'/g)].map(m=>[m[1],m[2]]);
+  assert(bookSlugs.length===4,'books '+bookSlugs.length);
+  for(const [slug,title] of bookSlugs){
+    await PNG('assets/og-book-'+slug+'.png');
+    const h=await readFile(join(root,'books/'+slug+'/index.html'),'utf8');const u='https://spbk.kr/assets/og-book-'+slug+'.png';
+    assert(h.includes('property="og:image" content="'+u+'"')&&h.includes('name="twitter:image" content="'+u+'"'),'book og image '+slug);
+    assert(h.includes('og:image:width" content="1200"')&&h.includes('og:image:height" content="630"'),'book og size '+slug);
+    assert(h.includes('og:image:alt" content="『'+title+'』 표지 — 스피커스"'),'book og alt '+slug);
+    assert(h.includes('property="og:url" content="https://spbk.kr/books/'+slug+'"'),'book og url '+slug);
+    assert(h.includes('data-share data-url="https://spbk.kr/books/'+slug+'"'),'share button '+slug);
+    assert(app.includes("https://spbk.kr/books/'+b.slug"),'spa share url');
+  }
   // 판권 정리: 세무서·과세유형·지역·신고일 같은 부가 표기는 공개 페이지에 남기지 않는다
   const noisy=['동화'+'성세무서','간이'+'과세자','화성시 '+'동탄구','2026-'+'12-01'];
   let imprintNoise=0;
@@ -180,5 +200,5 @@ try{
   console.log(blog.summary);
   console.log(contact);
   console.log(pagesSummary);
-  console.log('PASS | screens=12+3+'+blog.pages.length+' static | purchase links=8 | store link=1 | imprint fields=5 (noise=0) | isbn/price/date=2 books | covers=4 | anti-slop(uppercase,italic,numbering,cards,cliches)='+Object.values(slop).join('/')+' | broken internal links=0 | sensitive patterns=0 | env files=0');
+  console.log('PASS | screens=12+3+'+blog.pages.length+' static | purchase links=8 | store link=1 | imprint fields=5 (noise=0) | og cards=1+4 | share buttons=4+SPA | isbn/price/date=2 books | covers=4 | anti-slop(uppercase,italic,numbering,cards,cliches)='+Object.values(slop).join('/')+' | broken internal links=0 | sensitive patterns=0 | env files=0');
 }catch(error){console.error('FAIL | '+error.message);process.exitCode=1;}
