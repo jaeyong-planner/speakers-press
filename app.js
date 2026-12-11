@@ -65,7 +65,7 @@ const page = (title,body,back='',cls='') => '<div class="shell page '+cls+'">'+b
 const backTo = (path,label) => link(path,label+' 목록으로','back');
 function home(){
   return '<div class="hero"><canvas class="hero-code" aria-hidden="true"></canvas><div class="shell"><section class="opening"><div class="opening-copy"><h1 class="opening-title">책으로<br>생각을<br>건넵니다</h1><div class="opening-side"><p class="opening-statement">스피커스는 AI 서비스를 만드는 사람의 실무와, 안 된다는 말 앞에서 길을 찾는 사람의 이야기를 책으로 냅니다.</p><p class="opening-links">'+link('books','도서 목록 보기','ul')+ext(STORE,'스피커스 페이퍼 스토어','ul')+'</p></div></div>'
-      +'<figure class="kv" id="kv"><div class="kv-stage"><div class="kv-tilt"><img class="kv-img" src="./assets/kv/kv-base.webp" width="1108" height="538" alt="『세상이 안 된다고 한 사람들』 표지의 다섯 인물을 점토 조각으로 빚은 입체 조형" draggable="false"><span class="kv-heads" aria-hidden="true"><img class="kv-head" src="./assets/kv/head-a.webp" width="158" height="165" alt="" draggable="false" style="left:7.762%;top:0.000%;width:14.260%"><img class="kv-head" src="./assets/kv/head-b.webp" width="160" height="169" alt="" draggable="false" style="left:28.069%;top:6.691%;width:14.440%"><img class="kv-head" src="./assets/kv/head-c.webp" width="158" height="128" alt="" draggable="false" style="left:47.473%;top:19.703%;width:14.260%"><img class="kv-head" src="./assets/kv/head-d.webp" width="163" height="160" alt="" draggable="false" style="left:63.538%;top:12.639%;width:14.711%"><img class="kv-head" src="./assets/kv/head-e.webp" width="144" height="147" alt="" draggable="false" style="left:81.588%;top:4.275%;width:12.996%"></span></div><div class="kv-shadow" aria-hidden="true"></div></div><figcaption class="kv-caption"><span>『세상이 안 된다고 한 사람들』의 다섯 인물</span><span class="kv-hint">커서나 손가락을 움직이면 다섯 인물이 고개를 돌려 바라봅니다</span></figcaption></figure>'
+      +'<figure class="kv" id="kv"><div class="kv-stage"><div class="kv-tilt"><img class="kv-img" src="./assets/kv/kv-base.webp" width="1108" height="538" alt="『세상이 안 된다고 한 사람들』 표지의 다섯 인물을 점토 조각으로 빚은 입체 조형" draggable="false"><span class="kv-heads" aria-hidden="true"><img class="kv-head" src="./assets/kv/head-a.webp" width="158" height="172" alt="" draggable="false" data-amp="0.65" style="left:7.581%;top:0.000%;width:14.260%;transform-origin:57.59% 93.6%"><img class="kv-head" src="./assets/kv/head-b.webp" width="156" height="176" alt="" draggable="false" data-amp="1.0" style="left:28.249%;top:7.063%;width:14.079%;transform-origin:58.97% 93.75%"><img class="kv-head" src="./assets/kv/head-c.webp" width="170" height="166" alt="" draggable="false" data-amp="0.3" style="left:47.112%;top:20.074%;width:15.343%;transform-origin:50.0% 93.37%"><img class="kv-head" src="./assets/kv/head-d.webp" width="159" height="166" alt="" draggable="false" data-amp="1.0" style="left:63.718%;top:12.639%;width:14.350%;transform-origin:59.12% 93.37%"><img class="kv-head" src="./assets/kv/head-e.webp" width="135" height="151" alt="" draggable="false" data-amp="1.0" style="left:82.220%;top:4.647%;width:12.184%;transform-origin:54.81% 95.36%"></span></div><div class="kv-shadow" aria-hidden="true"></div></div><figcaption class="kv-caption"><span>『세상이 안 된다고 한 사람들』의 다섯 인물</span><span class="kv-hint">조형은 그대로 두고, 다섯 인물은 정면을 보다가 커서나 손가락을 따라 고개를 돌립니다</span></figcaption></figure>'
       +'</section></div></div>'
     +'<div class="shell"><section class="block">'+sectionHead('스피커스의 책','books')+catalog()+'</section>'
     +'<div class="columns">'+Object.keys(sections).map(g=>'<section class="block">'+sectionHead(sections[g],g)+entries(g)+'</section>').join('')+'</div></div>';
@@ -150,139 +150,53 @@ const reduceMotion = mq('(prefers-reduced-motion: reduce)');
 const finePointer = mq('(hover: hover) and (pointer: fine)');
 let kvState = null;
 let kvRAF = 0;
-let orientBound = false;
 
 function spring(s, k, d){ s.v += (s.t - s.x) * k; s.v *= d; s.x += s.v; }
+const clamp = (v,lo,hi) => Math.max(lo, Math.min(hi, v));
 
-function kvFrame(now){
+/* 조형은 고정한다. 다섯 인물의 얼굴만 정면을 보다가, 커서가 히어로 안에 있으면 목을 축으로 커서를 바라본다. */
+const gaze = {x:0, y:0, on:false};
+const gazeOn = e => { if(reduceMotion.matches) return; const h = document.querySelector('.hero'); if(!h) return; const r = h.getBoundingClientRect(); if(e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom){ gaze.x = e.clientX; gaze.y = e.clientY; gaze.on = true; } else gaze.on = false; };
+window.addEventListener('pointermove', gazeOn, {passive:true});
+window.addEventListener('pointerdown', gazeOn, {passive:true});
+const gazeOff = () => { gaze.on = false; };
+window.addEventListener('pointerup', e => { if(e.pointerType !== 'mouse') gazeOff(); }, {passive:true});
+window.addEventListener('pointercancel', gazeOff, {passive:true});
+if(document.documentElement && document.documentElement.addEventListener) document.documentElement.addEventListener('mouseleave', gazeOff);
+window.addEventListener('blur', gazeOff);
+
+const GAZE = {yaw:44, pitch:30, roll:10, reachX:430, reachY:300};
+function kvFrame(){
   const s = kvState;
   if(!s || !s.el.isConnected){ kvRAF = 0; return; }
-  const idle = !reduceMotion.matches && !s.dragging;
-  const t = now / 1000;
-  const floatY = idle ? Math.sin(t * 1.1) * 7 : 0;
-  const idleYaw = idle && !s.active ? Math.sin(t * 0.55) * 3.2 : 0;
-  const idlePitch = idle && !s.active ? Math.cos(t * 0.8) * 1.6 : 0;
-  spring(s.ry, 0.085, 0.80);
-  spring(s.rx, 0.085, 0.80);
-  spring(s.sc, 0.16, 0.72);
-  spring(s.fy, 0.10, 0.78);
-  s.fy.t = floatY;
-  const ry = s.ry.x + idleYaw, rx = s.rx.x + idlePitch;
-  s.tilt.style.transform = 'rotateX(' + rx.toFixed(3) + 'deg) rotateY(' + ry.toFixed(3) + 'deg) scale(' + s.sc.x.toFixed(4) + ') translateY(' + s.fy.x.toFixed(2) + 'px)';
-  s.shadow.style.transform = 'translateX(' + (-ry * 2.2).toFixed(2) + 'px) scaleX(' + (1 + Math.abs(ry) * 0.006 - s.fy.x * 0.004).toFixed(4) + ')';
-  s.shadow.style.opacity = (0.55 - s.fy.x * 0.012).toFixed(3);
-  s.img.style.setProperty('--lx', (50 + ry * 2.4).toFixed(2) + '%');
-  s.img.style.setProperty('--ly', (30 - rx * 3).toFixed(2) + '%');
-  kvHeads(s, t);
-  s.el.dataset.ry = ry.toFixed(2);
-  s.el.dataset.rx = rx.toFixed(2);
-  kvRAF = requestAnimationFrame(kvFrame);
-}
-
-function kvReact(kind){
-  const s = kvState; if(!s) return;
-  if(kind === 'spin'){ s.ry.v += 9; s.sc.v += 0.05; s.fy.v -= 6; }
-  else { s.rx.v -= 5; s.sc.v += 0.035; s.fy.v -= 4; }
-}
-
-// 다섯 인물의 얼굴이 커서를 바라본다: 원본 조형에서 잘라낸 얼굴 층만 목을 축으로 돌린다
-const gaze = {x:0, y:0, at:-1e9, touch:false};
-window.addEventListener('pointermove', e => { gaze.x = e.clientX; gaze.y = e.clientY; gaze.at = performance.now(); gaze.touch = e.pointerType !== 'mouse'; }, {passive:true});
-window.addEventListener('pointerdown', e => { gaze.x = e.clientX; gaze.y = e.clientY; gaze.at = performance.now(); gaze.touch = e.pointerType !== 'mouse'; }, {passive:true});
-const clamp = (v,lo,hi) => Math.max(lo, Math.min(hi, v));
-function kvHeads(s, t){
-  if(!s.heads || !s.heads.length) return;
-  const still = reduceMotion.matches;
-  const live = !still && performance.now() - gaze.at < (gaze.touch ? 1800 : 4000);
   for(const h of s.heads){
-    if(still){ h.vx.t = 0; h.vy.t = 0; }
-    else if(live){
+    let tx = 0, ty = 0;
+    if(gaze.on && !reduceMotion.matches){
       const r = h.node.getBoundingClientRect();
-      const cx = r.left + r.width / 2, cy = r.top + r.height * 0.55;
-      h.vx.t = clamp((gaze.x - cx) / Math.max(260, r.width * 3.2), -1, 1);
-      h.vy.t = clamp((gaze.y - cy) / Math.max(220, r.height * 3), -1, 1);
-    } else {
-      h.vx.t = Math.sin(t * 0.45 + h.i * 1.37) * 0.42;
-      h.vy.t = Math.cos(t * 0.38 + h.i * 0.9) * 0.22;
+      const px = r.left + r.width * h.ox, py = r.top + r.height * h.oy;
+      tx = Math.tanh((gaze.x - px) / GAZE.reachX);
+      ty = Math.tanh((gaze.y - py) / GAZE.reachY);
     }
-    spring(h.vx, 0.07, 0.78); spring(h.vy, 0.07, 0.78);
-    const vx = h.vx.x, vy = h.vy.x;
-    h.node.style.transform = 'perspective(520px) translate3d(' + (vx * 4.2).toFixed(2) + 'px,' + (vy * 2.4).toFixed(2) + 'px,0) rotateY(' + (vx * 16).toFixed(2) + 'deg) rotateX(' + (-vy * 9).toFixed(2) + 'deg) rotate(' + (vx * 2.2).toFixed(2) + 'deg)';
+    h.vx.t = tx; h.vy.t = ty;
+    spring(h.vx, 0.06, 0.80); spring(h.vy, 0.06, 0.80);
+    const x = h.vx.x * h.amp, y = h.vy.x * h.amp;
+    const yaw = x * GAZE.yaw, pitch = -y * GAZE.pitch;
+    const roll = GAZE.roll * (0.55 * x + 0.45 * x * -y);
+    h.node.style.transform = 'perspective(560px) translate3d(' + (x * 5).toFixed(2) + 'px,' + (y * 3.5).toFixed(2) + 'px,0) rotateX(' + pitch.toFixed(2) + 'deg) rotateY(' + yaw.toFixed(2) + 'deg) rotateZ(' + roll.toFixed(2) + 'deg)';
   }
+  kvRAF = requestAnimationFrame(kvFrame);
 }
 
 function initKV(){
   const el = document.querySelector('#kv');
   kvState = null;
   if(!el || typeof el.querySelector !== 'function') return;
-  const s = kvState = {
-    el, tilt: el.querySelector('.kv-tilt'), img: el.querySelector('.kv-img'), shadow: el.querySelector('.kv-shadow'),
-    ry:{x:0,v:0,t:0}, rx:{x:0,v:0,t:0}, sc:{x:1,v:0,t:1}, fy:{x:0,v:0,t:0},
-    dragging:false, active:false, px:0, py:0, baseRy:0, baseRx:0, moved:0,
-    heads:[...el.querySelectorAll('.kv-head')].map((node,i)=>({node,i,vx:{x:0,v:0,t:0},vy:{x:0,v:0,t:0}}))
+  kvState = {
+    el,
+    heads:[...el.querySelectorAll('.kv-head')].map((node,i)=>{ const o = (node.style.transformOrigin || '50% 90%').split(' ').map(v => parseFloat(v) / 100); return {node, i, ox:o[0], oy:o[1], amp:parseFloat(node.dataset.amp || '1'), vx:{x:0,v:0,t:0}, vy:{x:0,v:0,t:0}}; })
   };
-  const stage = el.querySelector('.kv-stage');
-  stage.addEventListener('pointerdown', e => {
-    s.dragging = true; s.moved = 0; s.px = e.clientX; s.py = e.clientY; s.baseRy = s.ry.t; s.baseRx = s.rx.t;
-    try{ stage.setPointerCapture(e.pointerId); }catch(_){}
-    el.classList.add('is-dragging');
-  });
-  stage.addEventListener('pointermove', e => {
-    if(!s.dragging) return;
-    const dx = e.clientX - s.px, dy = e.clientY - s.py;
-    s.moved = Math.max(s.moved, Math.abs(dx) + Math.abs(dy));
-    if(e.pointerType !== 'mouse' && s.moved > 6) e.preventDefault();
-    s.active = true;
-    s.ry.t = Math.max(-32, Math.min(32, s.baseRy + dx * 0.22));
-    s.rx.t = Math.max(-18, Math.min(18, s.baseRx - dy * 0.16));
-  });
-  const end = e => {
-    if(!s.dragging) return;
-    s.dragging = false; el.classList.remove('is-dragging');
-    if(s.moved < 6){ kvReact('spin'); s.ry.t = 0; s.rx.t = 0; }
-    else { s.ry.t *= 0.35; s.rx.t *= 0.35; }
-    if(e && e.pointerType !== 'mouse') setTimeout(()=>{ if(kvState===s && !s.dragging){ s.active = false; s.ry.t = 0; s.rx.t = 0; } }, 1400);
-  };
-  stage.addEventListener('pointerup', end);
-  stage.addEventListener('pointercancel', end);
-  stage.addEventListener('pointerenter', () => { if(finePointer.matches){ s.active = true; s.sc.t = 1.025; } });
-  stage.addEventListener('pointerleave', () => { if(!s.dragging){ s.active = false; s.ry.t = 0; s.rx.t = 0; s.sc.t = 1; } });
-  el.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); kvReact('nod'); } });
   if(!kvRAF) kvRAF = requestAnimationFrame(kvFrame);
 }
-
-// cursor follow across the whole hero (desktop)
-window.addEventListener('pointermove', e => {
-  const s = kvState;
-  if(!s || s.dragging || !finePointer.matches || e.pointerType === 'touch') return;
-  const hero = s.el.closest('.hero'); if(!hero) return;
-  const r = hero.getBoundingClientRect();
-  const inside = e.clientY >= r.top && e.clientY <= r.bottom;
-  if(!inside){ return; }
-  const nx = (e.clientX / window.innerWidth) * 2 - 1;
-  const cy = (e.clientY - r.top) / r.height * 2 - 1;
-  s.active = true;
-  s.ry.t = nx * 8;
-  s.rx.t = -cy * 4;
-}, {passive:true});
-
-function onOrient(e){
-  const s = kvState;
-  if(!s || s.dragging || e.gamma == null) return;
-  s.active = true;
-  s.ry.t = Math.max(-20, Math.min(20, e.gamma * 0.7));
-  s.rx.t = Math.max(-12, Math.min(12, ((e.beta || 45) - 45) * -0.35));
-}
-function enableOrientation(){
-  if(orientBound || typeof DeviceOrientationEvent === 'undefined') return;
-  const DOE = DeviceOrientationEvent;
-  if(typeof DOE.requestPermission === 'function'){
-    DOE.requestPermission().then(st => { if(st === 'granted'){ window.addEventListener('deviceorientation', onOrient); orientBound = true; } }).catch(()=>{});
-  } else { window.addEventListener('deviceorientation', onOrient); orientBound = true; }
-}
-// iOS needs a user gesture for motion permission; other phones can listen right away.
-if(typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission !== 'function' && !finePointer.matches) enableOrientation();
-window.addEventListener('pointerdown', e => { if(e.pointerType !== 'mouse') enableOrientation(); }, {passive:true});
 
 function initBooks(){
   document.querySelectorAll('.book').forEach(book => {
@@ -400,8 +314,12 @@ function initPreview(){
     warm(2);
   });
 }
-// 히어로 배경: 커서를 따라 모여드는 코드 조각 (장식용 canvas, 보조기기에는 숨김)
-const CODE_TOKENS = ['delegate(goal)','AIUX','VLAM.build()','knowledge.share()','ctx.handoff()','prompt()','books.publish()','0x01','async','await reader','intent => result','const idea = {}','return insight','agent::plan','read(book)','{ chapter: 7 }','979-11','yield page','map(user, need)','observe()','act(policy)','export default book','// 현장의 지식','try { ship() }','git commit','spbk.kr','fn::think','new Reader()','loop { learn }','status: 200','if (no) retry()','<Book />'];
+// 히어로 배경: 통계·수식·코드 조각이 넓게 흩어져 있다가, 커서가 히어로에 들어오면 커서 둘레로 모여든다
+const BG_TOKENS = [
+  'P(A|B) = P(B|A)P(A)/P(B)','N(μ, σ²)','μ = (1/n)∑x_i','σ² = E[(X−μ)²]','z = (x−μ)/σ','R² = 1 − SS_res/SS_tot','Cov(X, Y)','E[X] = ∑ x·p(x)','χ² = ∑(O−E)²/E','p < 0.05','H₀ : μ = μ₀','Var(X) = E[X²]−(E[X])²','ρ(X,Y)','β̂ = (XᵀX)⁻¹Xᵀy','95% CI','SE = σ/√n',
+  'f(x) = Wx + b','∇L(θ)','σ(z) = 1/(1+e^-z)','∫ p(x)dx = 1','argmax Q(s,a)','softmax(z_i)','∂L/∂w','lim 1/n = 0','D_KL(P‖Q)','H(X) = −∑ p log p','λ‖θ‖²','θ := θ − η∇L','∑ᵢ wᵢxᵢ','e^(iπ) + 1 = 0','dy/dx','argmin L(θ)',
+  'delegate(goal)','VLAM.build()','knowledge.share()','agent.plan()','eval(model)','predict(x)','books.publish()','ctx.handoff()'
+];
 let codeField = null;
 function initHeroCode(){
   const cv = document.querySelector('.hero-code');
@@ -409,24 +327,36 @@ function initHeroCode(){
   if(!cv || typeof cv.getContext !== 'function') return;
   const ctx = cv.getContext('2d'); if(!ctx) return;
   const hero = cv.parentElement;
-  const f = codeField = {cv, ctx, hero, tokens:[], trail:[], w:0, h:0, dpr:1, ptr:{x:0,y:0,in:false,at:-1e9}, dead:false, visible:true};
+  const f = codeField = {cv, ctx, hero, tokens:[], trail:[], keep:[], w:0, h:0, dpr:1, eng:{x:0,v:0,t:0}, ptr:{x:0,y:0,in:false,at:-1e9,touch:false}, dead:false, visible:true, raf:0};
   cv._spk = f;
   const seed = (n => () => (n = (n * 16807) % 0x7fffffff) / 0x7fffffff)(20261212);
+  const font = k => (12 + k.d * 5).toFixed(1) + 'px ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace';
   function layout(){
     const r = hero.getBoundingClientRect();
     f.dpr = Math.min(2, window.devicePixelRatio || 1);
     f.w = Math.max(1, r.width); f.h = Math.max(1, r.height);
     cv.width = Math.round(f.w * f.dpr); cv.height = Math.round(f.h * f.dpr);
-    const n = Math.round(clamp(f.w * f.h / (f.w < 700 ? 36000 : 24000), 10, 60));
-    // 제목·본문·링크·캡션 위에는 코드가 놓이지 않게 비켜 둔다
-    const keep = [...hero.querySelectorAll('.opening-title,.opening-statement,.opening-links,.kv-caption')].map(e => { const q = e.getBoundingClientRect(); return [q.left - r.left - 16, q.top - r.top - 22, q.right - r.left + 16, q.bottom - r.top + 10]; });
-    const free = (x, y) => keep.every(([l,t,rr,bb]) => x + 150 < l || x > rr || y < t || y - 16 > bb);
+    const n = Math.round(clamp(f.w * f.h / (f.w < 700 ? 34000 : 27000), 12, 44));
+    f.keep = [...hero.querySelectorAll('.opening-title,.opening-statement,.opening-links,.kv-caption')].map(e => { const q = e.getBoundingClientRect(); return [q.left - r.left - 12, q.top - r.top - 18, q.right - r.left + 12, q.bottom - r.top + 8]; });
+    const order = BG_TOKENS.map((s, i) => [s, seed(), i]).sort((p, q) => p[1] - q[1]).map(p => p[0]);
     f.tokens = Array.from({length:n}, (_, i) => {
-      let hx = seed() * f.w, hy = 16 + seed() * (f.h - 24);
-      for(let k = 0; k < 14 && !free(hx, hy); k++){ hx = seed() * f.w; hy = 16 + seed() * (f.h - 24); }
-      const d = 0.35 + seed() * 0.65;
-      return {s: CODE_TOKENS[i % CODE_TOKENS.length], d, hx, hy, x:{x:hx,v:0,t:hx}, y:{x:hy,v:0,t:hy}, ph: seed() * 6.283, sp: 0.18 + seed() * 0.3, pull:0};
+      const d = 0.35 + seed() * 0.65, s = order[i % order.length];
+      ctx.font = font({d});
+      const w = ctx.measureText(s).width, h = 12 + d * 5;
+      // 집 위치: 히어로 전체에 고르게 퍼뜨리되 제목·본문 자리는 가능한 한 비켜 둔다
+      const col = (i % 8 + seed() * 0.9) / 8, row = (Math.floor(i / 8) + seed() * 0.9) / Math.ceil(n / 8);
+      let hx = clamp(col * f.w, 8, Math.max(8, f.w - w - 8)), hy = 18 + row * (f.h - 36);
+      for(let q = 0; q < 14 && f.keep.some(([l,t,rr,bb]) => hx + w > l && hx < rr && hy + 4 > t && hy - h < bb); q++){ hx = clamp(seed() * f.w, 8, Math.max(8, f.w - w - 8)); hy = 18 + seed() * (f.h - 36); }
+      return {s, d, w, h, hx, hy, x:{x:hx,v:0,t:hx}, y:{x:hy,v:0,t:hy}, ph: seed() * 6.283, sp: 0.16 + seed() * 0.26, ang: seed() * 6.283, pull: 0};
     });
+    // 쉬고 있을 때도 겹치지 않도록 집 위치를 한 번 풀어 준다
+    for(let it = 0; it < 30; it++) for(let i = 0; i < f.tokens.length; i++) for(let j = i + 1; j < f.tokens.length; j++){
+      const a = f.tokens[i], b = f.tokens[j];
+      const dx = (a.hx + a.w / 2) - (b.hx + b.w / 2), dy = a.hy - b.hy;
+      const ox = (a.w + b.w) / 2 + 10 - Math.abs(dx), oy = 22 - Math.abs(dy);
+      if(ox > 0 && oy > 0){ const s = dy < 0 ? -1 : 1; a.hy = clamp(a.hy + s * oy / 2, 18, f.h - 10); b.hy = clamp(b.hy - s * oy / 2, 18, f.h - 10); }
+    }
+    for(const k of f.tokens){ k.x.x = k.x.t = k.hx; k.y.x = k.y.t = k.hy; }
   }
   layout();
   if(typeof ResizeObserver === 'function') new ResizeObserver(() => { if(!f.dead){ layout(); if(reduceMotion.matches) draw(0); } }).observe(hero);
@@ -439,16 +369,66 @@ function initHeroCode(){
     f.ptr.x = x; f.ptr.y = y; f.ptr.at = performance.now(); f.ptr.touch = e.pointerType !== 'mouse';
     f.trail.push({x, y, t: f.ptr.at}); if(f.trail.length > 28) f.trail.shift();
   };
-  f.onMove = move;
+  const leave = () => { f.ptr.in = false; };
   window.addEventListener('pointermove', move, {passive:true});
-  hero.addEventListener('pointerleave', () => { f.ptr.in = false; });
+  window.addEventListener('pointerdown', move, {passive:true});
+  window.addEventListener('pointerup', e => { if(e.pointerType !== 'mouse') leave(); }, {passive:true});
+  window.addEventListener('pointercancel', leave, {passive:true});
+  hero.addEventListener('pointerleave', leave);
+  if(document.documentElement && document.documentElement.addEventListener) document.documentElement.addEventListener('mouseleave', leave);
+  window.addEventListener('blur', leave);
+  const R_IN = 60, R_OUT = 215;
+  function targets(t){
+    const live = f.ptr.in && !reduceMotion.matches;
+    f.eng.t = live ? 1 : 0; spring(f.eng, 0.07, 0.82);
+    const e = clamp(f.eng.x, 0, 1.04);
+    const n = f.tokens.length;
+    // 가장자리에서는 고리 중심을 안쪽으로 조금 밀어 모든 조각이 읽히도록 한다
+    const mx = (R_IN + R_OUT) * 1.5 * 0.72, my = (R_IN + R_OUT) * 0.95 * 0.75;
+    const px = clamp(f.ptr.x, Math.min(mx, f.w / 2), Math.max(f.w - mx, f.w / 2)), py = clamp(f.ptr.y, Math.min(my, f.h / 2), Math.max(f.h - my, f.h / 2));
+    for(const k of f.tokens){
+      const ax = Math.sin(t * k.sp + k.ph) * 16 * k.d, ay = Math.cos(t * k.sp * 0.8 + k.ph) * 10 * k.d;
+      k.rx = k.hx + ax; k.ry = k.hy + ay;
+      k.dist = Math.hypot(k.hx + k.w / 2 - f.ptr.x, k.hy - k.h / 2 - f.ptr.y);
+    }
+    if(e > 0.02){
+      // 커서 둘레에 해바라기 꼴로 자리를 잡는다: 가까운 조각이 안쪽 고리, 먼 조각이 바깥쪽 고리
+      const order = f.tokens.slice().sort((p, q) => p.dist - q.dist);
+      order.forEach((k, rank) => {
+        const rad = R_IN + Math.sqrt((rank + 0.5) / n) * R_OUT;
+        const ang = rank * 2.39996 + t * 0.12;
+        k.cx = px + Math.cos(ang) * rad * 1.5 - k.w / 2;
+        k.cy = py + Math.sin(ang) * rad * 0.95 + k.h / 2;
+      });
+      const fit = k => { k.cx = clamp(k.cx, 8, Math.max(8, f.w - k.w - 8)); k.cy = clamp(k.cy, k.h + 6, f.h - 8); };
+      for(let it = 0; it < 14; it++){
+        for(const k of f.tokens) fit(k);
+        for(let i = 0; i < n; i++){ const a = f.tokens[i];
+          for(let j = i + 1; j < n; j++){ const b = f.tokens[j];
+            const dx = (a.cx + a.w / 2) - (b.cx + b.w / 2), dy = (a.cy - a.h / 2) - (b.cy - b.h / 2);
+            const ox = (a.w + b.w) / 2 + 8 - Math.abs(dx), oy = (a.h + b.h) / 2 + 4 - Math.abs(dy);
+            if(ox > 0 && oy > 0){
+              if(oy <= ox){ const s = dy < 0 ? -1 : 1; a.cy += s * oy / 2; b.cy -= s * oy / 2; }
+              else { const s = dx < 0 ? -1 : 1; a.cx += s * ox / 2; b.cx -= s * ox / 2; }
+            }
+          }
+        }
+      }
+      for(const k of f.tokens) fit(k);
+    }
+    for(const k of f.tokens){
+      const cx = k.cx === undefined ? k.rx : k.cx, cy = k.cy === undefined ? k.ry : k.cy;
+      k.x.t = k.rx + (cx - k.rx) * e; k.y.t = k.ry + (cy - k.ry) * e;
+      if(reduceMotion.matches){ k.x.x = k.hx; k.y.x = k.hy; } else { spring(k.x, 0.05 + 0.03 * k.d, 0.82); spring(k.y, 0.05 + 0.03 * k.d, 0.82); }
+    }
+    return e;
+  }
   function draw(t){
     const {ctx, w, h} = f;
     ctx.setTransform(f.dpr, 0, 0, f.dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
     const now = performance.now();
-    const live = f.ptr.in && now - f.ptr.at < (f.ptr.touch ? 1400 : 5000);
-    // soft trail
+    const e = targets(t);
     f.trail = f.trail.filter(p => now - p.t < 900);
     for(const p of f.trail){
       const k = 1 - (now - p.t) / 900, rad = 30 + 60 * k;
@@ -458,21 +438,13 @@ function initHeroCode(){
       g.addColorStop(1, 'rgba(217, 88, 22, 0)');
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, 6.283); ctx.fill();
     }
-    const cx = w / 2, cy = h / 2;
     for(const k of f.tokens){
-      const ax = Math.sin(t * k.sp + k.ph) * 14 * k.d, ay = Math.cos(t * k.sp * 0.8 + k.ph) * 9 * k.d;
-      let tx = k.hx + ax, ty = k.hy + ay, pull = 0;
-      if(live){
-        const dx = f.ptr.x - k.hx, dy = f.ptr.y - k.hy;
-        pull = Math.exp(-(dx * dx + dy * dy) / (2 * 230 * 230));
-        tx += dx * pull * 0.55 * k.d - (f.ptr.x - cx) * 0.03 * k.d;
-        ty += dy * pull * 0.55 * k.d - (f.ptr.y - cy) * 0.03 * k.d;
-      }
-      k.x.t = tx; k.y.t = ty;
-      if(reduceMotion.matches){ k.x.x = k.hx; k.y.x = k.hy; } else { spring(k.x, 0.05 + 0.03 * k.d, 0.82); spring(k.y, 0.05 + 0.03 * k.d, 0.82); }
-      k.pull += (pull - k.pull) * 0.12;
-      ctx.font = (11 + k.d * 5).toFixed(1) + 'px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-      ctx.fillStyle = 'rgba(250, 248, 244, ' + (0.07 + 0.16 * k.d + 0.42 * k.pull).toFixed(3) + ')';
+      ctx.font = font(k);
+      // 제목·본문·링크 위에서는 흐리게 그려 글자가 또렷하게 남도록 한다
+      const over = f.keep.some(([l,tp,rr,bb]) => k.x.x + k.w > l && k.x.x < rr && k.y.x + 4 > tp && k.y.x - k.h < bb);
+      const near = e * clamp(1 - Math.hypot(k.x.x + k.w / 2 - f.ptr.x, k.y.x - k.h / 2 - f.ptr.y) / 340, 0, 1);
+      const alpha = (0.10 + 0.16 * k.d + 0.56 * near) * (over ? 0.35 : 1);
+      ctx.fillStyle = 'rgba(250, 248, 244, ' + alpha.toFixed(3) + ')';
       ctx.fillText(k.s, k.x.x, k.y.x);
     }
   }

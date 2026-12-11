@@ -44,9 +44,8 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.025em;line-he
 .opening-links a:hover{text-decoration-thickness:2px}
 
 .kv{margin:0;align-self:end;position:relative;padding-bottom:26px}
-.kv-stage{position:relative;perspective:1400px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
-.kv.is-dragging .kv-stage{cursor:grabbing}
-.kv-tilt{position:relative;transform-style:preserve-3d;will-change:transform;transform-origin:50% 80%}
+.kv-stage{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.kv-tilt{position:relative;transform:none}
 .kv-img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(0 2px 0 rgba(11,11,12,.08))}
 .kv-heads{position:absolute;inset:0;pointer-events:none}
 .kv-head{position:absolute;display:block;height:auto;transform-origin:50% 94%;will-change:transform;pointer-events:none;-webkit-user-drag:none;backface-visibility:hidden}
