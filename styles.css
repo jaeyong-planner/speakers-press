@@ -31,7 +31,9 @@ nav a[aria-current]{color:var(--orange)}
 h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.025em;line-height:1.2;margin:0}
 
 /* hero: orange field with the sculpture */
-.hero{background:var(--orange);color:var(--ink)}
+.hero{position:relative;overflow:hidden;isolation:isolate;background:var(--orange);color:var(--ink)}
+.hero-code{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.hero>.shell{position:relative;z-index:1}
 .opening{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px 48px;align-items:end;padding:72px 0 0;min-height:min(78vh,760px)}
 .opening-copy{display:flex;flex-direction:column;justify-content:space-between;align-self:stretch;padding:8px 0 72px}
 .opening-title{font-size:clamp(64px,9.6vw,148px);line-height:.98;letter-spacing:-.05em;color:var(--ink)}
@@ -44,8 +46,10 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.025em;line-he
 .kv{margin:0;align-self:end;position:relative;padding-bottom:26px}
 .kv-stage{position:relative;perspective:1400px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .kv.is-dragging .kv-stage{cursor:grabbing}
-.kv-tilt{transform-style:preserve-3d;will-change:transform;transform-origin:50% 80%}
+.kv-tilt{position:relative;transform-style:preserve-3d;will-change:transform;transform-origin:50% 80%}
 .kv-img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(0 2px 0 rgba(11,11,12,.08))}
+.kv-heads{position:absolute;inset:0;pointer-events:none}
+.kv-head{position:absolute;display:block;height:auto;transform-origin:50% 94%;will-change:transform;pointer-events:none;-webkit-user-drag:none;backface-visibility:hidden}
 .kv-shadow{position:absolute;left:6%;right:6%;bottom:-2.5%;height:7%;background:radial-gradient(ellipse at center,rgba(11,11,12,.55),rgba(11,11,12,0) 70%);opacity:.55;pointer-events:none}
 .kv-caption{display:flex;justify-content:space-between;gap:16px;margin-top:30px;padding-top:12px;border-top:1px solid var(--ink);font-size:14px;color:var(--ink)}
 .kv-hint{font-weight:400}

@@ -13,8 +13,8 @@ const purchases=[
   ['https://carrotcap.upaper.kr/content/1234167','https://product.kyobobook.co.kr/detail/S000222131921','https://www.amazon.com/dp/B0HH978Y4T','https://www.amazon.co.jp/dp/B0HFZWX2B5'],[],[]
 ];
 const official=[
-  ['상호','스피커스 (Speakers)'],['대표','정재용'],['사업자등록번호','280-19-02474 (동화성세무서 · 간이과세자)'],
-  ['출판사 신고번호','제 2026-000208 호 (2026-12-01, 화성시 동탄구)'],['국립중앙도서관 발행자번호','(979-11) 223651']
+  ['상호','스피커스 (Speakers)'],['대표','정재용'],['사업자등록번호','280-19-02474'],
+  ['출판사 신고번호','제 2026-000208 호'],['국립중앙도서관 발행자번호','(979-11) 223651']
 ];
 const bookFacts=[
   ['기획자에서 AI 기획자로 — 실무로 익히는 AI 서비스 기획','9791122365108','2026-12-20','28,000원','5부 15장 49절','./assets/cover-ai-service-planning.jpg'],
@@ -30,7 +30,7 @@ const bookPaths=['books/ai-service-planning','books/against-the-odds','books/aiu
 const paths=['','books',...bookPaths,'serial',...['rejected-over-a-hundred-times','same-room-different-ai','the-cup-did-not-move','before-the-send-button','where-the-numbers-come-from','read-ten-pages-first'].map(s=>'serial/'+s),'tech','signup','me','privacy','terms','kakao'];
 // 사용자가 공개 문의처로 지정한 주소 하나만 예외로 둔다. 다른 이메일은 모두 차단한다.
 const PUBLIC_EMAIL='good1621@gmail.com';
-const knownDigits=['2026-12-11','280-19-02474','2026-12-01','9791122365108','9791122365122','2026-12-20','2026-12-22','2026-000208','979-11'];
+const knownDigits=['2026-12-11','280-19-02474','9791122365108','9791122365122','2026-12-20','2026-12-22','2026-000208','979-11'];
 const patterns={
   phone:/(?<!\d)(?:\+82[-. ]?1[016789]|01[016789])[-. ]?\d{3,4}[-. ]?\d{4}(?!\d)/,
   email:/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i,
@@ -171,8 +171,14 @@ try{
   const pagesSummary=await checkSitePages(root,assert,PUBLIC_EMAIL,checkPublication);
   const slop=antiSlop(css+await readFile(join(root,'blog.css'),'utf8'),html,app,[...renders,...blog.pages,...await Promise.all(['contact','about','faq'].map(async d=>(await readFile(join(root,d+'/index.html'),'utf8')).replace(/<script[\s\S]*?<\/script>/g,'').replace(/<head>[\s\S]*?<\/head>/,'')))]);
   await scan(root);
+  // 판권 정리: 세무서·과세유형·지역·신고일 같은 부가 표기는 공개 페이지에 남기지 않는다
+  const noisy=['동화'+'성세무서','간이'+'과세자','화성시 '+'동탄구','2026-'+'12-01'];
+  let imprintNoise=0;
+  for(const f of (await readdir(root,{recursive:true})).filter(f=>/\.(html|txt|xml|js)$/.test(f)&&!/^(node_modules|\.git|\.vercel)\//.test(f)&&f!=='check.mjs')){
+    const t=await readFile(join(root,f),'utf8');for(const n of noisy)if(t.includes(n)){imprintNoise++;assert.fail('imprint noise '+n+' in '+f);}
+  }
   console.log(blog.summary);
   console.log(contact);
   console.log(pagesSummary);
-  console.log('PASS | screens=12+3+'+blog.pages.length+' static | purchase links=8 | store link=1 | imprint fields=5 | isbn/price/date=2 books | covers=4 | anti-slop(uppercase,italic,numbering,cards,cliches)='+Object.values(slop).join('/')+' | broken internal links=0 | sensitive patterns=0 | env files=0');
+  console.log('PASS | screens=12+3+'+blog.pages.length+' static | purchase links=8 | store link=1 | imprint fields=5 (noise=0) | isbn/price/date=2 books | covers=4 | anti-slop(uppercase,italic,numbering,cards,cliches)='+Object.values(slop).join('/')+' | broken internal links=0 | sensitive patterns=0 | env files=0');
 }catch(error){console.error('FAIL | '+error.message);process.exitCode=1;}

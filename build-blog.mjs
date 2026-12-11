@@ -256,7 +256,7 @@ ${crumbs([['스피커스','/'],['출판사 소개','']])}
 </div>`;
   return shell({title:'출판사 소개 | 스피커스 출판사',desc:about.desc,path:'/about',image:OG_BRAND,current:'about',body,
     jsonld:[{'@type':'AboutPage',name:'스피커스 출판사 소개',url:abs('/about'),inLanguage:'ko',description:about.desc,primaryImageOfPage:abs('/assets/about-desk.webp'),
-      mainEntity:{...publisher,'@id':abs('/')+'#publisher',founder:author,email:CONTACT_EMAIL,foundingDate:'2026-12-01',foundingLocation:'경기도 화성시 동탄구',sameAs:['https://www.youtube.com/@PMLife-e5e','https://carrotcap.upaper.kr/'],
+      mainEntity:{...publisher,'@id':abs('/')+'#publisher',founder:author,email:CONTACT_EMAIL,sameAs:['https://www.youtube.com/@PMLife-e5e','https://carrotcap.upaper.kr/'],
         publishingPrinciples:abs('/about'),owns:bookOrder.map(b=>({'@type':'Book',name:catalog[b].title,url:abs(bookUrl(b))}))}},
       crumbsLD([['스피커스','/'],['출판사 소개','/about']])]});
 }

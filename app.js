@@ -17,8 +17,8 @@ const books = [
     intro:'화면을 조작하던 사람이 목표를 맡기는 사람으로 바뀔 때 제품의 무엇이 달라지는지 다룹니다. 발견부터 위임, 승인, 검증까지 에이전트 시대의 제품 설계를 원고로 준비하고 있습니다. 블루개정판은 7부 27장, A5 811쪽으로 엮었으며, 출간일과 구매처는 확정되면 이곳에 안내합니다.'}
 ];
 const imprint = [
-  ['상호','스피커스 (Speakers)'],['대표','정재용'],['사업자등록번호','280-19-02474 (동화성세무서 · 간이과세자)'],
-  ['출판사 신고번호','제 2026-000208 호 (2026-12-01, 화성시 동탄구)'],['국립중앙도서관 발행자번호','(979-11) 223651']
+  ['상호','스피커스 (Speakers)'],['대표','정재용'],['사업자등록번호','280-19-02474'],
+  ['출판사 신고번호','제 2026-000208 호'],['국립중앙도서관 발행자번호','(979-11) 223651']
 ];
 const vlamToc = [
   ['제1부 피지컬 AI와 VLAM 패러다임',['화면 속 AI에서 행동하는 AI로의 사회적·산업적 전환','VLAM의 정의, 용어 계보와 연구 범위']],
@@ -63,8 +63,8 @@ const sectionHead = (t,path) => '<div class="sechead"><h2>'+t+'</h2>'+link(path,
 const page = (title,body,back='',cls='') => '<div class="shell page '+cls+'">'+back+'<h1>'+title+'</h1>'+body+'</div>';
 const backTo = (path,label) => link(path,label+' 목록으로','back');
 function home(){
-  return '<div class="hero"><div class="shell"><section class="opening"><div class="opening-copy"><h1 class="opening-title">책으로<br>생각을<br>건넵니다</h1><div class="opening-side"><p class="opening-statement">스피커스는 AI 서비스를 만드는 사람의 실무와, 안 된다는 말 앞에서 길을 찾는 사람의 이야기를 책으로 냅니다.</p><p class="opening-links">'+link('books','도서 목록 보기','ul')+ext(STORE,'스피커스 페이퍼 스토어','ul')+'</p></div></div>'
-      +'<figure class="kv" id="kv"><div class="kv-stage"><div class="kv-tilt"><img class="kv-img" src="./assets/kv-characters.webp" width="1108" height="538" alt="『세상이 안 된다고 한 사람들』 표지의 다섯 인물을 점토 조각으로 빚은 입체 조형" draggable="false"></div><div class="kv-shadow" aria-hidden="true"></div></div><figcaption class="kv-caption"><span>『세상이 안 된다고 한 사람들』의 다섯 인물</span><span class="kv-hint">마우스를 올리거나 손가락으로 끌어서 움직여 보세요</span></figcaption></figure>'
+  return '<div class="hero"><canvas class="hero-code" aria-hidden="true"></canvas><div class="shell"><section class="opening"><div class="opening-copy"><h1 class="opening-title">책으로<br>생각을<br>건넵니다</h1><div class="opening-side"><p class="opening-statement">스피커스는 AI 서비스를 만드는 사람의 실무와, 안 된다는 말 앞에서 길을 찾는 사람의 이야기를 책으로 냅니다.</p><p class="opening-links">'+link('books','도서 목록 보기','ul')+ext(STORE,'스피커스 페이퍼 스토어','ul')+'</p></div></div>'
+      +'<figure class="kv" id="kv"><div class="kv-stage"><div class="kv-tilt"><img class="kv-img" src="./assets/kv/kv-base.webp" width="1108" height="538" alt="『세상이 안 된다고 한 사람들』 표지의 다섯 인물을 점토 조각으로 빚은 입체 조형" draggable="false"><span class="kv-heads" aria-hidden="true"><img class="kv-head" src="./assets/kv/head-a.webp" width="158" height="165" alt="" draggable="false" style="left:7.762%;top:0.000%;width:14.260%"><img class="kv-head" src="./assets/kv/head-b.webp" width="160" height="169" alt="" draggable="false" style="left:28.069%;top:6.691%;width:14.440%"><img class="kv-head" src="./assets/kv/head-c.webp" width="158" height="128" alt="" draggable="false" style="left:47.473%;top:19.703%;width:14.260%"><img class="kv-head" src="./assets/kv/head-d.webp" width="163" height="160" alt="" draggable="false" style="left:63.538%;top:12.639%;width:14.711%"><img class="kv-head" src="./assets/kv/head-e.webp" width="144" height="147" alt="" draggable="false" style="left:81.588%;top:4.275%;width:12.996%"></span></div><div class="kv-shadow" aria-hidden="true"></div></div><figcaption class="kv-caption"><span>『세상이 안 된다고 한 사람들』의 다섯 인물</span><span class="kv-hint">커서나 손가락을 움직이면 다섯 인물이 고개를 돌려 바라봅니다</span></figcaption></figure>'
       +'</section></div></div>'
     +'<div class="shell"><section class="block">'+sectionHead('스피커스의 책','books')+catalog()+'</section>'
     +'<div class="columns">'+Object.keys(sections).map(g=>'<section class="block">'+sectionHead(sections[g],g)+entries(g)+'</section>').join('')+'</div></div>';
@@ -172,6 +172,7 @@ function kvFrame(now){
   s.shadow.style.opacity = (0.55 - s.fy.x * 0.012).toFixed(3);
   s.img.style.setProperty('--lx', (50 + ry * 2.4).toFixed(2) + '%');
   s.img.style.setProperty('--ly', (30 - rx * 3).toFixed(2) + '%');
+  kvHeads(s, t);
   s.el.dataset.ry = ry.toFixed(2);
   s.el.dataset.rx = rx.toFixed(2);
   kvRAF = requestAnimationFrame(kvFrame);
@@ -183,6 +184,32 @@ function kvReact(kind){
   else { s.rx.v -= 5; s.sc.v += 0.035; s.fy.v -= 4; }
 }
 
+// 다섯 인물의 얼굴이 커서를 바라본다: 원본 조형에서 잘라낸 얼굴 층만 목을 축으로 돌린다
+const gaze = {x:0, y:0, at:-1e9, touch:false};
+window.addEventListener('pointermove', e => { gaze.x = e.clientX; gaze.y = e.clientY; gaze.at = performance.now(); gaze.touch = e.pointerType !== 'mouse'; }, {passive:true});
+window.addEventListener('pointerdown', e => { gaze.x = e.clientX; gaze.y = e.clientY; gaze.at = performance.now(); gaze.touch = e.pointerType !== 'mouse'; }, {passive:true});
+const clamp = (v,lo,hi) => Math.max(lo, Math.min(hi, v));
+function kvHeads(s, t){
+  if(!s.heads || !s.heads.length) return;
+  const still = reduceMotion.matches;
+  const live = !still && performance.now() - gaze.at < (gaze.touch ? 1800 : 4000);
+  for(const h of s.heads){
+    if(still){ h.vx.t = 0; h.vy.t = 0; }
+    else if(live){
+      const r = h.node.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height * 0.55;
+      h.vx.t = clamp((gaze.x - cx) / Math.max(260, r.width * 3.2), -1, 1);
+      h.vy.t = clamp((gaze.y - cy) / Math.max(220, r.height * 3), -1, 1);
+    } else {
+      h.vx.t = Math.sin(t * 0.45 + h.i * 1.37) * 0.42;
+      h.vy.t = Math.cos(t * 0.38 + h.i * 0.9) * 0.22;
+    }
+    spring(h.vx, 0.07, 0.78); spring(h.vy, 0.07, 0.78);
+    const vx = h.vx.x, vy = h.vy.x;
+    h.node.style.transform = 'perspective(520px) translate3d(' + (vx * 4.2).toFixed(2) + 'px,' + (vy * 2.4).toFixed(2) + 'px,0) rotateY(' + (vx * 16).toFixed(2) + 'deg) rotateX(' + (-vy * 9).toFixed(2) + 'deg) rotate(' + (vx * 2.2).toFixed(2) + 'deg)';
+  }
+}
+
 function initKV(){
   const el = document.querySelector('#kv');
   kvState = null;
@@ -190,7 +217,8 @@ function initKV(){
   const s = kvState = {
     el, tilt: el.querySelector('.kv-tilt'), img: el.querySelector('.kv-img'), shadow: el.querySelector('.kv-shadow'),
     ry:{x:0,v:0,t:0}, rx:{x:0,v:0,t:0}, sc:{x:1,v:0,t:1}, fy:{x:0,v:0,t:0},
-    dragging:false, active:false, px:0, py:0, baseRy:0, baseRx:0, moved:0
+    dragging:false, active:false, px:0, py:0, baseRy:0, baseRx:0, moved:0,
+    heads:[...el.querySelectorAll('.kv-head')].map((node,i)=>({node,i,vx:{x:0,v:0,t:0},vy:{x:0,v:0,t:0}}))
   };
   const stage = el.querySelector('.kv-stage');
   stage.addEventListener('pointerdown', e => {
@@ -233,8 +261,8 @@ window.addEventListener('pointermove', e => {
   const nx = (e.clientX / window.innerWidth) * 2 - 1;
   const cy = (e.clientY - r.top) / r.height * 2 - 1;
   s.active = true;
-  s.ry.t = nx * 18;
-  s.rx.t = -cy * 9;
+  s.ry.t = nx * 8;
+  s.rx.t = -cy * 4;
 }, {passive:true});
 
 function onOrient(e){
@@ -371,5 +399,89 @@ function initPreview(){
     warm(2);
   });
 }
-function initInteractions(){ if(typeof document.querySelectorAll !== 'function' || typeof requestAnimationFrame !== 'function') return; initKV(); initBooks(); initPreview(); }
+// 히어로 배경: 커서를 따라 모여드는 코드 조각 (장식용 canvas, 보조기기에는 숨김)
+const CODE_TOKENS = ['delegate(goal)','AIUX','VLAM.build()','knowledge.share()','ctx.handoff()','prompt()','books.publish()','0x01','async','await reader','intent => result','const idea = {}','return insight','agent::plan','read(book)','{ chapter: 7 }','979-11','yield page','map(user, need)','observe()','act(policy)','export default book','// 현장의 지식','try { ship() }','git commit','spbk.kr','fn::think','new Reader()','loop { learn }','status: 200','if (no) retry()','<Book />'];
+let codeField = null;
+function initHeroCode(){
+  const cv = document.querySelector('.hero-code');
+  if(codeField){ codeField.dead = true; codeField = null; }
+  if(!cv || typeof cv.getContext !== 'function') return;
+  const ctx = cv.getContext('2d'); if(!ctx) return;
+  const hero = cv.parentElement;
+  const f = codeField = {cv, ctx, hero, tokens:[], trail:[], w:0, h:0, dpr:1, ptr:{x:0,y:0,in:false,at:-1e9}, dead:false, visible:true};
+  cv._spk = f;
+  const seed = (n => () => (n = (n * 16807) % 0x7fffffff) / 0x7fffffff)(20261212);
+  function layout(){
+    const r = hero.getBoundingClientRect();
+    f.dpr = Math.min(2, window.devicePixelRatio || 1);
+    f.w = Math.max(1, r.width); f.h = Math.max(1, r.height);
+    cv.width = Math.round(f.w * f.dpr); cv.height = Math.round(f.h * f.dpr);
+    const n = Math.round(clamp(f.w * f.h / (f.w < 700 ? 36000 : 24000), 10, 60));
+    // 제목·본문·링크·캡션 위에는 코드가 놓이지 않게 비켜 둔다
+    const keep = [...hero.querySelectorAll('.opening-title,.opening-statement,.opening-links,.kv-caption')].map(e => { const q = e.getBoundingClientRect(); return [q.left - r.left - 16, q.top - r.top - 22, q.right - r.left + 16, q.bottom - r.top + 10]; });
+    const free = (x, y) => keep.every(([l,t,rr,bb]) => x + 150 < l || x > rr || y < t || y - 16 > bb);
+    f.tokens = Array.from({length:n}, (_, i) => {
+      let hx = seed() * f.w, hy = 16 + seed() * (f.h - 24);
+      for(let k = 0; k < 14 && !free(hx, hy); k++){ hx = seed() * f.w; hy = 16 + seed() * (f.h - 24); }
+      const d = 0.35 + seed() * 0.65;
+      return {s: CODE_TOKENS[i % CODE_TOKENS.length], d, hx, hy, x:{x:hx,v:0,t:hx}, y:{x:hy,v:0,t:hy}, ph: seed() * 6.283, sp: 0.18 + seed() * 0.3, pull:0};
+    });
+  }
+  layout();
+  if(typeof ResizeObserver === 'function') new ResizeObserver(() => { if(!f.dead){ layout(); if(reduceMotion.matches) draw(0); } }).observe(hero);
+  if(typeof IntersectionObserver === 'function') new IntersectionObserver(es => { f.visible = es[0].isIntersecting; if(f.visible && !f.raf && !reduceMotion.matches) f.raf = requestAnimationFrame(frame); }).observe(hero);
+  const move = e => {
+    const r = cv.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    f.ptr.in = x >= 0 && y >= 0 && x <= r.width && y <= r.height;
+    if(!f.ptr.in) return;
+    f.ptr.x = x; f.ptr.y = y; f.ptr.at = performance.now(); f.ptr.touch = e.pointerType !== 'mouse';
+    f.trail.push({x, y, t: f.ptr.at}); if(f.trail.length > 28) f.trail.shift();
+  };
+  f.onMove = move;
+  window.addEventListener('pointermove', move, {passive:true});
+  hero.addEventListener('pointerleave', () => { f.ptr.in = false; });
+  function draw(t){
+    const {ctx, w, h} = f;
+    ctx.setTransform(f.dpr, 0, 0, f.dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const now = performance.now();
+    const live = f.ptr.in && now - f.ptr.at < (f.ptr.touch ? 1400 : 5000);
+    // soft trail
+    f.trail = f.trail.filter(p => now - p.t < 900);
+    for(const p of f.trail){
+      const k = 1 - (now - p.t) / 900, rad = 30 + 60 * k;
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad);
+      g.addColorStop(0, 'rgba(250, 248, 244, ' + (0.10 * k).toFixed(3) + ')');
+      g.addColorStop(0.6, 'rgba(217, 88, 22, ' + (0.10 * k).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(217, 88, 22, 0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, 6.283); ctx.fill();
+    }
+    const cx = w / 2, cy = h / 2;
+    for(const k of f.tokens){
+      const ax = Math.sin(t * k.sp + k.ph) * 14 * k.d, ay = Math.cos(t * k.sp * 0.8 + k.ph) * 9 * k.d;
+      let tx = k.hx + ax, ty = k.hy + ay, pull = 0;
+      if(live){
+        const dx = f.ptr.x - k.hx, dy = f.ptr.y - k.hy;
+        pull = Math.exp(-(dx * dx + dy * dy) / (2 * 230 * 230));
+        tx += dx * pull * 0.55 * k.d - (f.ptr.x - cx) * 0.03 * k.d;
+        ty += dy * pull * 0.55 * k.d - (f.ptr.y - cy) * 0.03 * k.d;
+      }
+      k.x.t = tx; k.y.t = ty;
+      if(reduceMotion.matches){ k.x.x = k.hx; k.y.x = k.hy; } else { spring(k.x, 0.05 + 0.03 * k.d, 0.82); spring(k.y, 0.05 + 0.03 * k.d, 0.82); }
+      k.pull += (pull - k.pull) * 0.12;
+      ctx.font = (11 + k.d * 5).toFixed(1) + 'px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      ctx.fillStyle = 'rgba(250, 248, 244, ' + (0.07 + 0.16 * k.d + 0.42 * k.pull).toFixed(3) + ')';
+      ctx.fillText(k.s, k.x.x, k.y.x);
+    }
+  }
+  function frame(now){
+    f.raf = 0;
+    if(f.dead || !cv.isConnected){ window.removeEventListener('pointermove', move); return; }
+    draw(now / 1000);
+    if(f.visible) f.raf = requestAnimationFrame(frame);
+  }
+  if(reduceMotion.matches) draw(0); else f.raf = requestAnimationFrame(frame);
+}
+function initInteractions(){ if(typeof document.querySelectorAll !== 'function' || typeof requestAnimationFrame !== 'function') return; initHeroCode(); initKV(); initBooks(); initPreview(); }
 initInteractions();
