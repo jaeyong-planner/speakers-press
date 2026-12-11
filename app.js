@@ -13,7 +13,7 @@ const books = [
     author:'정재용', status:'출간', cover:'./assets/cover-vlam.jpg', w:900, h:1271, date:'2026-12-11', price:'28,000원', toc:'6부 18장, 부록 4종',
     intro:'화면 속 언어 모델과 시각 모델이 현실의 행동으로 이어지려면 무엇이 필요한지 다룹니다. 로봇의 시각-언어-행동 모델부터 서비스 아키텍처, 온프레미스 배치, 성능 평가와 거버넌스까지 6부 18장으로 잇습니다.',
     stores:[], pending:'서점 등록 준비 중입니다. 구매처는 확정되면 이곳에 안내합니다.'},
-  {slug:'aiux', title:'AIUX', subtitle:'AI에게 일을 맡기는 경험을 설계하다', author:'정재용', status:'출간 예정', cover:'./assets/cover-aiux.jpg', w:900, h:1275, toc:'블루개정판 · 7부 27장, A5 821쪽', previewNote:'블루개정판 PDF가 공개되기 전이라, 같은 원고의 12월 7일 조판 내지에서 가려 뽑았습니다.', stores:[],
+  {slug:'aiux', title:'AIUX', subtitle:'AI에게 일을 맡기는 경험을 설계하다', author:'정재용', status:'출간 예정', cover:'./assets/cover-aiux.jpg', w:900, h:1277, toc:'블루개정판 · 7부 27장, A5 821쪽', previewNote:'블루개정판 PDF가 공개되기 전이라, 같은 원고의 12월 7일 조판 내지에서 가려 뽑았습니다.', stores:[],
     intro:'화면을 조작하던 사람이 목표를 맡기는 사람으로 바뀔 때 제품의 무엇이 달라지는지 다룹니다. 발견부터 위임, 승인, 검증까지 에이전트 시대의 제품 설계를 원고로 준비하고 있습니다. 블루개정판은 7부 27장, A5 821쪽으로 엮었으며, 출간일과 구매처는 확정되면 이곳에 안내합니다.'}
 ];
 const imprint = [
