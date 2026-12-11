@@ -16,9 +16,9 @@ a:hover .ul,a.ul:hover{text-decoration-thickness:2px}
 
 /* header: ink bar */
 header{background:var(--ink);border-bottom:1px solid var(--rule)}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px 0 16px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:14px 0}
 .brand{display:flex;align-items:center}
-.brand-logo{display:block;width:auto;height:52px}
+.brand-logo{display:block;width:auto;height:72px}
 .brand-ko{font:700 30px/1 var(--serif);letter-spacing:-.02em;color:var(--bone)}
 .brand-en{font:400 14px var(--serif);color:var(--orange);letter-spacing:.02em}
 nav{display:flex;gap:30px;font-size:15px;color:var(--bone)}
@@ -157,7 +157,7 @@ footer dt{color:var(--ink);font-weight:700}
 }
 @media(max-width:860px){
   .shell,.bar{width:calc(100% - 40px)}
-  .bar{flex-direction:column;align-items:flex-start;gap:12px;padding:20px 0 16px}
+  .bar{flex-direction:column;align-items:flex-start;gap:12px;padding:14px 0 14px}
   nav{flex-wrap:wrap;gap:8px 20px;font-size:14px}
   .opening-title{font-size:clamp(58px,16vw,104px)}
   .opening-statement{font-size:18px}
@@ -171,7 +171,7 @@ footer dt{color:var(--ink);font-weight:700}
   .kv-caption{flex-direction:column;gap:2px;margin-top:22px}
 }
 @media(max-width:600px){
-  .brand-logo{height:42px}
+  .brand-logo{height:54px}
   .entry{grid-template-columns:112px minmax(0,1fr);gap:8px 20px;padding:32px 0}
   .entry-title{font-size:26px}
   .entry-sub{font-size:16px;margin-top:8px}

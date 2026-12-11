@@ -130,7 +130,7 @@ function render(){
   const heading = main.querySelector('h1').textContent;
   document.title = route ? heading+' | 스피커스 출판사' : '스피커스 — Books for Leaders · 지식을 나누는 출판사';
   const desc = main.querySelector('.lede,.prose p,.opening-statement');
-  const summary = desc ? desc.textContent : heading+' · 스피커스 출판사';
+  const summary = !route ? '현장의 지식을 책으로 나누다. AI 시대 실무자의 경험과 시행착오를 책과 기술 블로그로 전하는 출판사, 스피커스.' : desc ? desc.textContent : heading+' · 스피커스 출판사';
   document.querySelector('meta[name="description"]').content = summary;
   document.querySelector('meta[property="og:title"]').content = document.title;
   document.querySelector('meta[property="og:description"]').content = summary;

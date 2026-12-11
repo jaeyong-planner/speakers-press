@@ -13,6 +13,10 @@ const ctx={};vm.createContext(ctx);
 vm.runInContext(app.split('const pages')[0].replace(/^const (books|imprint) =/mg,'var $1 ='),ctx);
 const catalog=Object.fromEntries(ctx.books.map(b=>[b.slug,b]));
 const imprint=ctx.imprint;
+// 공유 카드(og:image) 크기: 실제 파일에서 읽는다
+const OG_BRAND='/assets/og-speakers.png';
+const ogDims={};
+for(const f of [OG_BRAND,...ctx.books.map(x=>x.cover.replace(/^\.\//,'/')),...posts.flatMap(p=>p.figs.map(f=>'/assets/blog/'+p.slug+'/'+f.file))])ogDims[f]=await imageSize(new URL('.'+f,new URL('.',import.meta.url)));
 
 const CONTACT_EMAIL='good1621@gmail.com';
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -42,7 +46,7 @@ function shell({title,desc,path,type='website',image,jsonld,body,current,extraHe
   <meta name="description" content="${esc(desc)}">
   <link rel="canonical" href="${abs(path)}">
   <meta name="robots" content="index,follow,max-image-preview:large">
-  <meta property="og:site_name" content="스피커스 출판사">
+  <meta property="og:site_name" content="스피커스">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:type" content="${type}">
   <meta name="naver-site-verification" content="1b0271c38f117e5bed7456272e864734b864d57f" />
@@ -50,7 +54,13 @@ function shell({title,desc,path,type='website',image,jsonld,body,current,extraHe
   <meta property="og:description" content="${esc(desc)}">
   <meta property="og:url" content="${abs(path)}">
   <meta property="og:image" content="${abs(image)}">
+  <meta property="og:image:width" content="${ogDims[image].width}">
+  <meta property="og:image:height" content="${ogDims[image].height}">
+  <meta property="og:image:alt" content="${esc(image===OG_BRAND?'스피커스 — 현장의 지식을 책으로 나누다':title)}">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${esc(title)}">
+  <meta name="twitter:description" content="${esc(desc)}">
+  <meta name="twitter:image" content="${abs(image)}">
   <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
@@ -150,7 +160,7 @@ ${crumbs([['스피커스','/'],['기술 블로그','']])}
 ${filters('all')}
 ${bookOrder.map(b=>`<section class="series-group" aria-labelledby="g-${b}"><div class="sechead"><h2 id="g-${b}">『${esc(blogBooks[b].title)}』</h2><a class="more" href="${seriesUrl(b)}">이 책의 연재만 보기</a></div>${postList(ofBook(b))}</section>`).join('\n')}
 </div>`;
-  return shell({title:'기술 블로그 | 스피커스 출판사',desc,path:'/blog',image:cover('ai-service-planning'),current:'blog',body,
+  return shell({title:'기술 블로그 | 스피커스 출판사',desc,path:'/blog',image:OG_BRAND,current:'blog',body,
     jsonld:[{'@type':'Blog',name:'스피커스 기술 블로그',url:abs('/blog'),inLanguage:'ko',publisher,author,blogPost:ordered.map(p=>({'@type':'BlogPosting',headline:p.title,url:abs(postUrl(p)),datePublished:PUBLISHED}))},itemList(ordered),crumbsLD([['스피커스','/'],['기술 블로그','/blog']])]});
 }
 function seriesPage(b){
@@ -216,7 +226,7 @@ ${crumbs([['스피커스','/'],['문의','']])}
 </section>
 </div>
 </div>`;
-  return shell({title:'문의하기 | 스피커스 출판사',desc,path:'/contact',image:cover('ai-service-planning'),current:'contact',body,extraHead:'\n  <script defer src="/contact.js"></script>',
+  return shell({title:'문의하기 | 스피커스 출판사',desc,path:'/contact',image:OG_BRAND,current:'contact',body,extraHead:'\n  <script defer src="/contact.js"></script>',
     jsonld:[{'@type':'ContactPage',name:'스피커스 출판사 문의',url:abs('/contact'),inLanguage:'ko',about:{...publisher,email:CONTACT_EMAIL,contactPoint:{'@type':'ContactPoint',contactType:'customer support',email:CONTACT_EMAIL,availableLanguage:['ko']}}},crumbsLD([['스피커스','/'],['문의','/contact']])]});
 }
 
@@ -244,7 +254,7 @@ ${crumbs([['스피커스','/'],['출판사 소개','']])}
 <dl class="facts">${imprint.map(([l,v])=>'<div><dt>'+l+'</dt><dd>'+v+'</dd></div>').join('')}<div><dt>문의</dt><dd><a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> · <a href="/contact">웹 문의 양식</a></dd></div></dl></section>
 </div>
 </div>`;
-  return shell({title:'출판사 소개 | 스피커스 출판사',desc:about.desc,path:'/about',image:'/assets/about-desk.webp',current:'about',body,
+  return shell({title:'출판사 소개 | 스피커스 출판사',desc:about.desc,path:'/about',image:OG_BRAND,current:'about',body,
     jsonld:[{'@type':'AboutPage',name:'스피커스 출판사 소개',url:abs('/about'),inLanguage:'ko',description:about.desc,primaryImageOfPage:abs('/assets/about-desk.webp'),
       mainEntity:{...publisher,'@id':abs('/')+'#publisher',founder:author,email:CONTACT_EMAIL,foundingDate:'2026-12-01',foundingLocation:'경기도 화성시 동탄구',sameAs:['https://www.youtube.com/@PMLife-e5e','https://carrotcap.upaper.kr/'],
         publishingPrinciples:abs('/about'),owns:bookOrder.map(b=>({'@type':'Book',name:catalog[b].title,url:abs(bookUrl(b))}))}},
@@ -261,7 +271,7 @@ ${crumbs([['스피커스','/'],['자주 묻는 질문','']])}
 ${faqGroups.map((g,i)=>`<section class="faq-group" id="faq-g${i+1}" aria-labelledby="faq-g${i+1}-h"><h2 id="faq-g${i+1}-h">${esc(g.h)}</h2>${g.items.map(([q,a])=>'<details><summary>'+esc(q)+'</summary><p>'+linkEmail(a)+'</p></details>').join('')}</section>`).join('\n')}
 <p class="faq-more"><a href="/about">출판사 소개</a> · <a href="/#/books">도서 목록</a> · <a href="/blog">기술 블로그</a> · <a href="/contact">문의하기</a></p>
 </div>`;
-  return shell({title:'자주 묻는 질문 | 스피커스 출판사',desc,path:'/faq',image:'/assets/about-desk.webp',current:'faq',body,
+  return shell({title:'자주 묻는 질문 | 스피커스 출판사',desc,path:'/faq',image:OG_BRAND,current:'faq',body,
     jsonld:[{'@type':'FAQPage',url:abs('/faq'),inLanguage:'ko',mainEntity:all.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))},crumbsLD([['스피커스','/'],['자주 묻는 질문','/faq']])]});
 }
 
