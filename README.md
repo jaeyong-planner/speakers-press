@@ -58,3 +58,11 @@ node check.mjs   # 파일, 판권, 구매 링크, 개인정보, 디자인 금지
 - 글마다 같은 패턴: 핵심 요약 답변 블록, 질문형 소제목과 바로 뒤 1~2문장 답, 책에 근거한 표, 실제 본문 발췌 이미지(`assets/blog/<글>/pXXX.webp`, 900px, 클릭하면 크게 보기), 자주 묻는 질문, 도서·미리보기·강의 링크, 이전·다음 편.
 - 구조화 데이터: `BlogPosting`+`TechArticle`, `FAQPage`, `BreadcrumbList`, `Book` JSON-LD를 각 페이지 HTML에 직접 넣어 자바스크립트 없이도 읽힙니다.
 - 검증: `node check.mjs`가 `check-blog.mjs`를 함께 실행해 글 수, 연재 순서, 메타와 canonical, JSON-LD, 이미지, 링크, sitemap·robots·llms, 안티슬롭, 민감정보 0건을 확인합니다.
+
+## 문의 (/contact)
+
+- 공개 문의처는 good1621@gmail.com 하나입니다. 메일 링크와 주소 복사 버튼이 있습니다.
+- 웹 문의 양식은 제목, 회신받을 이메일, 내용, 파일 첨부(선택, 3MB 이하)를 받아 `api/contact.js`(Vercel 함수)로 보냅니다. 함수는 입력을 다시 검사한 뒤 Google Apps Script 웹 앱을 거쳐 구글 드라이브 `스피커스_문의접수` 폴더에 문의 한 건당 하위 폴더 하나로 저장합니다.
+- 저장소 연결 환경 변수(`CONTACT_DRIVE_WEBHOOK_URL`, `CONTACT_WEBHOOK_SECRET`)가 없으면 함수가 503 `not_configured`를 돌려주고, 화면은 "저장되지 않았다"고 알린 뒤 같은 내용으로 메일 쓰기 링크를 보여 줍니다. 저장이 확인된 응답에만 접수번호를 보여 줍니다.
+- 설정 방법: `docs/contact-setup.md`, Apps Script 원본: `docs/google-apps-script-contact.gs`.
+- 로컬 실행: `node serve.mjs`가 같은 처리기로 `/api/contact`를 처리합니다.

@@ -22,7 +22,7 @@ export async function checkBlog(root,{text,assert}){
     for(const m of html.matchAll(/\b(?:href|src)="([^"]+)"/g)){
       let u=m[1];counts.links++;
       if(u.startsWith(SITE))u=u.slice(SITE.length)||'/';
-      if(/^\/#\//.test(u)||u==='/'||u==='data:,'||u==='#main')continue;
+      if(/^\/#\//.test(u)||u==='/'||u==='data:,'||u==='#main'||u==='mailto:good1621@gmail.com')continue;
       if(/^https?:/.test(u)){assert(u===STORE||lectures.has(u)||/^https:\/\/(carrotcap\.upaper\.kr|product\.kyobobook\.co\.kr|www\.amazon\.com|www\.amazon\.co\.jp)\//.test(u),'unexpected URL '+u+' in '+path);continue;}
       const f=/\.[a-z0-9]+$/i.test(u)?u:u+'/index.html';
       assert((await stat(join(root,f))).isFile(),'broken link '+u+' in '+path);
@@ -74,4 +74,36 @@ export async function checkBlog(root,{text,assert}){
   const rb=await read('robots.txt');assert(rb.includes('Sitemap: '+SITE+'/sitemap.xml')&&/User-agent: GPTBot\nAllow: \//.test(rb)&&!/Disallow: \/\s/.test(rb),'robots');
   const ll=await read('llms.txt');assert(ll.startsWith('# ')&&posts.every(p=>ll.includes(SITE+'/blog/'+p.slug)),'llms.txt');
   return {pages,summary:'BLOG PASS | posts='+counts.posts+' series='+bookOrder.length+' static pages='+pages.length+' captures='+counts.figs+' faq='+counts.faq+' json-ld blocks='+counts.jsonld+' links checked='+counts.links+' sitemap urls='+locs.length};
+}
+
+// 문의 페이지와 /api/contact 처리기 검증
+export async function checkContact(root,assert,EMAIL){
+  const html=await readFile(join(root,'contact/index.html'),'utf8');
+  assert(html.includes('<link rel="canonical" href="'+SITE+'/contact">'),'contact canonical');
+  assert(html.includes('href="mailto:'+EMAIL+'"')&&html.includes('data-copy="'+EMAIL+'"'),'contact mailto + copy');
+  for(const [id,attr] of [['cf-subject','required'],['cf-email','required'],['cf-message','required']])assert(new RegExp('id="'+id+'"[^>]*'+attr).test(html),'field '+id);
+  assert(/id="cf-email" name="email" type="email"/.test(html),'email type');
+  assert(/<label for="cf-subject">제목/.test(html)&&/<label for="cf-message">내용/.test(html)&&/<label for="cf-file">파일 첨부/.test(html),'labels');
+  assert(/id="cf-file"[^>]*type="file"[^>]*accept="[^"]*\.pdf/.test(html)&&html.includes('최대 3MB'),'file field + limit');
+  assert(/class="hp" aria-hidden="true"[\s\S]*?name="website"[^>]*tabindex="-1"/.test(html),'honeypot');
+  assert(/class="form-msg"[^>]*role="status"[^>]*aria-live="polite"/.test(html),'live status');
+  assert(html.includes('src="/contact.js"'),'contact script');
+  const ld=Array.from(html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),m=>JSON.parse(m[1]));
+  assert(ld.some(x=>x['@type']==='ContactPage'&&x.about.email===EMAIL),'ContactPage json-ld');
+  const js=await readFile(join(root,'contact.js'),'utf8');
+  assert(js.includes("j.ok === true && j.id")&&js.includes("'not_configured'")&&js.includes('mailto:'),'client: success only on confirmed save, honest fallback');
+  // 서버 처리기 단위 검증
+  const {createRequire}=await import('node:module');
+  const h=createRequire(join(root,'check.mjs'))('./api/contact.js');
+  const ok={subject:'테스트 문의',email:'reader'+'@'+'example.org',message:'내용을 적었습니다.',website:'',elapsed:5000};
+  const cases=[[ok,true],[{...ok,website:'x'},false],[{...ok,elapsed:100},false],[{...ok,subject:'a'},false],[{...ok,email:'bad@'},false],[{...ok,message:''},false],
+    [{...ok,file:{name:'a.pdf',data:Buffer.from('hello').toString('base64')}},true],[{...ok,file:{name:'a.exe',data:'aGVsbG8='}},false],
+    [{...ok,file:{name:'big.pdf',data:Buffer.alloc(h.MAX_FILE+1).toString('base64')}},false],[{...ok,file:{name:'a.pdf',data:'!!'}},false]];
+  for(const [body,pass] of cases)assert.equal(!h.validate(body).error,pass,'validate '+JSON.stringify(body).slice(0,80));
+  const call=async(method,body,env={})=>{const old={...process.env};Object.assign(process.env,env);if(!env.CONTACT_DRIVE_WEBHOOK_URL){delete process.env.CONTACT_DRIVE_WEBHOOK_URL;delete process.env.CONTACT_WEBHOOK_SECRET;}
+    const res={statusCode:200,headers:{},setHeader(k,v){this.headers[k]=v;},end(b){this.body=b;}};await h({method,body},res);process.env=old;return {status:res.statusCode,json:JSON.parse(res.body)};};
+  assert.equal((await call('GET')).status,405,'GET 405');
+  const nc=await call('POST',ok);assert(nc.status===503&&nc.json.code==='not_configured'&&nc.json.ok===false,'unconfigured never claims success');
+  assert.equal((await call('POST',{...ok,email:'x'})).status,400,'invalid 400');
+  return 'CONTACT PASS | mailto+copy | fields=4 (제목·이메일·내용·첨부) | honeypot | validator cases='+cases.length+' | unconfigured=503 not_configured';
 }

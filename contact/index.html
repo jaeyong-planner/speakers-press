@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>문의하기 | 스피커스 출판사</title>
+  <meta name="description" content="스피커스 출판사 문의 안내. good1621@gmail.com로 메일을 보내거나, 웹 문의 양식에 제목과 내용, 첨부 파일을 남길 수 있습니다.">
+  <link rel="canonical" href="https://speakers-press.vercel.app/contact">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta property="og:site_name" content="스피커스 출판사">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="문의하기 | 스피커스 출판사">
+  <meta property="og:description" content="스피커스 출판사 문의 안내. good1621@gmail.com로 메일을 보내거나, 웹 문의 양식에 제목과 내용, 첨부 파일을 남길 수 있습니다.">
+  <meta property="og:url" content="https://speakers-press.vercel.app/contact">
+  <meta property="og:image" content="https://speakers-press.vercel.app/assets/cover-ai-service-planning.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="/assets/fonts/gowun-batang-700.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/blog.css">
+  <script defer src="/blog.js"></script>
+  <script defer src="/contact.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ContactPage","name":"스피커스 출판사 문의","url":"https://speakers-press.vercel.app/contact","inLanguage":"ko","about":{"@type":"Organization","name":"스피커스","alternateName":"Speakers","url":"https://speakers-press.vercel.app/","email":"good1621@gmail.com","contactPoint":{"@type":"ContactPoint","contactType":"customer support","email":"good1621@gmail.com","availableLanguage":["ko"]}}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"스피커스","item":"https://speakers-press.vercel.app/"},{"@type":"ListItem","position":2,"name":"문의","item":"https://speakers-press.vercel.app/contact"}]}</script>
+</head>
+<body>
+  <a class="skip" href="#main">본문 바로가기</a>
+  <header><div class="bar">
+    <a class="brand" href="/" aria-label="스피커스 홈"><span class="brand-ko">스피커스</span><span class="brand-en">Speakers</span></a>
+    <nav aria-label="주 메뉴"><a href="/#/books">도서</a><a href="/#/serial">연재</a><a href="/blog">기술 블로그</a><a href="/#/about">출판사 소개</a><a href="/#/faq">FAQ</a><a href="/contact" aria-current="page">문의</a></nav>
+  </div></header>
+  <main id="main" tabindex="-1">
+<div class="shell page contact-page">
+<nav class="crumbs" aria-label="현재 위치"><ol><li><a href="/">스피커스</a></li><li><span aria-current="page">문의</span></li></ol></nav>
+<h1>문의하기</h1>
+<p class="lede">책, 강연, 협업, 정오표에 관한 문의를 받습니다. 메일과 웹 양식 가운데 편한 쪽을 고르세요.</p>
+<div class="contact-grid">
+<section class="contact-mail" aria-labelledby="mail-h">
+<h2 id="mail-h">메일로 바로 보내기</h2>
+<p class="contact-help">메일 프로그램이 열리고 받는 사람이 채워집니다. 파일은 메일에 직접 붙이면 됩니다.</p>
+<p class="contact-address"><a href="mailto:good1621@gmail.com">good1621@gmail.com</a></p>
+<p class="contact-copy"><button type="button" class="copy-btn" data-copy="good1621@gmail.com">주소 복사</button><span class="copy-status" role="status" aria-live="polite"></span></p>
+</section>
+<section class="contact-form-wrap" aria-labelledby="form-h">
+<h2 id="form-h">웹으로 문의 남기기</h2>
+<p class="contact-help">보내 주신 제목, 내용, 첨부 파일은 스피커스의 구글 드라이브 문의 보관함에 저장되고, 적어 주신 이메일로 답을 드립니다.</p>
+<noscript><p class="form-msg is-error">이 양식은 자바스크립트가 켜져 있어야 보낼 수 있습니다. <a href="mailto:good1621@gmail.com">good1621@gmail.com</a>로 메일을 보내 주세요.</p></noscript>
+<form class="contact-form" id="contact-form" novalidate data-max="3145728">
+<div class="field"><label for="cf-subject">제목 <span class="req">필수</span></label><input id="cf-subject" name="subject" type="text" required minlength="2" maxlength="120" autocomplete="off" aria-describedby="cf-subject-err"><p class="field-err" id="cf-subject-err" hidden></p></div>
+<div class="field"><label for="cf-email">회신받을 이메일 <span class="req">필수</span></label><input id="cf-email" name="email" type="email" required maxlength="254" autocomplete="email" inputmode="email" aria-describedby="cf-email-help cf-email-err"><p class="field-help" id="cf-email-help">답장을 받을 주소입니다. 문의 회신 말고는 쓰지 않습니다.</p><p class="field-err" id="cf-email-err" hidden></p></div>
+<div class="field"><label for="cf-message">내용 <span class="req">필수</span></label><textarea id="cf-message" name="message" rows="8" required minlength="5" maxlength="5000" aria-describedby="cf-message-help cf-message-err"></textarea><p class="field-help" id="cf-message-help"><span data-count>0</span> / 5,000자</p><p class="field-err" id="cf-message-err" hidden></p></div>
+<div class="field"><label for="cf-file">파일 첨부 <span class="opt">선택</span></label><input id="cf-file" name="file" type="file" accept=".pdf,.hwp,.hwpx,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.jpg,.jpeg,.png,.webp,.gif,.zip" aria-describedby="cf-file-help cf-file-err"><p class="field-help" id="cf-file-help">파일 하나, 최대 3MB. PDF, 한글(hwp·hwpx), 워드, 엑셀, 파워포인트, txt·csv, 이미지(jpg·png·webp·gif), zip</p><p class="file-chosen" hidden><span class="file-name"></span><span class="file-size"></span><button type="button" class="file-remove">첨부 빼기</button></p><p class="field-err" id="cf-file-err" hidden></p></div>
+<div class="hp" aria-hidden="true"><label for="cf-website">웹사이트</label><input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+<p class="contact-consent">보내기를 누르면 회신을 위해 입력 내용을 보관하는 데 동의하는 것으로 봅니다. 자세한 내용은 <a href="/#/privacy">개인정보처리방침</a>에 있습니다.</p>
+<p class="form-actions"><button type="submit" class="submit-btn">문의 보내기</button></p>
+<div class="form-msg" role="status" aria-live="polite" tabindex="-1"></div>
+</form>
+</section>
+</div>
+</div>
+  </main>
+  <footer><div class="shell">
+    <div class="footgrid">
+      <div class="footbrand"><a class="wordmark" href="/">스피커스</a><p class="footline">기술과 삶을 다루는 출판사</p></div>
+      <nav class="footnav" aria-label="바닥 메뉴"><a href="https://carrotcap.upaper.kr/">스피커스 페이퍼 스토어</a><a href="/blog">기술 블로그</a><a href="/#/privacy">개인정보처리방침</a><a href="/#/terms">이용약관</a></nav>
+    </div>
+    <dl id="imprint"><div><dt>상호</dt><dd>스피커스 (Speakers)</dd></div><div><dt>대표</dt><dd>정재용</dd></div><div><dt>사업자등록번호</dt><dd>280-19-02474 (동화성세무서 · 간이과세자)</dd></div><div><dt>출판사 신고번호</dt><dd>제 2026-000208 호 (2026-12-01, 화성시 동탄구)</dd></div><div><dt>국립중앙도서관 발행자번호</dt><dd>(979-11) 223651</dd></div></dl>
+    <p class="footnote">문의 <a href="mailto:good1621@gmail.com">good1621@gmail.com</a> · <a href="/contact">웹으로 문의하기</a></p>
+  </div></footer>
+</body>
+</html>

@@ -80,3 +80,48 @@
   .episodes a+a,.episodes a+.ep-empty,.episodes .ep-empty+a{border-top:1px solid var(--rule)}
 }
 @media(prefers-reduced-motion:reduce){.post-index a,.capture-zoom{transition:none}}
+
+/* 문의 페이지 */
+.contact-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px 96px;margin-top:56px;border-top:1px solid var(--bone);padding-top:36px}
+.contact-page h2{font-size:26px;margin:0 0 12px}
+.contact-help{color:var(--bone-dim);font-size:15px;margin:0 0 22px;max-width:34em}
+.contact-address{margin:0;font:700 clamp(24px,2.6vw,34px)/1.25 var(--serif);letter-spacing:-.02em;word-break:break-all}
+.contact-address a{color:var(--orange);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.22em}
+.contact-address a:hover{color:var(--bone)}
+.contact-copy{display:flex;align-items:center;gap:14px;margin:20px 0 0;flex-wrap:wrap}
+.copy-btn,.file-remove{font:700 14px var(--sans);color:var(--bone);background:transparent;border:1px solid var(--bone);padding:9px 16px;cursor:pointer;transition:background .2s,color .2s}
+.copy-btn:hover,.file-remove:hover{background:var(--bone);color:var(--ink)}
+.copy-status{font-size:14px;color:var(--orange)}
+.contact-form .field{margin:0 0 24px}
+.contact-form label{display:block;font:700 16px/1.4 var(--sans);margin-bottom:8px}
+.req{font:400 13px var(--sans);color:var(--orange);margin-left:6px}
+.opt{font:400 13px var(--sans);color:var(--bone-dim);margin-left:6px}
+.contact-form input[type=text],.contact-form input[type=email],.contact-form textarea{box-sizing:border-box;width:100%;font:400 16px/1.6 var(--sans);color:var(--bone);background:var(--ink-2);border:0;border-bottom:1px solid #8a857c;padding:12px 14px;transition:border-color .2s,background .2s}
+.contact-form textarea{resize:vertical;min-height:180px}
+.contact-form input:focus,.contact-form textarea:focus{outline:0;border-bottom-color:var(--orange);background:#1c1c1f}
+.contact-form input[aria-invalid=true],.contact-form textarea[aria-invalid=true]{border-bottom:2px solid #ff7a4d}
+.contact-form input[type=file]{font:400 14px var(--sans);color:var(--bone-dim);max-width:100%}
+.contact-form input[type=file]::file-selector-button{font:700 14px var(--sans);color:var(--ink);background:var(--bone);border:0;padding:9px 16px;margin-right:14px;cursor:pointer}
+.field-help{margin:8px 0 0;font-size:13.5px;color:var(--bone-dim)}
+.field-err{margin:8px 0 0;font-size:14px;color:#ff7a4d;font-weight:700}
+.file-chosen{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 0;padding:10px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);font-size:15px}
+.file-name{font-weight:700;word-break:break-all}
+.file-size{color:var(--bone-dim)}
+.file-remove{padding:6px 12px;font-size:13px;margin-left:auto}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.contact-consent{font-size:13.5px;color:var(--bone-dim);margin:4px 0 20px}
+.contact-consent a{text-decoration:underline;text-underline-offset:.28em}
+.form-actions{margin:0}
+.submit-btn{font:700 17px var(--sans);color:var(--ink);background:var(--orange);border:0;padding:15px 34px;cursor:pointer;transition:background .2s}
+.submit-btn:hover{background:var(--bone)}
+.submit-btn:disabled{background:#6b6862;color:var(--ink);cursor:progress}
+.form-msg{margin:20px 0 0;font-size:15.5px;line-height:1.65}
+.form-msg:empty{display:none}
+.form-msg:focus{outline:0}
+.form-msg.is-busy{color:var(--bone-dim)}
+.form-msg.is-ok{color:var(--bone);border-left:3px solid var(--orange);padding:12px 0 12px 16px;background:var(--ink-2)}
+.form-msg.is-error{color:var(--bone);border-left:3px solid #ff7a4d;padding:12px 0 12px 16px;background:var(--ink-2)}
+.form-msg a{color:var(--orange);text-decoration:underline;text-underline-offset:.28em}
+footer .footnote a{text-decoration:underline;text-underline-offset:.28em}
+@media(max-width:860px){.contact-grid{grid-template-columns:1fr;gap:56px;margin-top:40px}}
+.file-chosen[hidden],.field-err[hidden]{display:none}

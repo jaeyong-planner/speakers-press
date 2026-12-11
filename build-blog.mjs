@@ -13,6 +13,7 @@ vm.runInContext(app.split('const pages')[0].replace(/^const (books|imprint) =/mg
 const catalog=Object.fromEntries(ctx.books.map(b=>[b.slug,b]));
 const imprint=ctx.imprint;
 
+const CONTACT_EMAIL='good1621@gmail.com';
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const abs=p=>SITE+p;
 const DATE_KO='2026년 12월 11일';
@@ -29,8 +30,8 @@ const bookLD=b=>{const c=catalog[b];return {'@type':'Book','@id':abs(bookUrl(b))
 const crumbsLD=list=>({'@type':'BreadcrumbList',itemListElement:list.map(([name,url],i)=>({'@type':'ListItem',position:i+1,name,item:abs(url)}))});
 const ld=obj=>'<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org',...obj}).replace(/</g,'\\u003c')+'</script>';
 
-const navItems=[['/#/books','도서',''],['/#/serial','연재',''],['/blog','기술 블로그','blog'],['/#/about','출판사 소개',''],['/#/faq','FAQ','']];
-function shell({title,desc,path,type='website',image,jsonld,body,current}){
+const navItems=[['/#/books','도서',''],['/#/serial','연재',''],['/blog','기술 블로그','blog'],['/#/about','출판사 소개',''],['/#/faq','FAQ',''],['/contact','문의','contact']];
+function shell({title,desc,path,type='website',image,jsonld,body,current,extraHead}){
   return `<!doctype html>
 <html lang="ko">
 <head>
@@ -53,7 +54,7 @@ function shell({title,desc,path,type='website',image,jsonld,body,current}){
   <link rel="preload" href="/assets/fonts/gowun-batang-700.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/blog.css">
-  <script defer src="/blog.js"></script>
+  <script defer src="/blog.js"></script>${extraHead||''}
   ${jsonld.map(ld).join('\n  ')}
 </head>
 <body>
@@ -71,7 +72,7 @@ ${body}
       <nav class="footnav" aria-label="바닥 메뉴"><a href="https://carrotcap.upaper.kr/">스피커스 페이퍼 스토어</a><a href="/blog">기술 블로그</a><a href="/#/privacy">개인정보처리방침</a><a href="/#/terms">이용약관</a></nav>
     </div>
     <dl id="imprint">${imprint.map(([l,v])=>'<div><dt>'+l+'</dt><dd>'+v+'</dd></div>').join('')}</dl>
-    <p class="footnote">문의 안내 준비 중</p>
+    <p class="footnote">문의 <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> · <a href="/contact">웹으로 문의하기</a></p>
   </div></footer>
 </body>
 </html>
@@ -176,21 +177,58 @@ ${c.stores.length?'<h2 class="book-h">구매처</h2><ul class="post-links">'+c.s
     jsonld:[{...bookLD(b),description:c.intro,numberOfPages:undefined,...(c.price?{offers:c.stores.length?c.stores.map(([n,u])=>({'@type':'Offer',url:u,seller:{'@type':'Organization',name:n}})):undefined}:{})},crumbsLD([['스피커스','/'],['도서','/#/books'],[c.title,bookUrl(b)]])]});
 }
 
+function contactPage(){
+  const desc='스피커스 출판사 문의 안내. '+CONTACT_EMAIL+'로 메일을 보내거나, 웹 문의 양식에 제목과 내용, 첨부 파일을 남길 수 있습니다.';
+  const types='PDF, 한글(hwp·hwpx), 워드, 엑셀, 파워포인트, txt·csv, 이미지(jpg·png·webp·gif), zip';
+  const body=`<div class="shell page contact-page">
+${crumbs([['스피커스','/'],['문의','']])}
+<h1>문의하기</h1>
+<p class="lede">책, 강연, 협업, 정오표에 관한 문의를 받습니다. 메일과 웹 양식 가운데 편한 쪽을 고르세요.</p>
+<div class="contact-grid">
+<section class="contact-mail" aria-labelledby="mail-h">
+<h2 id="mail-h">메일로 바로 보내기</h2>
+<p class="contact-help">메일 프로그램이 열리고 받는 사람이 채워집니다. 파일은 메일에 직접 붙이면 됩니다.</p>
+<p class="contact-address"><a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p>
+<p class="contact-copy"><button type="button" class="copy-btn" data-copy="${CONTACT_EMAIL}">주소 복사</button><span class="copy-status" role="status" aria-live="polite"></span></p>
+</section>
+<section class="contact-form-wrap" aria-labelledby="form-h">
+<h2 id="form-h">웹으로 문의 남기기</h2>
+<p class="contact-help">보내 주신 제목, 내용, 첨부 파일은 스피커스의 구글 드라이브 문의 보관함에 저장되고, 적어 주신 이메일로 답을 드립니다.</p>
+<noscript><p class="form-msg is-error">이 양식은 자바스크립트가 켜져 있어야 보낼 수 있습니다. <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>로 메일을 보내 주세요.</p></noscript>
+<form class="contact-form" id="contact-form" novalidate data-max="${3*1024*1024}">
+<div class="field"><label for="cf-subject">제목 <span class="req">필수</span></label><input id="cf-subject" name="subject" type="text" required minlength="2" maxlength="120" autocomplete="off" aria-describedby="cf-subject-err"><p class="field-err" id="cf-subject-err" hidden></p></div>
+<div class="field"><label for="cf-email">회신받을 이메일 <span class="req">필수</span></label><input id="cf-email" name="email" type="email" required maxlength="254" autocomplete="email" inputmode="email" aria-describedby="cf-email-help cf-email-err"><p class="field-help" id="cf-email-help">답장을 받을 주소입니다. 문의 회신 말고는 쓰지 않습니다.</p><p class="field-err" id="cf-email-err" hidden></p></div>
+<div class="field"><label for="cf-message">내용 <span class="req">필수</span></label><textarea id="cf-message" name="message" rows="8" required minlength="5" maxlength="5000" aria-describedby="cf-message-help cf-message-err"></textarea><p class="field-help" id="cf-message-help"><span data-count>0</span> / 5,000자</p><p class="field-err" id="cf-message-err" hidden></p></div>
+<div class="field"><label for="cf-file">파일 첨부 <span class="opt">선택</span></label><input id="cf-file" name="file" type="file" accept=".pdf,.hwp,.hwpx,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.jpg,.jpeg,.png,.webp,.gif,.zip" aria-describedby="cf-file-help cf-file-err"><p class="field-help" id="cf-file-help">파일 하나, 최대 3MB. ${types}</p><p class="file-chosen" hidden><span class="file-name"></span><span class="file-size"></span><button type="button" class="file-remove">첨부 빼기</button></p><p class="field-err" id="cf-file-err" hidden></p></div>
+<div class="hp" aria-hidden="true"><label for="cf-website">웹사이트</label><input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+<p class="contact-consent">보내기를 누르면 회신을 위해 입력 내용을 보관하는 데 동의하는 것으로 봅니다. 자세한 내용은 <a href="/#/privacy">개인정보처리방침</a>에 있습니다.</p>
+<p class="form-actions"><button type="submit" class="submit-btn">문의 보내기</button></p>
+<div class="form-msg" role="status" aria-live="polite" tabindex="-1"></div>
+</form>
+</section>
+</div>
+</div>`;
+  return shell({title:'문의하기 | 스피커스 출판사',desc,path:'/contact',image:cover('ai-service-planning'),current:'contact',body,extraHead:'\n  <script defer src="/contact.js"></script>',
+    jsonld:[{'@type':'ContactPage',name:'스피커스 출판사 문의',url:abs('/contact'),inLanguage:'ko',about:{...publisher,email:CONTACT_EMAIL,contactPoint:{'@type':'ContactPoint',contactType:'customer support',email:CONTACT_EMAIL,availableLanguage:['ko']}}},crumbsLD([['스피커스','/'],['문의','/contact']])]});
+}
+
 const out=async(path,html)=>{const dir=new URL('.'+path+'/',root);await mkdir(dir,{recursive:true});await writeFile(new URL('index.html',dir),html);};
 await rm(new URL('blog/',root),{recursive:true,force:true});
 await rm(new URL('books/',root),{recursive:true,force:true});
+await rm(new URL('contact/',root),{recursive:true,force:true});
 await out('/blog',indexPage());
+await out('/contact',contactPage());
 for(const b of bookOrder){await out(seriesUrl(b),seriesPage(b));await out(bookUrl(b),bookPage(b));}
 for(const p of ordered)await out(postUrl(p),await postPage(p));
 
-const urls=['/','/blog',...bookOrder.map(seriesUrl),...bookOrder.map(bookUrl),...ordered.map(postUrl)];
+const urls=['/','/contact','/blog',...bookOrder.map(seriesUrl),...bookOrder.map(bookUrl),...ordered.map(postUrl)];
 await writeFile(new URL('sitemap.xml',root),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+urls.map(u=>{const p=ordered.find(x=>postUrl(x)===u);return '  <url><loc>'+abs(u==='/'?'/':u)+'</loc><lastmod>'+PUBLISHED+'</lastmod>'+(p?p.figs.map(f=>'<image:image><image:loc>'+abs('/assets/blog/'+p.slug+'/'+f.file)+'</image:loc></image:image>').join(''):'')+'</url>';}).join('\n')+'\n</urlset>\n');
 await writeFile(new URL('robots.txt',root),['User-agent: *','Allow: /','','User-agent: GPTBot','Allow: /','','User-agent: OAI-SearchBot','Allow: /','','User-agent: ChatGPT-User','Allow: /','','User-agent: ClaudeBot','Allow: /','','User-agent: PerplexityBot','Allow: /','','User-agent: Google-Extended','Allow: /','','Sitemap: '+abs('/sitemap.xml'),''].join('\n'));
 await writeFile(new URL('llms.txt',root),[
   '# 스피커스 출판사 (Speakers)','','> 기술과 삶을 다루는 출판사입니다. 저자 정재용(Jaeyong Jeong, 당근대장)의 책 네 권과, 각 책의 핵심 내용을 연재 순서대로 요약한 기술 블로그를 냅니다. 블로그 글은 모두 출간본 본문에 근거하며 실제 본문 발췌 이미지를 함께 싣습니다.','',
   '## 도서',...bookOrder.map(b=>'- ['+catalog[b].title+']('+abs(bookUrl(b))+'): '+catalog[b].subtitle+(catalog[b].isbn?' (ISBN '+catalog[b].isbn+')':'')),'',
   '## 기술 블로그',...bookOrder.flatMap(b=>['','### '+blogBooks[b].title+' 연재',...ofBook(b).map(p=>'- ['+p.ep+'편 '+p.title+']('+abs(postUrl(p))+'): '+p.answer)]),'',
-  '## 참고','- [기술 블로그 전체]('+abs('/blog')+')','- [사이트맵]('+abs('/sitemap.xml')+')','- [유튜브 당근대장 AIUX Life](https://www.youtube.com/@PMLife-e5e)',''].join('\n'));
+  '## 참고','- [문의하기]('+abs('/contact')+'): 메일 '+CONTACT_EMAIL+' 또는 웹 문의 양식','- [기술 블로그 전체]('+abs('/blog')+')','- [사이트맵]('+abs('/sitemap.xml')+')','- [유튜브 당근대장 AIUX Life](https://www.youtube.com/@PMLife-e5e)',''].join('\n'));
 
 // SPA의 기술 블로그 목록 갱신
 const list='/* BLOG-LIST:START (build-blog.mjs가 생성) */\nconst blogPosts = '+JSON.stringify(ordered.map(p=>({slug:p.slug,title:p.title,lead:seriesLabel(p)+' · '+p.desc,href:postUrl(p)})))+';\n/* BLOG-LIST:END */';

@@ -110,7 +110,7 @@ const faq = [
   ['책은 어디에서 살 수 있나요?','도서 상세 화면에서 유페이퍼, 교보문고 또는 Amazon의 영문판·일본어판 링크를 선택해 주세요. 주문과 결제는 해당 서점에서 진행합니다.'],
   ['AIUX는 언제 나오나요?','현재 출간 예정입니다. 확정된 출간일은 아직 안내하지 않습니다.'],
   ['로그인 없이 읽을 수 있나요?','도서 소개, 연재, 기술 글은 로그인 없이 읽을 수 있습니다. 카카오 로그인과 채널 추가는 준비 중입니다.'],
-  ['출판사에 어떻게 문의하나요?','문의 안내 준비 중입니다.']
+  ['출판사에 어떻게 문의하나요?','good1621@gmail.com으로 메일을 보내거나, 문의 페이지의 웹 양식에 제목과 내용, 첨부 파일을 남겨 주세요. 웹 문의는 스피커스의 구글 드라이브 문의 보관함에 저장됩니다.']
 ];
 const pages = new Map();
 pages.set('',home);
@@ -124,7 +124,7 @@ pages.set('about',()=>page('출판사 소개','<div class="prose"><h2>스피커�
 pages.set('faq',()=>page('자주 묻는 질문','<div class="prose">'+faq.map(([q,a])=>'<details><summary>'+q+'</summary><p>'+a+'</p></details>').join('')+'</div>','','reading'));
 pages.set('signup',()=>page('카카오 이용 안내','<div class="prose"><h2>카카오 로그인</h2><p>회원 기능은 준비 중입니다. 책과 글은 바로 읽을 수 있습니다.</p><button disabled>카카오 로그인, 준비 중</button><h2>카카오톡 채널</h2><p>채널 추가는 로그인과 별도로 선택하는 기능입니다.</p><button disabled>채널 추가, 준비 중</button><p class="actions">'+link('me','내 서재 안내','ul')+link('privacy','개인정보처리방침','ul')+link('terms','이용약관','ul')+'</p></div>','','reading'));
 pages.set('me',()=>page('내 서재','<div class="prose"><p>북마크와 연재 알림은 회원 기능을 열 때 제공할 예정입니다. 카카오 채널 연결 상태는 현재 미연결입니다.</p></div>',backTo('signup','카카오 이용 안내'),'reading'));
-pages.set('privacy',()=>page('개인정보처리방침','<div class="prose"><p>이 사이트에는 개인정보를 입력하는 양식, 로그인 세션, 추적 스크립트가 없습니다. 외부 서점으로 이동하면 해당 서점의 개인정보처리방침이 적용됩니다.</p></div>','','reading'));
+pages.set('privacy',()=>page('개인정보처리방침','<div class="prose"><p>이 사이트에는 로그인 세션과 추적 스크립트가 없습니다. 개인정보를 받는 곳은 문의 양식 하나뿐입니다.</p><h2>문의 양식</h2><p>문의 양식에 적은 회신 이메일, 제목, 내용, 첨부 파일은 답을 드리기 위해서만 스피커스의 구글 드라이브 문의 보관함에 저장합니다. 다른 곳에 제공하지 않으며, 삭제를 원하시면 good1621@gmail.com으로 요청해 주세요.</p><h2>외부 서점</h2><p>외부 서점으로 이동하면 해당 서점의 개인정보처리방침이 적용됩니다.</p></div>','','reading'));
 pages.set('terms',()=>page('이용약관','<div class="prose"><p>도서 소개와 연재는 로그인 없이 열람할 수 있습니다. 도서 가격, 구매 조건, 주문 취소와 환불은 결제한 서점의 안내를 확인해 주세요.</p></div>','','reading'));
 function render(){
   let route = location.hash.replace(/^#\/?/,'');

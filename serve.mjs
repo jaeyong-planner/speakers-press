@@ -2,11 +2,13 @@ import http from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {resolve,join,extname,sep} from 'node:path';
+import {createRequire} from 'node:module';
+const contactHandler=createRequire(import.meta.url)('./api/contact.js');
 const root=fileURLToPath(new URL('.',import.meta.url));
 const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.jpg':'image/jpeg','.webp':'image/webp','.woff':'font/woff','.xml':'application/xml','.txt':'text/plain'};
 // 공개 범위: 루트의 사이트 파일, assets, blog, books 아래만 서빙한다.
-const publicRoots=['assets','blog','books'];
-const rootFiles=new Set(['index.html','styles.css','app.js','blog.css','blog.js','robots.txt','sitemap.xml','llms.txt']);
+const publicRoots=['assets','blog','books','contact'];
+const rootFiles=new Set(['index.html','styles.css','app.js','blog.css','blog.js','contact.js','robots.txt','sitemap.xml','llms.txt']);
 async function locate(path){
   let rel=decodeURIComponent(path).replace(/^\/+/,'');
   if(rel==='')rel='index.html';
@@ -21,6 +23,13 @@ export function start(port=4173){
   const server=http.createServer(async(req,res)=>{
     const path=req.url.split('?')[0];
     if(path==='/favicon.ico'){res.writeHead(204).end();return;}
+    if(path==='/api/contact'){
+      // Vercel 함수와 같은 처리기를 로컬에서 실행한다 (본문 4.5MB 제한도 같게 둔다).
+      const chunks=[];let size=0;
+      for await(const c of req){size+=c.length;if(size>4.5*1024*1024){res.writeHead(413,{'Content-Type':'application/json'}).end('{"ok":false,"code":"too_large"}');return;}chunks.push(c);}
+      if(chunks.length)req.body=Buffer.concat(chunks).toString('utf8');
+      await contactHandler(req,res);return;
+    }
     if(!['GET','HEAD'].includes(req.method)){res.writeHead(405,{Allow:'GET, HEAD'}).end();return;}
     const file=await locate(path).catch(()=>null);
     if(!file){res.writeHead(404).end('Not found');return;}
