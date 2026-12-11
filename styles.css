@@ -296,6 +296,6 @@ footer dt{color:var(--ink);font-weight:700}
 /* 홈의 기술 블로그는 두 칸 중 한쪽이라 칸 너비에 맞춰 탭을 줄인다 */
 .columns .tablist{gap:0 clamp(8px,1.2vw,22px)}
 .columns>.block{min-width:0}
-.columns .tab{font-size:clamp(13px,1.15vw,16px)}
+.columns .tab{font-size:clamp(12px,1.1vw,16px)}
 @media(max-width:860px){.columns .tab{font-size:15px}.columns .tablist{gap:0 18px}}
 @media(max-width:420px){.columns .tab{font-size:13.5px}}
