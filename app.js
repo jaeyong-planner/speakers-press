@@ -56,7 +56,7 @@ const sections = {serial:'철학과 가치 연재', tech:'기술 블로그'};
 const imprintHTML = imprint.map(([l,v])=>'<div><dt>'+l+'</dt><dd>'+v+'</dd></div>').join('');
 const link = (path,label,css='') => '<a class="'+css+'" href="#/'+path+'">'+label+'</a>';
 const ext = (url,label,css='') => '<a class="'+css+'" href="'+url+'">'+label+'</a>';
-const coverImg = (b,css='') => '<img class="'+css+'" src="'+b.cover+'" width="'+b.w+'" height="'+b.h+'" alt="『'+b.title+'』 표지" loading="lazy">';
+const coverImg = (b,css='') => '<span class="book" data-book><span class="book-body"><img class="'+css+'" src="'+b.cover+'" width="'+b.w+'" height="'+b.h+'" alt="『'+b.title+'』 표지" loading="lazy"><span class="book-pages" aria-hidden="true"></span><span class="book-shine" aria-hidden="true"></span></span></span>';
 const metaLine = b => [b.author,b.status].filter(Boolean).join(', ');
 const catalog = () => '<ol class="catalog">'+books.map(b=>'<li class="entry"><a class="entry-cover" href="#/books/'+b.slug+'" tabindex="-1" aria-hidden="true">'+coverImg(b,'cover')+'</a><div class="entry-text"><h3 class="entry-title"><a href="#/books/'+b.slug+'">'+b.title+'</a></h3>'+(b.subtitle?'<p class="entry-sub">'+b.subtitle+'</p>':'')+'<p class="entry-intro">'+b.intro+'</p></div><dl class="entry-meta"><div><dt>지은이</dt><dd>'+b.author+'</dd></div><div><dt>상태</dt><dd>'+b.status+'</dd></div>'+(b.date?'<div><dt>출판일</dt><dd>'+b.date+'</dd></div>':'')+(b.price?'<div><dt>정가</dt><dd>'+b.price+'</dd></div>':'')+'</dl></li>').join('')+'</ol>';
 const entries = g => '<ul class="list">'+articles[g].map(a=>'<li><a href="#/'+g+'/'+a.slug+'"><span class="t">'+a.title+'</span><span class="m">'+a.lead+'</span></a></li>').join('')+'</ul>';
@@ -64,8 +64,10 @@ const sectionHead = (t,path) => '<div class="sechead"><h2>'+t+'</h2>'+link(path,
 const page = (title,body,back='',cls='') => '<div class="shell page '+cls+'">'+back+'<h1>'+title+'</h1>'+body+'</div>';
 const backTo = (path,label) => link(path,label+' 목록으로','back');
 function home(){
-  return '<div class="shell"><section class="opening"><h1 class="opening-title">책으로<br>생각을<br>건넵니다</h1><div class="opening-side"><p class="opening-statement">스피커스는 AI 서비스를 만드는 사람의 실무와, 안 된다는 말 앞에서 길을 찾는 사람의 이야기를 책으로 냅니다.</p><p class="opening-links">'+link('books','도서 목록 보기','ul')+ext(STORE,'스피커스 페이퍼 스토어','ul')+'</p></div></section>'
-    +'<section class="block">'+sectionHead('스피커스의 책','books')+catalog()+'</section>'
+  return '<div class="hero"><div class="shell"><section class="opening"><div class="opening-copy"><h1 class="opening-title">책으로<br>생각을<br>건넵니다</h1><div class="opening-side"><p class="opening-statement">스피커스는 AI 서비스를 만드는 사람의 실무와, 안 된다는 말 앞에서 길을 찾는 사람의 이야기를 책으로 냅니다.</p><p class="opening-links">'+link('books','도서 목록 보기','ul')+ext(STORE,'스피커스 페이퍼 스토어','ul')+'</p></div></div>'
+      +'<figure class="kv" id="kv"><div class="kv-stage"><div class="kv-tilt"><img class="kv-img" src="./assets/kv-characters.webp" width="1108" height="538" alt="『세상이 안 된다고 한 사람들』 표지의 다섯 인물을 점토 조각으로 빚은 입체 조형" draggable="false"></div><div class="kv-shadow" aria-hidden="true"></div></div><figcaption class="kv-caption"><span>『세상이 안 된다고 한 사람들』의 다섯 인물</span><span class="kv-hint">마우스를 올리거나 손가락으로 끌어서 움직여 보세요</span></figcaption></figure>'
+      +'</section></div></div>'
+    +'<div class="shell"><section class="block">'+sectionHead('스피커스의 책','books')+catalog()+'</section>'
     +'<div class="columns">'+Object.keys(sections).map(g=>'<section class="block">'+sectionHead(sections[g],g)+entries(g)+'</section>').join('')+'</div></div>';
 }
 function tocHTML(toc){
@@ -118,5 +120,178 @@ function render(){
 }
 document.querySelector('#imprint').innerHTML = imprintHTML;
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();document.querySelector('main').focus();});
-window.addEventListener('hashchange',()=>{render();document.querySelector('main').focus({preventScroll:true});window.scrollTo(0,0);});
+window.addEventListener('hashchange',()=>{render();queueMicrotask(initInteractions);document.querySelector('main').focus({preventScroll:true});window.scrollTo(0,0);});
 render();
+
+/* ---------- interaction: key-visual sculpture + book objects ---------- */
+const mq = q => window.matchMedia ? window.matchMedia(q) : {matches:false};
+const reduceMotion = mq('(prefers-reduced-motion: reduce)');
+const finePointer = mq('(hover: hover) and (pointer: fine)');
+let kvState = null;
+let kvRAF = 0;
+let orientBound = false;
+
+function spring(s, k, d){ s.v += (s.t - s.x) * k; s.v *= d; s.x += s.v; }
+
+function kvFrame(now){
+  const s = kvState;
+  if(!s || !s.el.isConnected){ kvRAF = 0; return; }
+  const idle = !reduceMotion.matches && !s.dragging;
+  const t = now / 1000;
+  const floatY = idle ? Math.sin(t * 1.1) * 7 : 0;
+  const idleYaw = idle && !s.active ? Math.sin(t * 0.55) * 3.2 : 0;
+  const idlePitch = idle && !s.active ? Math.cos(t * 0.8) * 1.6 : 0;
+  spring(s.ry, 0.085, 0.80);
+  spring(s.rx, 0.085, 0.80);
+  spring(s.sc, 0.16, 0.72);
+  spring(s.fy, 0.10, 0.78);
+  s.fy.t = floatY;
+  const ry = s.ry.x + idleYaw, rx = s.rx.x + idlePitch;
+  s.tilt.style.transform = 'rotateX(' + rx.toFixed(3) + 'deg) rotateY(' + ry.toFixed(3) + 'deg) scale(' + s.sc.x.toFixed(4) + ') translateY(' + s.fy.x.toFixed(2) + 'px)';
+  s.shadow.style.transform = 'translateX(' + (-ry * 2.2).toFixed(2) + 'px) scaleX(' + (1 + Math.abs(ry) * 0.006 - s.fy.x * 0.004).toFixed(4) + ')';
+  s.shadow.style.opacity = (0.55 - s.fy.x * 0.012).toFixed(3);
+  s.img.style.setProperty('--lx', (50 + ry * 2.4).toFixed(2) + '%');
+  s.img.style.setProperty('--ly', (30 - rx * 3).toFixed(2) + '%');
+  s.el.dataset.ry = ry.toFixed(2);
+  s.el.dataset.rx = rx.toFixed(2);
+  kvRAF = requestAnimationFrame(kvFrame);
+}
+
+function kvReact(kind){
+  const s = kvState; if(!s) return;
+  if(kind === 'spin'){ s.ry.v += 9; s.sc.v += 0.05; s.fy.v -= 6; }
+  else { s.rx.v -= 5; s.sc.v += 0.035; s.fy.v -= 4; }
+}
+
+function initKV(){
+  const el = document.querySelector('#kv');
+  kvState = null;
+  if(!el || typeof el.querySelector !== 'function') return;
+  const s = kvState = {
+    el, tilt: el.querySelector('.kv-tilt'), img: el.querySelector('.kv-img'), shadow: el.querySelector('.kv-shadow'),
+    ry:{x:0,v:0,t:0}, rx:{x:0,v:0,t:0}, sc:{x:1,v:0,t:1}, fy:{x:0,v:0,t:0},
+    dragging:false, active:false, px:0, py:0, baseRy:0, baseRx:0, moved:0
+  };
+  const stage = el.querySelector('.kv-stage');
+  stage.addEventListener('pointerdown', e => {
+    s.dragging = true; s.moved = 0; s.px = e.clientX; s.py = e.clientY; s.baseRy = s.ry.t; s.baseRx = s.rx.t;
+    try{ stage.setPointerCapture(e.pointerId); }catch(_){}
+    el.classList.add('is-dragging');
+  });
+  stage.addEventListener('pointermove', e => {
+    if(!s.dragging) return;
+    const dx = e.clientX - s.px, dy = e.clientY - s.py;
+    s.moved = Math.max(s.moved, Math.abs(dx) + Math.abs(dy));
+    if(e.pointerType !== 'mouse' && s.moved > 6) e.preventDefault();
+    s.active = true;
+    s.ry.t = Math.max(-32, Math.min(32, s.baseRy + dx * 0.22));
+    s.rx.t = Math.max(-18, Math.min(18, s.baseRx - dy * 0.16));
+  });
+  const end = e => {
+    if(!s.dragging) return;
+    s.dragging = false; el.classList.remove('is-dragging');
+    if(s.moved < 6){ kvReact('spin'); s.ry.t = 0; s.rx.t = 0; }
+    else { s.ry.t *= 0.35; s.rx.t *= 0.35; }
+    if(e && e.pointerType !== 'mouse') setTimeout(()=>{ if(kvState===s && !s.dragging){ s.active = false; s.ry.t = 0; s.rx.t = 0; } }, 1400);
+  };
+  stage.addEventListener('pointerup', end);
+  stage.addEventListener('pointercancel', end);
+  stage.addEventListener('pointerenter', () => { if(finePointer.matches){ s.active = true; s.sc.t = 1.025; } });
+  stage.addEventListener('pointerleave', () => { if(!s.dragging){ s.active = false; s.ry.t = 0; s.rx.t = 0; s.sc.t = 1; } });
+  el.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); kvReact('nod'); } });
+  if(!kvRAF) kvRAF = requestAnimationFrame(kvFrame);
+}
+
+// cursor follow across the whole hero (desktop)
+window.addEventListener('pointermove', e => {
+  const s = kvState;
+  if(!s || s.dragging || !finePointer.matches || e.pointerType === 'touch') return;
+  const hero = s.el.closest('.hero'); if(!hero) return;
+  const r = hero.getBoundingClientRect();
+  const inside = e.clientY >= r.top && e.clientY <= r.bottom;
+  if(!inside){ return; }
+  const nx = (e.clientX / window.innerWidth) * 2 - 1;
+  const cy = (e.clientY - r.top) / r.height * 2 - 1;
+  s.active = true;
+  s.ry.t = nx * 18;
+  s.rx.t = -cy * 9;
+}, {passive:true});
+
+function onOrient(e){
+  const s = kvState;
+  if(!s || s.dragging || e.gamma == null) return;
+  s.active = true;
+  s.ry.t = Math.max(-20, Math.min(20, e.gamma * 0.7));
+  s.rx.t = Math.max(-12, Math.min(12, ((e.beta || 45) - 45) * -0.35));
+}
+function enableOrientation(){
+  if(orientBound || typeof DeviceOrientationEvent === 'undefined') return;
+  const DOE = DeviceOrientationEvent;
+  if(typeof DOE.requestPermission === 'function'){
+    DOE.requestPermission().then(st => { if(st === 'granted'){ window.addEventListener('deviceorientation', onOrient); orientBound = true; } }).catch(()=>{});
+  } else { window.addEventListener('deviceorientation', onOrient); orientBound = true; }
+}
+// iOS needs a user gesture for motion permission; other phones can listen right away.
+if(typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission !== 'function' && !finePointer.matches) enableOrientation();
+window.addEventListener('pointerdown', e => { if(e.pointerType !== 'mouse') enableOrientation(); }, {passive:true});
+
+function initBooks(){
+  document.querySelectorAll('.book').forEach(book => {
+    if(book.dataset.bound) return;
+    book.dataset.bound = '1';
+    const body = book.querySelector('.book-body');
+    const st = {rx:{x:0,v:0,t:0}, ry:{x:0,v:0,t:0}, z:{x:0,v:0,t:0}, raf:0, hover:false};
+    const loop = () => {
+      spring(st.rx, 0.14, 0.74); spring(st.ry, 0.14, 0.74); spring(st.z, 0.14, 0.76);
+      body.style.transform = 'translateZ(' + st.z.x.toFixed(2) + 'px) rotateX(' + st.rx.x.toFixed(3) + 'deg) rotateY(' + st.ry.x.toFixed(3) + 'deg)';
+      book.dataset.ry = st.ry.x.toFixed(2);
+      const settled = !st.hover && Math.abs(st.rx.x) < .02 && Math.abs(st.ry.x) < .02 && Math.abs(st.z.x) < .05;
+      if(settled){ st.raf = 0; body.style.transform = ''; book.classList.remove('is-live'); return; }
+      st.raf = requestAnimationFrame(loop);
+    };
+    const start = () => { book.classList.add('is-live'); if(!st.raf) st.raf = requestAnimationFrame(loop); };
+    const locate = e => {
+      const r = book.getBoundingClientRect();
+      const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+      const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+      book.style.setProperty('--mx', ((nx + 1) * 50).toFixed(1) + '%');
+      book.style.setProperty('--my', ((ny + 1) * 50).toFixed(1) + '%');
+      return [nx, ny];
+    };
+    book.addEventListener('pointerenter', e => {
+      if(e.pointerType === 'touch') return;
+      st.hover = true; book.classList.add('is-hover');
+      const amp = reduceMotion.matches ? 0.35 : 1;
+      st.ry.t = 14 * amp; st.rx.t = 0; st.z.t = reduceMotion.matches ? 0 : 26;
+      start();
+    });
+    book.addEventListener('pointermove', e => {
+      if(e.pointerType === 'touch' || !st.hover) return;
+      const [nx, ny] = locate(e);
+      const amp = reduceMotion.matches ? 0.35 : 1;
+      st.ry.t = (14 + nx * 9) * amp;
+      st.rx.t = (-ny * 8) * amp;
+    });
+    const leave = () => {
+      st.hover = false; book.classList.remove('is-hover','is-press');
+      st.rx.t = 0; st.ry.t = 0; st.z.t = 0; start();
+    };
+    book.addEventListener('pointerleave', leave);
+    book.addEventListener('pointerdown', e => {
+      locate(e);
+      book.classList.add('is-press');
+      st.hover = true; st.ry.t = 12; st.z.t = 18; start();
+    });
+    const up = () => { book.classList.remove('is-press'); if(!finePointer.matches) setTimeout(leave, 420); };
+    book.addEventListener('pointerup', up);
+    book.addEventListener('pointercancel', up);
+    const row = book.closest('.entry');
+    if(row && finePointer.matches){
+      row.addEventListener('pointerenter', () => { if(!st.hover){ st.hover = true; book.classList.add('is-hover'); st.ry.t = reduceMotion.matches ? 5 : 14; st.z.t = reduceMotion.matches ? 0 : 22; start(); } });
+      row.addEventListener('pointerleave', () => leave());
+    }
+  });
+}
+
+function initInteractions(){ if(typeof document.querySelectorAll !== 'function' || typeof requestAnimationFrame !== 'function') return; initKV(); initBooks(); }
+initInteractions();

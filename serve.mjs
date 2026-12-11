@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
 const types={'/index.html':'text/html','/styles.css':'text/css','/app.js':'text/javascript',
-  '/assets/cover-ai-service-planning.jpg':'image/jpeg','/assets/cover-built-anyway.jpg':'image/jpeg','/assets/cover-aiux.jpg':'image/jpeg','/assets/cover-vlam.jpg':'image/jpeg',
+  '/assets/cover-ai-service-planning.jpg':'image/jpeg','/assets/cover-built-anyway.jpg':'image/jpeg','/assets/cover-aiux.jpg':'image/jpeg','/assets/cover-vlam.jpg':'image/jpeg','/assets/kv-characters.webp':'image/webp',
   '/assets/fonts/gowun-batang-400.woff':'font/woff','/assets/fonts/gowun-batang-700.woff':'font/woff','/assets/fonts/pretendard-400.woff':'font/woff','/assets/fonts/pretendard-700.woff':'font/woff'};
 export function start(port=4173){
   const server=http.createServer(async(req,res)=>{

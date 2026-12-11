@@ -92,7 +92,7 @@ function antiSlop(css,html,app,renders){
   assert(!/\bLess\b[^'"<]{0,40}\.\s*More\b/i.test(app),'Less/More cliche in js');
   results.cliches=0;
   // readability proxy for the rubric: contrast
-  for(const [fg,bg] of [['#161616','#f3f1ea'],['#55534c','#f3f1ea'],['#8f2d1e','#f3f1ea']])assert(ratio(fg,bg)>=4.5,'contrast '+fg+' on '+bg);
+  for(const [fg,bg] of [['#0b0b0c','#f2541b'],['#f4f0e8','#0b0b0c'],['#bdb8ae','#0b0b0c'],['#f2541b','#0b0b0c']])assert(ratio(fg,bg)>=4.5,'contrast '+fg+' on '+bg);
   return results;
 }
 try{
