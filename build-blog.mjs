@@ -26,7 +26,7 @@ const bookUrl=b=>'/books/'+b;
 const spaBook=b=>'/#/books/'+b;
 const cover=b=>catalog[b].cover.replace(/^\.\//,'/');
 const author={'@type':'Person',name:'정재용',alternateName:['Jaeyong Jeong','당근대장']};
-const publisher={'@type':'Organization',name:'스피커스',alternateName:'Speakers',url:SITE+'/'};
+const publisher={'@type':'Organization',name:'스피커스',alternateName:'Speakers',url:SITE+'/',logo:abs('/assets/logo-speakers-navy.png')};
 const bookLD=b=>{const c=catalog[b];return {'@type':'Book','@id':abs(bookUrl(b))+'#book',name:c.title,alternativeHeadline:c.subtitle,author,publisher,inLanguage:'ko',url:abs(bookUrl(b)),image:abs(cover(b)),...(c.isbn?{isbn:c.isbn}:{}),...(c.date?{datePublished:c.date}:{})};};
 const crumbsLD=list=>({'@type':'BreadcrumbList',itemListElement:list.map(([name,url],i)=>({'@type':'ListItem',position:i+1,name,item:abs(url)}))});
 const ld=obj=>'<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org',...obj}).replace(/</g,'\\u003c')+'</script>';
@@ -52,7 +52,10 @@ function shell({title,desc,path,type='website',image,jsonld,body,current,extraHe
   <meta property="og:image" content="${abs(image)}">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
   <link rel="preload" href="/assets/fonts/gowun-batang-700.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/blog.css">
@@ -62,7 +65,7 @@ function shell({title,desc,path,type='website',image,jsonld,body,current,extraHe
 <body>
   <a class="skip" href="#main">본문 바로가기</a>
   <header><div class="bar">
-    <a class="brand" href="/" aria-label="스피커스 홈"><span class="brand-ko">스피커스</span><span class="brand-en">Speakers</span></a>
+    <a class="brand" href="/" aria-label="스피커스 홈"><img class="brand-logo" src="/assets/logo-speakers-white.webp" width="546" height="240" alt="스피커스 — Books for Leaders"></a>
     <nav aria-label="주 메뉴">${navItems.map(([h,l,k])=>`<a href="${h}"${k&&k===current?' aria-current="page"':''}>${l}</a>`).join('')}</nav>
   </div></header>
   <main id="main" tabindex="-1">

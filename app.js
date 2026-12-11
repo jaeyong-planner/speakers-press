@@ -128,7 +128,7 @@ function render(){
   const main = document.querySelector('main');
   main.innerHTML = screen ? screen() : page('페이지를 찾을 수 없어요',link('','홈으로 돌아가기','ul'));
   const heading = main.querySelector('h1').textContent;
-  document.title = route ? heading+' | 스피커스 출판사' : '스피커스 출판사';
+  document.title = route ? heading+' | 스피커스 출판사' : '스피커스 — Books for Leaders · 지식을 나누는 출판사';
   const desc = main.querySelector('.lede,.prose p,.opening-statement');
   const summary = desc ? desc.textContent : heading+' · 스피커스 출판사';
   document.querySelector('meta[name="description"]').content = summary;

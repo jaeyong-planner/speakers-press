@@ -150,6 +150,7 @@ try{
       else if(url.startsWith('#'))assert(html.includes('id="'+url.slice(1)+'"'),'missing anchor');
       else if(url.startsWith('./'))assert((await stat(join(root,url))).isFile(),'missing resource');
       else if(/^\/(blog|books|contact|about|faq)(\/|$)/.test(url))assert((await stat(join(root,url,'index.html'))).isFile(),'missing static page '+url);
+      else if(/^\/(favicon\.ico|assets\/favicon-32\.png|assets\/favicon-192\.png|assets\/apple-touch-icon\.png)$/.test(url))assert((await stat(join(root,url))).isFile(),'missing icon '+url);
       else assert(url==='data:,'||url==='https://spbk.kr/'||url==='mailto:'+PUBLIC_EMAIL||url===STORE||purchases.flat().includes(url)||lectureLinks.flat().includes(url),'unexpected URL '+url);
     }
     for(const m of body.matchAll(/\bsrc="([^"]+)"/g))assert((await stat(join(root,m[1]))).isFile(),'missing image '+m[1]);

@@ -23,7 +23,7 @@ export async function checkBlog(root,{text,assert}){
     for(const m of html.matchAll(/\b(?:href|src)="([^"]+)"/g)){
       let u=m[1];counts.links++;
       if(u.startsWith(SITE))u=u.slice(SITE.length)||'/';
-      if(/^\/#\//.test(u)||u==='/'||u==='data:,'||u==='#main'||u==='mailto:good1621@gmail.com')continue;
+      if(/^\/(favicon\.ico|assets\/favicon-32\.png|assets\/favicon-192\.png|assets\/apple-touch-icon\.png)$/.test(u)||/^\/#\//.test(u)||u==='/'||u==='data:,'||u==='#main'||u==='mailto:good1621@gmail.com')continue;
       if(/^https?:/.test(u)){assert(u===STORE||lectures.has(u)||/^https:\/\/(carrotcap\.upaper\.kr|product\.kyobobook\.co\.kr|www\.amazon\.com|www\.amazon\.co\.jp)\//.test(u),'unexpected URL '+u+' in '+path);continue;}
       const f=/\.[a-z0-9]+$/i.test(u)?u:u+'/index.html';
       assert((await stat(join(root,f))).isFile(),'broken link '+u+' in '+path);

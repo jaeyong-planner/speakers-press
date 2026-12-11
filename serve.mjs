@@ -5,10 +5,10 @@ import {resolve,join,extname,sep} from 'node:path';
 import {createRequire} from 'node:module';
 const contactHandler=createRequire(import.meta.url)('./api/contact.js');
 const root=fileURLToPath(new URL('.',import.meta.url));
-const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.jpg':'image/jpeg','.webp':'image/webp','.woff':'font/woff','.xml':'application/xml','.txt':'text/plain'};
+const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.jpg':'image/jpeg','.webp':'image/webp','.woff':'font/woff','.png':'image/png','.ico':'image/x-icon','.xml':'application/xml','.txt':'text/plain'};
 // 공개 범위: 루트의 사이트 파일, assets, blog, books 아래만 서빙한다.
 const publicRoots=['assets','blog','books','contact','about','faq'];
-const rootFiles=new Set(['index.html','styles.css','app.js','blog.css','blog.js','contact.js','robots.txt','sitemap.xml','llms.txt']);
+const rootFiles=new Set(['favicon.ico','index.html','styles.css','app.js','blog.css','blog.js','contact.js','robots.txt','sitemap.xml','llms.txt']);
 async function locate(path){
   let rel=decodeURIComponent(path).replace(/^\/+/,'');
   if(rel==='')rel='index.html';
@@ -22,7 +22,7 @@ async function locate(path){
 export function start(port=4173){
   const server=http.createServer(async(req,res)=>{
     const path=req.url.split('?')[0];
-    if(path==='/favicon.ico'){res.writeHead(204).end();return;}
+    
     if(path==='/api/contact'){
       // Vercel 함수와 같은 처리기를 로컬에서 실행한다 (본문 4.5MB 제한도 같게 둔다).
       const chunks=[];let size=0;
