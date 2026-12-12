@@ -32,7 +32,7 @@
       var shown=new Map();
       items.forEach(function(it){
         var ok=!toks.length||allIn(it.hay,toks);
-        it.d.hidden=!ok;
+        it.d.hidden=!ok;it.d.setAttribute('data-hit',ok?'1':'0');
         if(toks.length)it.d.open=ok;else it.d.open=it.open0;
         if(ok){n++;shown.set(it.g,(shown.get(it.g)||0)+1);}
       });
@@ -85,14 +85,14 @@
     };
     run=function(q){
       var toks=tokens(q);
-      if(!toks.length){box.hidden=true;hideEls.forEach(function(e){e.hidden=false;});setStatus((scope?'이 연재 ':'전체 ')+total+'편');return;}
+      if(!toks.length){box.hidden=true;document.dispatchEvent(new CustomEvent('speakers:search',{detail:{active:false}}));hideEls.forEach(function(e){e.hidden=false;});setStatus((scope?'이 연재 ':'전체 ')+total+'편');return;}
       load().then(function(all){
         if(norm(input.value)!==norm(q))return;
         var res=all.filter(function(d){return allIn(d.hay,toks);}).map(function(d){
           var sc=0;toks.forEach(function(t){sc+=d.th.indexOf(t)>=0?3:d.dh.indexOf(t)>=0?2:1;});return {d:d,sc:sc};
         }).sort(function(a,b){return b.sc-a.sc||a.d.i-b.d.i;}).map(function(x){return x.d;});
         hideEls.forEach(function(e){e.hidden=true;});
-        box.hidden=false;render(res,toks);
+        box.hidden=false;render(res,toks);document.dispatchEvent(new CustomEvent('speakers:search',{detail:{active:true}}));
         emptyB.hidden=res.length>0;
         setStatus('검색 결과 '+res.length+'건');
       }).catch(function(){setStatus('검색 데이터를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.');});

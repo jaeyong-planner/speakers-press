@@ -232,5 +232,16 @@ export async function checkSitePages(root,assert,EMAIL,checkPublication){
   }
   const sm=await read('sitemap.xml');for(const p of ['/about','/faq','/contact'])assert(sm.includes('<loc>'+SITE+p+'</loc>'),'sitemap '+p);
   const ll=await read('llms.txt');assert(ll.includes(SITE+'/about')&&ll.includes(SITE+'/faq'),'llms about/faq');
+// 목록 페이지 나누기: 10개가 넘는 목록은 site-pager.js가 10개씩 나눈다
+{
+  const rd=p=>readFile(join(root,p),'utf8');
+  const pager=await rd('site-pager.js');
+  assert(pager.includes('var SIZE=10;')&&pager.includes('목록 페이지 이동')&&!/[→↗]/.test(pager),'site-pager.js wiring');
+  for(const f of ['blog/index.html','faq/index.html','blog/series/vlam/index.html','index.html'])assert((await rd(f)).includes('site-pager.js'),'pager script '+f);
+  const blogIdx=await rd('blog/index.html');
+  assert.equal((blogIdx.match(/<li data-book=/g)||[]).length,12,'blog index keeps all 12 posts in html');
+  assert.equal((faq.match(/<details[ >]/g)||[]).length,21,'faq keeps all 21 questions in html');
+  console.log('PAGER PASS | site-pager.js | 10 per page | blog 12 posts and faq 21 questions stay in html');
+}
   return 'PAGES PASS | about(images=2, books=4, imprint) | faq groups=4 questions='+n+' json-ld | base='+SITE+' | old domain refs=0';
 }

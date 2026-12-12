@@ -85,6 +85,7 @@ function shell({title,desc,path,type='website',image,imageAlt,jsonld,body,curren
   <script defer src="/code-copy.js"></script>
   <script defer src="/share.js"></script>
   <script defer src="/tabs.js"></script>
+  <script defer src="/site-pager.js"></script>
   <script defer src="/buy-modal.js"></script>${extraHead||''}
   ${jsonld.map(ld).join('\n  ')}
 </head>

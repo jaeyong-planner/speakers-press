@@ -289,3 +289,14 @@ footer .footnote a{text-decoration:underline;text-underline-offset:.28em}
 .ab-channels a:hover .ab-ch-t{text-decoration:underline;text-decoration-color:var(--orange);text-underline-offset:.25em}
 .about-imprint{border-top:1px solid var(--rule)}
 @media(max-width:860px){.about-facts{grid-template-columns:1fr;gap:24px;padding:36px 0 44px}}
+
+/* 목록 페이지 나누기 */
+.pager{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px 24px;margin:32px 0 0;padding-top:20px;border-top:1px solid var(--rule)}
+.pager[hidden]{display:none}
+.pager-status{margin:0;font-size:14px;color:#a8a39c}
+.pager-row{display:flex;flex-wrap:wrap;gap:4px 6px}
+.pager-btn{appearance:none;background:none;border:0;border-bottom:2px solid transparent;padding:8px 10px;min-width:40px;font:400 16px/1.2 var(--sans);color:var(--bone-dim);cursor:pointer}
+.pager-btn:hover:not(:disabled){color:var(--orange)}
+.pager-num[aria-current="page"]{color:var(--cream);font-weight:700;border-bottom-color:var(--orange)}
+.pager-btn:disabled{opacity:.38;cursor:default}
+.pager-btn:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
