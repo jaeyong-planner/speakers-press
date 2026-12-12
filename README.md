@@ -62,16 +62,16 @@ node check.mjs   # 파일, 판권, 구매 링크, 개인정보, 디자인 금지
 ## 문의 (/contact)
 
 - 공개 문의처는 good1621@gmail.com 하나입니다. 메일 링크와 주소 복사 버튼이 있습니다.
-- 웹 문의 양식은 제목, 회신받을 이메일, 내용, 파일 첨부(선택, 3MB 이하)를 받아 `api/contact.js`(Vercel 함수)로 보냅니다. `SUPABASE_URL`과 `SUPABASE_SERVICE_ROLE_KEY`가 있으면 문의는 Supabase `contact_inquiries`에 저장되고 첨부는 비공개 버킷 `speakers-contact-attachments`에 올라갑니다. 그 환경 변수가 없고 드라이브 웹훅만 있으면 기존 Google Apps Script 경로를 씁니다.
-- Supabase도 드라이브 웹훅도 없으면 함수가 503 `not_configured`를 돌려주고, 화면은 "저장되지 않았다"고 알린 뒤 같은 내용으로 메일 쓰기 링크를 보여 줍니다. 저장이 확인된 응답에만 접수번호를 보여 줍니다.
+- 웹 문의 양식은 제목, 회신받을 이메일, 내용, 파일 첨부(선택, 3MB 이하)를 받아 `api/contact.js`(Vercel 함수)로 보냅니다. `SPEAKERS_DB_PROJECT_REF`와 `SPEAKERS_DB_PASSWORD`가 있으면 문의는 `speakers.contact_inquiries`에 저장되고 첨부는 RLS로 잠근 `speakers.contact_attachments` 테이블에 들어갑니다. 그 환경 변수가 없고 드라이브 웹훅만 있으면 기존 Google Apps Script 경로를 씁니다.
+- 데이터베이스도 드라이브 웹훅도 없으면 함수가 503 `not_configured`를 돌려주고, 화면은 "저장되지 않았다"고 알린 뒤 같은 내용으로 메일 쓰기 링크를 보여 줍니다. 저장이 확인된 응답에만 접수번호를 보여 줍니다.
 - 설정 방법: `docs/contact-setup.md`, Apps Script 원본: `docs/google-apps-script-contact.gs`.
 - 로컬 실행: `node serve.mjs`가 같은 처리기로 `/api/contact`, `/admin`, `/api/admin/*`를 처리합니다.
 
 ## 관리자 (`/admin`)
 
-공개 사이트는 환경 변수가 없으면 지금처럼 `blog-src/posts.mjs`로 만든 정적 파일을 그대로 보여 줍니다. `SUPABASE_URL`과 `SUPABASE_SERVICE_ROLE_KEY`가 있으면 `middleware.js`가 `/blog`, `/books`, `sitemap.xml`, `llms.txt`, `app.js`를 서버 함수로 넘기고, 그 함수는 `blog_posts_public` 뷰만 읽습니다. 뷰 조건은 `status = 'published'` 이거나 `status = 'scheduled' AND publish_at <= now()` 입니다. 초고, 보관, 아직 시각이 되지 않은 예약 글은 목록·상세·사이트맵·llms·앱 목록에 넣지 않습니다. 예약 글은 시각이 지나면 상태를 바꾸지 않아도 공개됩니다.
+공개 사이트는 환경 변수가 없으면 지금처럼 `blog-src/posts.mjs`로 만든 정적 파일을 그대로 보여 줍니다. `SPEAKERS_DB_PROJECT_REF`와 `SPEAKERS_DB_PASSWORD`가 있으면 `middleware.js`가 `/blog`, `/books`, `sitemap.xml`, `llms.txt`, `app.js`, `blog-search.json`을 서버 함수로 넘기고, 그 함수는 `speakers.blog_posts_public` 뷰만 읽습니다. 뷰 조건은 `status = 'published'` 이거나 `status = 'scheduled' AND publish_at <= now()` 입니다. 초고, 보관, 아직 시각이 되지 않은 예약 글은 목록·상세·사이트맵·llms·검색 색인·앱 목록에 넣지 않습니다. 예약 글은 시각이 지나면 상태를 바꾸지 않아도 공개됩니다.
 
-관리 화면과 `/api/admin/*`는 서비스 롤 키로만 데이터베이스에 닿습니다. 브라우저에는 그 키를 넣지 않습니다. 비밀번호는 `ADMIN_PASSWORD_HASH`(Node `scrypt`)와 비교하고, 세션 토큰은 SHA-256으로만 저장하며 쿠키는 `HttpOnly; Secure; SameSite=Strict; Path=/` 입니다. 상태를 바꾸는 요청은 Origin과 `X-CSRF-Token`을 함께 검사합니다.
+관리 화면과 `/api/admin/*`는 carrot-office Supabase의 pooler로 `speakers_app` 역할에만 접속합니다. 이 역할은 `speakers` 스키마만 쓸 수 있고 RLS를 우회하지 않습니다. 브라우저에는 접속 정보를 넣지 않습니다. 비밀번호는 `ADMIN_PASSWORD_HASH`(Node `scrypt`)와 비교하고, 세션 토큰은 SHA-256으로만 저장하며 쿠키는 `HttpOnly; Secure; SameSite=Strict; Path=/` 입니다. 상태를 바꾸는 요청은 Origin과 `X-CSRF-Token`을 함께 검사합니다.
 
 ### 필요한 환경 변수
 
@@ -79,8 +79,9 @@ node check.mjs   # 파일, 판권, 구매 링크, 개인정보, 디자인 금지
 
 | 이름 | 용도 |
 | --- | --- |
-| `SUPABASE_URL` | 프로젝트 API 주소 |
-| `SUPABASE_SERVICE_ROLE_KEY` | 서버 전용 키. 브라우저에 두지 않습니다. |
+| `SPEAKERS_DB_PROJECT_REF` | carrot-office Supabase 프로젝트 ref |
+| `SPEAKERS_DB_PASSWORD` | `speakers_app` 역할 비밀번호. 브라우저에 두지 않습니다. |
+| `SPEAKERS_DB_HOSTS` | 선택. pooler 호스트 목록. 기본값은 서울(ap-northeast-2) pooler |
 | `ADMIN_PASSWORD_HASH` | `scripts/hash-admin-password.mjs`가 만든 scrypt 해시 |
 | `IP_HASH_SALT` | 선택. 감사 로그의 IP 해시 소금 |
 | `CONTACT_DRIVE_WEBHOOK_URL` | 선택. Supabase가 없을 때의 드라이브 폴백 |
@@ -94,9 +95,10 @@ printf '%s' "$ADMIN_PASSWORD" | node scripts/hash-admin-password.mjs
 
 ### Supabase 적용 순서
 
-1. `supabase/migrations/20261212120000_speakers_admin.sql`을 적용합니다. 모든 테이블에 RLS를 켜고 `anon`/`authenticated` 권한을 거두며, 공개 읽기는 `blog_posts_public` 뷰만 허용합니다. carrot-office 프로젝트 안의 전용 스키마 `speakers`에만 만들고(PostgREST 노출 스키마에 `speakers`를 추가해야 합니다), 첨부 버킷 `speakers-contact-attachments`는 `public = false` 입니다.
-2. 환경 변수를 켜기 전에 `SUPABASE_URL`과 `SUPABASE_SERVICE_ROLE_KEY`를 셸에 두고 `node scripts/import-posts.mjs`를 실행합니다. 같은 슬러그는 다시 덮어쓰지 않습니다. 빈 데이터베이스로 환경 변수만 켜면 공개 블로그가 비어 보입니다.
-3. 배포 뒤 `/admin`에서 로그인합니다. 예약 시각 입력은 한국 표준시입니다.
+1. `supabase/migrations/20261212120000_speakers_admin.sql`과 `supabase/migrations/20261212130000_speakers_app_role.sql`을 순서대로 적용합니다. 테이블은 `speakers` 스키마에만 생기고, `anon`/`authenticated`는 거부됩니다. 공개 읽기는 `speakers.blog_posts_public` 뷰만 통과합니다. 첨부는 `speakers.contact_attachments`에 바이트로 저장됩니다.
+2. 데이터베이스 콘솔에서 `speakers_app` 비밀번호를 설정합니다. 비밀번호는 저장소에 넣지 않습니다.
+3. 같은 값으로 `SPEAKERS_DB_PROJECT_REF`와 `SPEAKERS_DB_PASSWORD`를 셸에 두고 `node scripts/import-posts.mjs`를 실행합니다. 같은 슬러그는 다시 덮어쓰지 않습니다. 그다음 Vercel에 같은 환경 변수를 넣습니다. 빈 데이터베이스로 변수를 켜면 공개 블로그가 비어 보입니다.
+4. 배포 뒤 `/admin`에서 로그인합니다. 예약 시각 입력은 한국 표준시입니다.
 
 ### 검사
 
