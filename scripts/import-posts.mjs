@@ -11,7 +11,13 @@ if (!ref || !password) {
 }
 
 const {default: postgres} = await import('postgres');
-const hosts = String(process.env.SPEAKERS_DB_HOSTS || 'aws-1-ap-northeast-2.pooler.supabase.com,aws-0-ap-northeast-2.pooler.supabase.com').split(',').map(item => item.trim()).filter(Boolean);
+const rawHosts = process.env.SPEAKERS_DB_HOSTS;
+const hosts = rawHosts ? rawHosts.split(',').map(item => item.trim()).filter(Boolean) : [];
+if (!hosts.length) {
+  process.stderr.write('SPEAKERS_DB_HOSTS is required (comma-separated Supabase pooler hosts)
+');
+  process.exit(1);
+}
 let sql = null;
 for (const host of hosts) {
   const client = postgres({

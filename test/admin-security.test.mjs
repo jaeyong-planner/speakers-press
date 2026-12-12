@@ -103,7 +103,13 @@ describe('speakers admin security', {concurrency: false}, () => {
       ['POST', '/api/admin/logout'],
       ['POST', '/api/admin/posts'],
       ['PATCH', '/api/admin/inquiries/missing'],
-      ['DELETE', '/api/admin/posts/missing']
+      ['DELETE', '/api/admin/posts/missing'],
+      ['GET', '/api/admin/books'],
+      ['POST', '/api/admin/books'],
+      ['GET', '/api/admin/books/11111111-2222-4333-8444-555555555555'],
+      ['PATCH', '/api/admin/books/11111111-2222-4333-8444-555555555555'],
+      ['DELETE', '/api/admin/books/11111111-2222-4333-8444-555555555555'],
+      ['GET', '/api/admin/posts?board=lab']
     ];
     for (const [method, url] of routes) {
       const res = await call(admin, method, url, {body: {}});

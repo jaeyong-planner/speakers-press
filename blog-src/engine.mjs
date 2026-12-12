@@ -5,8 +5,31 @@ import vm from 'node:vm';
 import {SITE,PUBLISHED,books as bookMeta,labs,bookOrder,seriesOrder as seriesOrderBase} from './posts.mjs';
 import {about,faqGroups} from './site-pages.mjs';
 
+// 관리자 도서(speakers.books)를 연재 메타와 순서에 반영한다. 정적 메타는 표지·썸네일 같은 자산 기본값으로만 쓴다.
+export function applyDbBooks(baseMeta, dbBooks){
+  const meta={...baseMeta};
+  const order=[];
+  for(const b of [...dbBooks].sort((x,y)=>(x.sort_order??100)-(y.sort_order??100)||String(x.slug).localeCompare(String(y.slug)))){
+    if(!b||typeof b.slug!=='string'||b.status==='hidden')continue;
+    const known=baseMeta[b.slug];
+    const m={...(known||{og:'/assets/og-lab.png',thumb:b.cover||'/assets/thumbs/carrotcap-lab.webp',lecture:['https://www.youtube.com/@PMLife-e5e','당근대장 AIUX Life 채널']})};
+    m.title=b.title||m.title||b.slug;
+    m.series=b.series_title||m.series||m.title;
+    if(b.subtitle)m.subtitle=b.subtitle;
+    if(b.intro)m.intro=b.intro;
+    if(b.lecture_url)m.lecture=[b.lecture_url,b.lecture_label||b.lecture_url];
+    if(b.kind==='lab'&&b.lecture_url)m.source=[b.lecture_url,b.lecture_label||b.lecture_url];
+    if(!m.intro)m.intro=m.title;
+    meta[b.slug]=m;
+    order.push(b.slug);
+  }
+  return {meta,order};
+}
+
 export async function createBlog(posts, options={}) {
-const blogBooks={...bookMeta,...labs};
+const dbApplied=Array.isArray(options.books)&&options.books.length?applyDbBooks({...bookMeta,...labs},options.books):null;
+const blogBooks=dbApplied?dbApplied.meta:{...bookMeta,...labs};
+const baseOrder=dbApplied?dbApplied.order:seriesOrderBase;
 const allowMissing=options.allowMissing===true;
 async function dimsOf(file){
   try{return await imageSize(new URL('.'+file, root));}
@@ -25,8 +48,8 @@ const ogDims={};
 for(const f of [OG_BRAND,labs['carrotcap-lab'].og,...ctx.books.map(x=>'/assets/og-book-'+x.slug+'.png'),...ctx.books.map(x=>x.cover.replace(/^\.\//,'/')),...posts.flatMap(p=>(p.figs||[]).map(f=>'/assets/blog/'+p.slug+'/'+f.file))])ogDims[f]=await dimsOf(f);
 
 const extraSeries=[];
-for(const p of posts){if(p&&typeof p.book==='string'&&!seriesOrderBase.includes(p.book)&&!extraSeries.includes(p.book))extraSeries.push(p.book);}
-const seriesOrder=[...seriesOrderBase,...extraSeries];
+for(const p of posts){if(p&&typeof p.book==='string'&&!baseOrder.includes(p.book)&&!extraSeries.includes(p.book))extraSeries.push(p.book);}
+const seriesOrder=[...baseOrder,...extraSeries];
 for(const b of extraSeries){if(!blogBooks[b])blogBooks[b]={title:b,series:b,lecture:['https://www.youtube.com/@PMLife-e5e','연재'],og:'/assets/og-lab.png',thumb:'/assets/thumbs/carrotcap-lab.webp',intro:b};}
 const CONTACT_EMAIL='good1621@gmail.com';
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -192,8 +215,8 @@ ${rest.join('\n')}
 ${figs.slice(1).join('\n')}
 <section class="post-faq" aria-labelledby="faq-h"><h2 id="faq-h">자주 묻는 질문</h2>${p.faq.map(([q,a])=>'<h3>'+esc(q)+'</h3><p>'+esc(a)+'</p>').join('')}</section>
 <section class="post-more" aria-labelledby="more-h"><h2 id="more-h">책과 강의로 더 읽기</h2><ul class="post-links">
-<li><a href="${bookUrl(p.book)}">『${esc(bk.title)}』 도서 정보</a><span>저자, 출간 정보, 구매처</span></li>
-<li><a href="${spaBook(p.book)}">내지 미리보기 10쪽</a><span>도서 상세에서 실제 본문을 넘겨 봅니다</span></li>
+${catalog[p.book]?`<li><a href="${bookUrl(p.book)}">『${esc(bk.title)}』 도서 정보</a><span>저자, 출간 정보, 구매처</span></li>
+<li><a href="${spaBook(p.book)}">내지 미리보기 10쪽</a><span>도서 상세에서 실제 본문을 넘겨 봅니다</span></li>`:''}
 <li><a href="${bk.lecture[0]}">${esc(bk.lecture[1])}</a><span>유튜브 당근대장 AIUX Life</span></li>
 <li><a href="${seriesUrl(p.book)}">『${esc(bk.title)}』 연재 전체</a><span>${series.length}편</span></li>
 </ul></section>
@@ -221,7 +244,7 @@ const thumbImg=b=>`<span class="pi-cover"><img src="${thumbs[b].src}" width="${t
 const postList=list=>'<ol class="post-index">'+list.map(p=>`<li data-book="${p.book}"><a href="${postUrl(p)}">${thumbImg(p.book)}<span class="pi-series">${esc(seriesLabel(p))}<time datetime="${pubDate(p)}">${pubDate(p)}</time></span><span class="pi-title">${esc(p.title)}</span><span class="pi-desc">${esc(p.desc)}</span></a></li>`).join('')+'</ol>';
 const tabBtn=(k,label,n,sel)=>`<button type="button" role="tab" class="tab" id="tab-blog-${k}" aria-selected="${sel}" aria-controls="panel-blog" tabindex="${sel?0:-1}" data-filter="${k}">${esc(label)}</button>`;
 const blogTabs=`<div class="tabs" data-tabs data-search-hide><div class="tablist" role="tablist" aria-label="연재별로 기술 블로그 보기">${tabBtn('all','전체',newest.length,true)}${seriesOrder.map(b=>tabBtn(b,blogBooks[b].title,ofBook(b).length,false)).join('')}</div>`;
-const tabMore=b=>labs[b]?`<p class="tab-more" data-more="${b}" hidden><a href="${seriesUrl(b)}">${esc(blogBooks[b].title)} 연재만 따로 보기</a></p>`:`<p class="tab-more" data-more="${b}" hidden><a href="${seriesUrl(b)}">『${esc(blogBooks[b].title)}』 연재만 따로 보기</a><a href="${bookUrl(b)}">도서 정보</a></p>`;
+const tabMore=b=>labs[b]?`<p class="tab-more" data-more="${b}" hidden><a href="${seriesUrl(b)}">${esc(blogBooks[b].title)} 연재만 따로 보기</a></p>`:`<p class="tab-more" data-more="${b}" hidden><a href="${seriesUrl(b)}">『${esc(blogBooks[b].title)}』 연재만 따로 보기</a>${catalog[b]?`<a href="${bookUrl(b)}">도서 정보</a>`:''}</p>`;
 const itemList=list=>({'@type':'ItemList',itemListElement:list.map((p,i)=>({'@type':'ListItem',position:i+1,url:abs(postUrl(p)),name:p.title}))});
 
 function indexPage(){

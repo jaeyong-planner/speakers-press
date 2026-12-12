@@ -4,7 +4,8 @@ const {sendJson, readJson, cookies, originOk, clientIp, ipHash, sessionCookie} =
 const {verifyPassword, sha256, newSecret, fileMac, fileMacOk} = require('../../lib/password');
 const {normalizePost} = require('../../lib/post-input');
 const {rowToPost} = require('../../lib/posts-map');
-const {isoToKstInput} = require('../../lib/kst');
+const {presentDates, filterPostsByBoard, buildBoards} = require('../../lib/admin-boards');
+const {handleBooksRoute} = require('../../lib/admin-books');
 const {timingSafeEqual} = require('node:crypto');
 
 const INQUIRY_STATUS = new Set(['unread', 'read', 'replied', 'archived']);
@@ -67,7 +68,27 @@ async function requireAdmin(req, res, needCsrf) {
 
 function presentPost(row) {
   if (!row) return null;
-  return Object.assign({}, row, {publishAtKst: isoToKstInput(row.publish_at)});
+  return Object.assign({}, row, presentDates(row));
+}
+
+// 검증 전에 도서 종류(연구실이면 lab)를 본문에 맞춘다. 연구실 글은 발췌 이미지 없이도 공개할 수 있다.
+async function presetKind(store, raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return raw;
+  const slug = raw.book != null ? raw.book : raw.document && raw.document.book;
+  if (typeof slug !== 'string') return raw;
+  const book = await store.getBookBySlug(slug);
+  if (book) raw.kind = book.kind === 'lab' ? 'lab' : 'book';
+  return raw;
+}
+
+// 글의 도서가 등록된 도서인지 확인하고, 연구실 도서에 붙은 글은 kind 를 lab 으로 맞춘다.
+async function bindBook(store, value) {
+  const book = await store.getBookBySlug(value.book);
+  if (!book) return {error: 'invalid', field: 'book'};
+  value.kind = book.kind === 'lab' ? 'lab' : 'book';
+  if (value.kind === 'lab') value.document.kind = 'lab';
+  else delete value.document.kind;
+  return {value};
 }
 
 function eventFor(status, created) {
@@ -162,7 +183,7 @@ async function handler(req, res) {
     if (parts[0] === 'posts' && parts[1] === 'preview' && method === 'POST') {
       const ctx = await requireAdmin(req, res, true);
       if (!ctx) return;
-      const norm = normalizePost(readJson(req));
+      const norm = normalizePost(await presetKind(ctx.store, readJson(req)));
       if (norm.error) return sendJson(res, 400, {ok: false, code: norm.error, field: norm.field || null});
       const post = rowToPost(norm.value);
       if (post.kind !== 'lab' && (!Array.isArray(post.figs) || !post.figs.length)) {
@@ -174,19 +195,27 @@ async function handler(req, res) {
       return sendJson(res, 200, {ok: true, html});
     }
 
+    if (await handleBooksRoute(req, res, parts, requireAdmin)) return;
+
     if (parts[0] === 'posts' && parts.length === 1 && method === 'GET') {
       const ctx = await requireAdmin(req, res, false);
       if (!ctx) return;
       const rows = await ctx.store.adminPosts();
-      return sendJson(res, 200, {ok: true, posts: rows.map(presentPost)});
+      const books = await ctx.store.listBooks();
+      const board = url.searchParams.get('board') || 'all';
+      const status = url.searchParams.get('status') || '';
+      const list = filterPostsByBoard(rows, {board, status});
+      return sendJson(res, 200, {ok: true, board, status, boards: buildBoards(rows, books), posts: list.map(presentPost)});
     }
 
     if (parts[0] === 'posts' && parts.length === 1 && method === 'POST') {
       const ctx = await requireAdmin(req, res, true);
       if (!ctx) return;
-      const norm = normalizePost(readJson(req));
+      const norm = normalizePost(await presetKind(ctx.store, readJson(req)));
       if (norm.error) return sendJson(res, 400, {ok: false, code: norm.error, field: norm.field || null});
-      const saved = await ctx.store.insertPost(norm.value);
+      const bound = await bindBook(ctx.store, norm.value);
+      if (bound.error) return sendJson(res, 400, {ok: false, code: bound.error, field: bound.field});
+      const saved = await ctx.store.insertPost(bound.value);
       await ctx.store.audit(eventFor(norm.value.status, false), {id: saved.id, slug: saved.slug, status: saved.status, ip_hash: ipHash(clientIp(req))});
       return sendJson(res, 200, {ok: true, post: presentPost(saved)});
     }
@@ -204,9 +233,11 @@ async function handler(req, res) {
         if (!ctx) return;
         const prev = await ctx.store.getPost(parts[1]);
         if (!prev) return sendJson(res, 404, {ok: false, code: 'not_found'});
-        const norm = normalizePost(readJson(req));
+        const norm = normalizePost(await presetKind(ctx.store, readJson(req)));
         if (norm.error) return sendJson(res, 400, {ok: false, code: norm.error, field: norm.field || null});
-        const saved = await ctx.store.updatePost(parts[1], norm.value);
+        const bound = await bindBook(ctx.store, norm.value);
+        if (bound.error) return sendJson(res, 400, {ok: false, code: bound.error, field: bound.field});
+        const saved = await ctx.store.updatePost(parts[1], bound.value);
         const changed = prev.status !== norm.value.status;
         await ctx.store.audit(changed ? eventFor(norm.value.status, true) : 'post_update', {id: parts[1], slug: norm.value.slug, status: norm.value.status, ip_hash: ipHash(clientIp(req))});
         return sendJson(res, 200, {ok: true, post: presentPost(saved)});
@@ -273,7 +304,9 @@ async function handler(req, res) {
     return sendJson(res, 401, {ok: false, code: 'unauthorized'});
   } catch (err) {
     const status = err && err.status && err.status >= 400 && err.status < 500 ? err.status : 500;
-    return sendJson(res, status, {ok: false, code: status === 409 ? 'conflict' : status === 400 ? 'invalid' : 'error'});
+    const known = ['conflict', 'book_in_use', 'unknown_book'];
+    const code = err && known.includes(err.code) ? err.code : status === 409 ? 'conflict' : status === 400 ? 'invalid' : 'error';
+    return sendJson(res, status, {ok: false, code});
   }
 }
 
