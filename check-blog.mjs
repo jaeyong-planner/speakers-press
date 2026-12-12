@@ -11,7 +11,7 @@ const STORE='https://carrotcap.upaper.kr/';
 export async function checkBlog(root,{text,assert}){
   const read=p=>readFile(join(root,p),'utf8');
   let s_blocks=0;const pages=[];const counts={posts:0,figs:0,faq:0,jsonld:0,links:0};
-  assert(posts.length>=8&&posts.length<=60,'post count '+posts.length);
+  assert(posts.length>=8&&posts.length<=500,'post count '+posts.length);
   assert.equal(new Set(posts.map(p=>p.slug)).size,posts.length,'unique slugs');
   for(const b of seriesOrder){const eps=posts.filter(p=>p.book===b).map(p=>p.ep).sort((x,y)=>x-y);assert(eps.length>=(labs[b]?1:2),'series '+b);assert.deepEqual(eps,eps.map((_,i)=>i+1),'episode order '+b);}
   const ldOf=html=>Array.from(html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),m=>JSON.parse(m[1]));
@@ -166,6 +166,9 @@ export async function checkContact(root,assert,EMAIL){
     [{...ok,file:{name:'big.pdf',data:Buffer.alloc(h.MAX_FILE+1).toString('base64')}},false],[{...ok,file:{name:'a.pdf',data:'!!'}},false]];
   for(const [body,pass] of cases)assert.equal(!h.validate(body).error,pass,'validate '+JSON.stringify(body).slice(0,80));
   const call=async(method,body,env={})=>{const old={...process.env};Object.assign(process.env,env);if(!env.CONTACT_DRIVE_WEBHOOK_URL){delete process.env.CONTACT_DRIVE_WEBHOOK_URL;delete process.env.CONTACT_WEBHOOK_SECRET;}
+    if(!env.SPEAKERS_DB_PROJECT_REF){delete process.env.SPEAKERS_DB_PROJECT_REF;delete process.env.SPEAKERS_DB_PASSWORD;}
+    if(!env.SPEAKERS_STORE)delete process.env.SPEAKERS_STORE;
+    if(!env.CONTACT_RATE_LIMIT)delete process.env.CONTACT_RATE_LIMIT;
     const res={statusCode:200,headers:{},setHeader(k,v){this.headers[k]=v;},end(b){this.body=b;}};await h({method,body},res);process.env=old;return {status:res.statusCode,json:JSON.parse(res.body)};};
   assert.equal((await call('GET')).status,405,'GET 405');
   const nc=await call('POST',ok);assert(nc.status===503&&nc.json.code==='not_configured'&&nc.json.ok===false,'unconfigured never claims success');

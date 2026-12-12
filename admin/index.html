@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>스피커스 관리</title>
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<main id="gate">
+  <h1>스피커스 관리</h1>
+  <p class="lede">글과 문의를 이 화면에서만 다룹니다. 검색 엔진에 열리지 않습니다.</p>
+  <form id="login">
+    <label for="pw">비밀번호</label>
+    <input id="pw" name="password" type="password" autocomplete="current-password" required minlength="12">
+    <button type="submit">들어가기</button>
+    <p id="login-msg" role="status"></p>
+  </form>
+</main>
+<main id="desk" hidden>
+  <header class="bar">
+    <p class="mark">스피커스 관리</p>
+    <nav aria-label="관리 메뉴">
+      <button type="button" id="tab-posts" aria-pressed="true">글</button>
+      <button type="button" id="tab-inquiries" aria-pressed="false">문의</button>
+      <button type="button" id="logout">나가기</button>
+    </nav>
+  </header>
+  <section id="posts">
+    <div class="split">
+      <div>
+        <div class="row">
+          <h2>글</h2>
+          <button type="button" id="new-post">새 글</button>
+        </div>
+        <ul id="post-list" class="list"></ul>
+      </div>
+      <form id="post-form">
+        <p class="hint">예약 시각은 한국 표준시(Asia/Seoul)입니다. 초고와 보관, 아직 오지 않은 예약은 공개 블로그에 나오지 않습니다.</p>
+        <label for="slug">슬러그</label>
+        <input id="slug" name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*">
+        <label for="book">연재</label>
+        <select id="book" name="book">
+          <option value="ai-service-planning">AI 서비스 기획</option>
+          <option value="against-the-odds">세상이 안 된다고 한 사람들</option>
+          <option value="vlam">VLAM</option>
+          <option value="aiux">AIUX</option>
+          <option value="carrotcap-lab">당근대장 연구실</option>
+        </select>
+        <label for="book-custom">다른 연재 슬러그</label>
+        <input id="book-custom" name="book-custom" autocomplete="off">
+        <label for="ep">편</label>
+        <input id="ep" name="ep" type="number" min="1" max="999" required>
+        <label for="title">제목</label>
+        <input id="title" name="title" required>
+        <label for="kind">종류</label>
+        <select id="kind" name="kind">
+          <option value="book">책 연재</option>
+          <option value="lab">연구 연재</option>
+        </select>
+        <label for="status">상태</label>
+        <select id="status" name="status">
+          <option value="draft">초고</option>
+          <option value="scheduled">예약</option>
+          <option value="published">공개</option>
+          <option value="archived">보관</option>
+        </select>
+        <label for="publish-at">공개 시각 (한국 표준시)</label>
+        <input id="publish-at" name="publish-at" type="datetime-local">
+        <label for="doc">본문 JSON</label>
+        <textarea id="doc" name="doc" rows="18" spellcheck="false"></textarea>
+        <div class="row">
+          <button type="submit">저장</button>
+          <button type="button" id="preview">미리보기</button>
+          <button type="button" id="delete-post">삭제</button>
+        </div>
+        <p id="post-msg" role="status"></p>
+      </form>
+    </div>
+  </section>
+  <section id="inquiries" hidden>
+    <div class="split">
+      <div>
+        <h2>문의</h2>
+        <form id="inquiry-filter">
+          <label for="iq">검색</label>
+          <input id="iq" name="q" type="search">
+          <label for="istatus">상태</label>
+          <select id="istatus" name="status">
+            <option value="">전체</option>
+            <option value="unread">안 읽음</option>
+            <option value="read">읽음</option>
+            <option value="replied">답장</option>
+            <option value="archived">보관</option>
+          </select>
+          <button type="submit">찾기</button>
+        </form>
+        <ul id="inquiry-list" class="list"></ul>
+      </div>
+      <form id="inquiry-form" hidden>
+        <h2 id="inquiry-subject"></h2>
+        <p id="inquiry-meta"></p>
+        <p id="inquiry-email"></p>
+        <pre id="inquiry-message"></pre>
+        <p id="inquiry-file"></p>
+        <label for="note">내부 메모</label>
+        <textarea id="note" name="note" rows="6"></textarea>
+        <label for="next-status">상태 변경</label>
+        <select id="next-status" name="next-status">
+          <option value="unread">안 읽음</option>
+          <option value="read">읽음</option>
+          <option value="replied">답장</option>
+          <option value="archived">보관</option>
+        </select>
+        <div class="row">
+          <button type="submit">메모 저장</button>
+          <button type="button" id="download">첨부 받기</button>
+        </div>
+        <p id="inquiry-msg" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+<script src="/admin/admin.js"></script>
+</body>
+</html>

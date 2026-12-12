@@ -1,0 +1,8 @@
+{
+  "name": "speakers-press",
+  "private": true,
+  "engines": {"node": "22.x"},
+  "dependencies": {
+    "postgres": "^4.1.1"
+  }
+}
