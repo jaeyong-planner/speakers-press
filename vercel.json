@@ -4,6 +4,10 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/api/admin/:a/:b/:c*",
+      "destination": "/api/admin/route?__p=:a/:b/:c*"
+    },
+    {
       "source": "/about",
       "destination": "/about/index.html"
     },
