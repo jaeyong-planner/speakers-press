@@ -77,7 +77,7 @@
       list.textContent='';
       res.forEach(function(d){
         var li=mk('li'),a=mk('a');a.href=d.u;
-        var se=mk('span','pi-series');se.appendChild(document.createTextNode(d.s));var tm=mk('time',null,d.d);tm.setAttribute('datetime',d.d);se.appendChild(tm);
+        var se=mk('span','pi-series');se.appendChild(document.createTextNode(d.s));
         var ti=mk('span','pi-title');ti.appendChild(mark(d.t,toks));
         var de=mk('span','pi-desc');de.appendChild(mark(snippet(d,toks),toks));
         a.appendChild(se);a.appendChild(ti);a.appendChild(de);li.appendChild(a);list.appendChild(li);

@@ -135,7 +135,6 @@ ${body}
 
 const crumbs=list=>'<nav class="crumbs" aria-label="현재 위치"><ol>'+list.map(([n,u],i)=>'<li>'+(i<list.length-1?'<a href="'+u+'">'+esc(n)+'</a>':'<span aria-current="page">'+esc(n)+'</span>')+'</li>').join('')+'</ol></nav>';
 const seriesLabel=p=>p.kind==='lab'?blogBooks[p.book].title+' '+p.ep+'편':'『'+blogBooks[p.book].title+'』 연재 '+p.ep+'편';
-const dateKo=d=>{const [y,m,dd]=d.split('-').map(Number);return y+'년 '+m+'월 '+dd+'일';};
 const searchBox=(kind,scope,hint,total)=>`<form class="site-search" role="search" method="get" action="${kind==='faq'?'/faq':'/blog'}" data-search="${kind}"${scope?' data-scope="'+scope+'"':''}>
 <label class="search-label" for="site-q-${kind}">${kind==='faq'?'질문 검색':'글 검색'}</label>
 <div class="search-row"><input id="site-q-${kind}" class="search-input" type="search" name="q" placeholder="${esc(hint)}" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"><button type="button" class="search-clear" hidden>지우기</button></div>
@@ -163,7 +162,7 @@ function labPostPage(p){
   const body=`<div class="shell page reading blog-post lab-post">
 ${crumbs([['스피커스','/'],['기술 블로그','/blog'],[bk.title,seriesUrl(p.book)],[p.ep+'편','']])}
 <article class="post" lang="ko">
-<header class="post-head"><p class="post-series"><a href="${seriesUrl(p.book)}">${esc(seriesLabel(p))}</a> · ${esc(p.src)}</p><h1>${esc(p.title)}</h1><p class="post-meta">글 정재용 · <time datetime="${pubDate(p)}">${dateKo(pubDate(p))}</time> · 근거 네이버 블로그 원문(${esc(L.naverDate)} 게시)과 GitHub 저장소 README</p></header>
+<header class="post-head"><p class="post-series"><a href="${seriesUrl(p.book)}">${esc(seriesLabel(p))}</a> · ${esc(p.src)}</p><h1>${esc(p.title)}</h1><p class="post-meta">글 정재용 · 근거 네이버 블로그 원문(${esc(L.naverDate)} 게시)과 GitHub 저장소 README</p></header>
 <section class="answer" aria-labelledby="answer-h"><h2 id="answer-h">핵심 요약</h2><p>${esc(p.answer)}</p></section>
 ${secs.slice(0,ta).join('\n')}
 ${table(p.takeaway)}
@@ -205,7 +204,7 @@ async function postPage(p){
   const body=`<div class="shell page reading blog-post">
 ${crumbs([['스피커스','/'],['기술 블로그','/blog'],[bk.title+' 연재',seriesUrl(p.book)],[p.ep+'편','']])}
 <article class="post" lang="ko">
-<header class="post-head"><p class="post-series"><a href="${seriesUrl(p.book)}">${esc(seriesLabel(p))}</a> · ${esc(p.src)}</p><h1>${esc(p.title)}</h1><p class="post-meta">글 정재용 · <time datetime="${pubDate(p)}">${dateKo(pubDate(p))}</time> · 근거 『${esc(bk.title)}』 ${esc(p.src)}</p></header>
+<header class="post-head"><p class="post-series"><a href="${seriesUrl(p.book)}">${esc(seriesLabel(p))}</a> · ${esc(p.src)}</p><h1>${esc(p.title)}</h1><p class="post-meta">글 정재용 · 근거 『${esc(bk.title)}』 ${esc(p.src)}</p></header>
 <section class="answer" aria-labelledby="answer-h"><h2 id="answer-h">핵심 요약</h2><p>${esc(p.answer)}</p></section>
 ${s1}
 ${figs[0]}
@@ -241,7 +240,7 @@ const filters=current=>'<nav class="filters" aria-label="연재별로 보기"><u
 const thumbs={};
 for(const b of seriesOrder){const src=(labs[b]&&labs[b].thumb)||(blogBooks[b]&&blogBooks[b].thumb)||'/assets/thumbs/'+b+'.webp';const d=await dimsOf(src);thumbs[b]={src,w:d.width,h:d.height};}
 const thumbImg=b=>`<span class="pi-cover"><img src="${thumbs[b].src}" width="${thumbs[b].w}" height="${thumbs[b].h}" alt="" loading="lazy" decoding="async"></span>`;
-const postList=list=>'<ol class="post-index">'+list.map(p=>`<li data-book="${p.book}"><a href="${postUrl(p)}">${thumbImg(p.book)}<span class="pi-series">${esc(seriesLabel(p))}<time datetime="${pubDate(p)}">${pubDate(p)}</time></span><span class="pi-title">${esc(p.title)}</span><span class="pi-desc">${esc(p.desc)}</span></a></li>`).join('')+'</ol>';
+const postList=list=>'<ol class="post-index">'+list.map(p=>`<li data-book="${p.book}"><a href="${postUrl(p)}">${thumbImg(p.book)}<span class="pi-series">${esc(seriesLabel(p))}</span><span class="pi-title">${esc(p.title)}</span><span class="pi-desc">${esc(p.desc)}</span></a></li>`).join('')+'</ol>';
 const tabBtn=(k,label,n,sel)=>`<button type="button" role="tab" class="tab" id="tab-blog-${k}" aria-selected="${sel}" aria-controls="panel-blog" tabindex="${sel?0:-1}" data-filter="${k}">${esc(label)}</button>`;
 const blogTabs=`<div class="tabs" data-tabs data-search-hide><div class="tablist" role="tablist" aria-label="연재별로 기술 블로그 보기">${tabBtn('all','전체',newest.length,true)}${seriesOrder.map(b=>tabBtn(b,blogBooks[b].title,ofBook(b).length,false)).join('')}</div>`;
 const tabMore=b=>labs[b]?`<p class="tab-more" data-more="${b}" hidden><a href="${seriesUrl(b)}">${esc(blogBooks[b].title)} 연재만 따로 보기</a></p>`:`<p class="tab-more" data-more="${b}" hidden><a href="${seriesUrl(b)}">『${esc(blogBooks[b].title)}』 연재만 따로 보기</a>${catalog[b]?`<a href="${bookUrl(b)}">도서 정보</a>`:''}</p>`;
