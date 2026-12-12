@@ -146,9 +146,34 @@ export async function checkSitePages(root,assert,EMAIL,checkPublication){
   const ld=Array.from(faq.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),m=>JSON.parse(m[1]));
   const f=ld.find(x=>x['@type']==='FAQPage');const n=faqGroups.flatMap(g=>g.items).length;
   assert(f&&f.mainEntity.length===n,'faq json-ld count');
-  assert.equal((faq.match(/<details>/g)||[]).length,n,'faq details count');
+  assert.equal((faq.match(/<details[ >]/g)||[]).length,n,'faq details count');
   assert.equal((faq.match(/class="faq-group"/g)||[]).length,4,'faq groups');
   assert(faq.includes('href="mailto:'+EMAIL+'"')&&faq.includes('href="/contact"')&&faq.includes('3MB'),'faq contact info');
+  {// FAQ 구조: 결론 먼저 + 따라 할 순서 + 관련 이동 링크, 링크는 검증된 주소만
+    const appSrc=await read('app.js');
+    const known=new Set([...labUrls,...lectures,'https://blog.naver.com/carrotcap',...appSrc.match(/https?:\/\/[^'"\s)<>]+/g),...Array.from(appSrc.matchAll(/YT\+'([\w-]+)'/g),m=>'https://www.youtube.com/playlist?list='+m[1])]);
+    const body=faq.replace(/<script[\s\S]*?<\/script>/g,'');
+    const dets=body.match(/<details[ >][\s\S]*?<\/details>/g)||[];
+    assert(dets.length===faqGroups.flatMap(g=>g.items).length&&dets.length>=18,'faq question count '+dets.length);
+    for(const d of dets){
+      const q=d.match(/<summary>([^<]+)<\/summary>/)[1];
+      assert(/<p class="faq-answer">/.test(d),'faq direct answer '+q);
+      assert((d.match(/<ol class="faq-steps">[\s\S]*?<\/ol>/)||[''])[0].split('<li>').length-1>=2,'faq steps >=2 '+q);
+      const links=(d.match(/<ul class="faq-links">[\s\S]*?<\/ul>/)||[''])[0].match(/<a href="[^"]+"[^>]*>/g)||[];
+      assert(links.length>=1&&d.includes('<p class="faq-label">관련 이동 링크</p>'),'faq related links '+q);
+    }
+    for(const m of body.matchAll(/<a href="(https?:\/\/[^"]+)"([^>]*)>/g)){
+      if(m[1].startsWith(SITE))continue;
+      assert(/ target="_blank" rel="noopener noreferrer"/.test(m[2]),'faq external new window '+m[1]);
+      assert(known.has(m[1]),'faq unknown external url '+m[1]);
+    }
+    for(const m of body.matchAll(/<a href="(\/[^"#]*)(?:#[^"]*)?"([^>]*)>/g))assert(!/target=/.test(m[2]),'faq internal same tab '+m[1]);
+    assert(!/구글 ?드라이브|문의 보관함/.test(body),'faq must not mention drive inbox');
+    assert(!/[→↗←↘]/.test(body),'faq arrows');
+    const fq=Array.from(faq.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),m=>JSON.parse(m[1])).find(x=>x['@type']==='FAQPage');
+    for(const e of fq.mainEntity)assert(e.acceptedAnswer.text.length>=120&&e.acceptedAnswer.text.includes('이렇게 하세요')&&e.acceptedAnswer.text.includes('관련 이동 링크')&&!/<[a-z]/i.test(e.acceptedAnswer.text),'faq json-ld answer '+e.name);
+    const ll=await read('llms.txt');assert(ll.includes('## 자주 묻는 질문 요약')&&faqGroups.flatMap(g=>g.items).every(it=>ll.includes(it[0])),'llms faq summary');
+  }
   const aj=Array.from(about.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),m=>JSON.parse(m[1]));
   assert(aj.some(x=>x['@type']==='AboutPage'&&x.mainEntity.email===EMAIL),'AboutPage json-ld');
   // 모든 생성물이 새 도메인을 쓰는지

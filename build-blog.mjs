@@ -331,19 +331,26 @@ ${crumbs([['스피커스','/'],['출판사 소개','']])}
         publishingPrinciples:abs('/about'),owns:bookOrder.map(b=>({'@type':'Book',name:catalog[b].title,url:abs(bookUrl(b))}))}},
       crumbsLD([['스피커스','/'],['출판사 소개','/about']])]});
 }
+// FAQ 답변 본문: `코드`는 <code>로, 이메일은 링크로 바꾼다.
+const faqInline=t=>linkEmail(t).replace(/`([^`]+)`/g,'<code>$1</code>');
+const faqLink=([u,n,d])=>`<li><a href="${u}">${esc(n)}</a>${d?'<span>'+esc(d)+'</span>':''}</li>`;
+const faqPlain=([q,a,steps,links])=>a+' 이렇게 하세요. '+steps.map((x,i)=>(i+1)+') '+x.replace(/`/g,'')).join(' ')+' 관련 이동 링크: '+links.map(([u,n])=>n+' '+(u.startsWith('/')?abs(u):u)).join(', ')+'.';
 function faqPage(){
   const all=faqGroups.flatMap(g=>g.items);
-  const desc='스피커스 출판사 자주 묻는 질문. 책과 출간 예정, 구매처와 미리보기, 기술 블로그와 유튜브 강의, 원고·강연·제휴 문의 방법을 정리했습니다.';
+  const desc='스피커스 출판사 자주 묻는 질문 '+all.length+'개. 어떤 책부터 읽을지, 종이책과 전자책과 영문·일본어판을 어디서 사는지, 연재와 강의, 당근대장 연구실 오픈소스 설치 순서, 원고·강연·협업 문의에 무엇을 적어 보낼지 단계별로 안내합니다.';
+  let n=0;
+  const item=([q,a,steps,links],first)=>{n++;return `<details id="faq-q${n}"${first?' open':''}><summary>${esc(q)}</summary><div class="faq-body"><p class="faq-answer">${faqInline(a)}</p><p class="faq-label">이렇게 하세요</p><ol class="faq-steps">${steps.map(x=>'<li>'+faqInline(x)+'</li>').join('')}</ol><p class="faq-label">관련 이동 링크</p><ul class="faq-links">${links.map(faqLink).join('')}</ul></div></details>`;};
+  const gtable=t=>t?`<figure class="post-table faq-table"><table><caption>${esc(t.caption)}</caption><thead><tr>${t.head.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')}</tr></thead><tbody>${t.rows.map(r=>'<tr>'+r.map((c,i)=>i?'<td>'+esc(c)+'</td>':'<th scope="row">'+esc(c)+'</th>').join('')+'</tr>').join('')}</tbody></table></figure>`:'';
   const body=`<div class="shell page faq-page">
 ${crumbs([['스피커스','/'],['자주 묻는 질문','']])}
 <h1>자주 묻는 질문</h1>
-<p class="lede">찾는 답이 없으면 <a href="/contact">문의 양식</a>이나 <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>로 물어봐 주세요.</p>
+<p class="lede">책 고르기부터 구매, 연재와 오픈소스 따라 하기, 원고와 강연 문의까지 ${all.length}개 질문에 답합니다. 답마다 결론을 먼저 적고, 이어서 해야 할 순서와 바로 갈 수 있는 링크를 붙였습니다. 찾는 답이 없으면 <a href="/contact">문의 양식</a>이나 <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>로 물어봐 주세요.</p>
 <nav class="faq-jump" aria-label="질문 묶음"><ul>${faqGroups.map((g,i)=>'<li><a href="#faq-g'+(i+1)+'">'+esc(g.h)+'</a></li>').join('')}</ul></nav>
-${faqGroups.map((g,i)=>`<section class="faq-group" id="faq-g${i+1}" aria-labelledby="faq-g${i+1}-h"><h2 id="faq-g${i+1}-h">${esc(g.h)}</h2>${g.items.map(([q,a])=>'<details><summary>'+esc(q)+'</summary><p>'+linkEmail(a)+'</p></details>').join('')}</section>`).join('\n')}
-<p class="faq-more"><a href="/about">출판사 소개</a> · <a href="/#/books">도서 목록</a> · <a href="/blog">기술 블로그</a> · <a href="/contact">문의하기</a></p>
+${faqGroups.map((g,i)=>`<section class="faq-group" id="faq-g${i+1}" aria-labelledby="faq-g${i+1}-h"><h2 id="faq-g${i+1}-h">${esc(g.h)}</h2><p class="faq-lead">${esc(g.lead)}</p>${gtable(g.table)}${g.items.map((it,j)=>item(it,j===0)).join('')}</section>`).join('\n')}
+<p class="faq-more"><a href="/about">출판사 소개</a> · <a href="/#/books">도서 목록</a> · <a href="/blog">기술 블로그</a> · <a href="/blog/series/carrotcap-lab">당근대장 연구실</a> · <a href="/contact">문의하기</a></p>
 </div>`;
   return shell({title:'자주 묻는 질문 | 스피커스 출판사',desc,path:'/faq',image:OG_BRAND,current:'faq',body,
-    jsonld:[{'@type':'FAQPage',url:abs('/faq'),inLanguage:'ko',mainEntity:all.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))},crumbsLD([['스피커스','/'],['자주 묻는 질문','/faq']])]});
+    jsonld:[{'@type':'FAQPage',url:abs('/faq'),inLanguage:'ko',mainEntity:all.map(it=>({'@type':'Question',name:it[0],acceptedAnswer:{'@type':'Answer',text:faqPlain(it)}}))},crumbsLD([['스피커스','/'],['자주 묻는 질문','/faq']])]});
 }
 
 // 사이트 밖(spbk.kr 아닌 http·https) 링크는 모두 새 창으로 열고 rel=noopener noreferrer를 붙인다.
@@ -367,7 +374,8 @@ await writeFile(new URL('llms.txt',root),[
   '# 스피커스 출판사 (Speakers)','','> 기술과 삶을 다루는 출판사입니다. 저자 정재용(Jaeyong Jeong, 당근대장)의 책 네 권과, 각 책의 핵심 내용을 연재 순서대로 요약한 기술 블로그를 냅니다. 책 연재 글은 출간본 본문에 근거하며 실제 본문 발췌 이미지를 함께 싣습니다. 기술 블로그에는 저자의 오픈소스와 AI 에이전트 연구를 이어서 싣는 연구 연재 당근대장 연구실도 있으며, 이 글은 네이버 블로그 원문과 GitHub 저장소 README에 근거합니다.','',
   '## 도서',...bookOrder.map(b=>'- ['+catalog[b].title+']('+abs(bookUrl(b))+'): '+catalog[b].subtitle+(catalog[b].isbn?' (ISBN '+catalog[b].isbn+')':'')),'',
   '## 기술 블로그',...seriesOrder.flatMap(b=>['','### '+blogBooks[b].title+(labs[b]?'':' 연재'),...ofBook(b).map(p=>'- ['+p.ep+'편 '+p.title+']('+abs(postUrl(p))+'): '+p.answer)]),'',
-  '## 참고','- [출판사 소개]('+abs('/about')+'): '+about.desc,'- [자주 묻는 질문]('+abs('/faq')+'): 구매처, 미리보기, 강의, 원고·강연 문의','- [문의하기]('+abs('/contact')+'): 메일 '+CONTACT_EMAIL+' 또는 웹 문의 양식','- [기술 블로그 전체]('+abs('/blog')+')','- [사이트맵]('+abs('/sitemap.xml')+')','- [유튜브 당근대장 AIUX Life](https://www.youtube.com/@PMLife-e5e)',''].join('\n'));
+  '## 자주 묻는 질문 요약',...faqGroups.flatMap(g=>['','### '+g.h,...g.items.map(it=>'- Q. '+it[0]+' A. '+it[1].replace(/`/g,''))]),'',
+  '## 참고','- [출판사 소개]('+abs('/about')+'): '+about.desc,'- [자주 묻는 질문]('+abs('/faq')+'): 도서 선택, 종이책·전자책·영문·일본어판 구매 경로, 연재와 강의, 당근대장 연구실 오픈소스 설치 순서, 원고·강연·협업 문의 방법 ('+faqGroups.flatMap(g=>g.items).length+'개 질문)','- [문의하기]('+abs('/contact')+'): 메일 '+CONTACT_EMAIL+' 또는 웹 문의 양식','- [기술 블로그 전체]('+abs('/blog')+')','- [사이트맵]('+abs('/sitemap.xml')+')','- [유튜브 당근대장 AIUX Life](https://www.youtube.com/@PMLife-e5e)',''].join('\n'));
 
 // SPA의 기술 블로그 목록 갱신
 const list='/* BLOG-LIST:START (build-blog.mjs가 생성) */\nconst blogPosts = '+JSON.stringify(newest.map(p=>({slug:p.slug,title:p.title,lead:seriesLabel(p)+' · '+p.desc,href:postUrl(p),cover:thumbs[p.book],book:p.book,ep:p.ep,date:pubDate(p)})))+';\nconst blogTabs = '+JSON.stringify(seriesOrder.map(b=>({key:b,title:blogBooks[b].title,count:ofBook(b).length})))+';\n/* BLOG-LIST:END */';

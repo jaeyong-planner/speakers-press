@@ -191,7 +191,20 @@ footer .footnote a{text-decoration:underline;text-underline-offset:.28em}
 .faq-group summary::after{content:"+";font:400 24px/1 var(--sans);color:var(--orange);flex:none;transition:transform .25s}
 .faq-group details[open] summary::after{transform:rotate(45deg)}
 .faq-group summary:hover{color:var(--orange)}
-.faq-group details p{margin:0;padding:0 48px 24px 0;color:#dcd7cd;font-size:16px;line-height:1.8}
+.faq-lead{margin:0 0 8px;color:var(--bone-dim);font-size:16px}
+.faq-table{margin:20px 0 28px}
+.faq-body{padding:0 48px 30px 0;color:#dcd7cd;font-size:16px;line-height:1.8}
+.faq-body p{margin:0}
+.faq-answer{font:700 17.5px/1.75 var(--sans);color:var(--bone)}
+.faq-label{margin-top:22px!important;font:700 14px/1.5 var(--sans);color:var(--orange);letter-spacing:0}
+.faq-steps{margin:8px 0 0;padding-left:1.5em}
+.faq-steps li{margin:0 0 9px;padding-left:4px}
+.faq-steps li::marker{color:var(--orange);font-weight:700}
+.faq-body code{font:400 .88em/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;background:var(--ink-2);border:1px solid var(--rule);padding:1px 6px;overflow-wrap:anywhere;word-break:break-all}
+.faq-links{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid var(--rule)}
+.faq-links li{display:flex;justify-content:space-between;gap:6px 20px;flex-wrap:wrap;padding:11px 0;border-bottom:1px solid var(--rule)}
+.faq-links li span{color:var(--bone-dim);font-size:14px}
+.faq-links a{font-weight:700}
 .faq-group details a{color:var(--orange);text-decoration:underline;text-underline-offset:.28em}
 .faq-more{margin-top:56px;color:var(--bone-dim);font-size:15px}
 .faq-more a{text-decoration:underline;text-underline-offset:.28em}
@@ -209,7 +222,8 @@ footer .footnote a{text-decoration:underline;text-underline-offset:.28em}
   .ab-books a{grid-template-columns:1fr;gap:4px}
   .ab-book-status{text-align:left}
   .ab-channels{grid-template-columns:1fr}
-  .faq-group details p{padding-right:0}
+  .faq-body{padding-right:0}
+  .faq-answer{font-size:16.5px}
   .faq-group summary{font-size:17.5px}
 }
 .pi-series time{display:block;margin-top:4px;color:var(--bone-dim);font-size:13px;font-variant-numeric:tabular-nums}
