@@ -62,7 +62,7 @@ node check.mjs   # 파일, 판권, 구매 링크, 개인정보, 디자인 금지
 ## 문의 (/contact)
 
 - 공개 문의처는 good1621@gmail.com 하나입니다. 메일 링크와 주소 복사 버튼이 있습니다.
-- 웹 문의 양식은 제목, 회신받을 이메일, 내용, 파일 첨부(선택, 3MB 이하)를 받아 `api/contact.js`(Vercel 함수)로 보냅니다. `SUPABASE_URL`과 `SUPABASE_SERVICE_ROLE_KEY`가 있으면 문의는 Supabase `contact_inquiries`에 저장되고 첨부는 비공개 버킷 `contact-attachments`에 올라갑니다. 그 환경 변수가 없고 드라이브 웹훅만 있으면 기존 Google Apps Script 경로를 씁니다.
+- 웹 문의 양식은 제목, 회신받을 이메일, 내용, 파일 첨부(선택, 3MB 이하)를 받아 `api/contact.js`(Vercel 함수)로 보냅니다. `SUPABASE_URL`과 `SUPABASE_SERVICE_ROLE_KEY`가 있으면 문의는 Supabase `contact_inquiries`에 저장되고 첨부는 비공개 버킷 `speakers-contact-attachments`에 올라갑니다. 그 환경 변수가 없고 드라이브 웹훅만 있으면 기존 Google Apps Script 경로를 씁니다.
 - Supabase도 드라이브 웹훅도 없으면 함수가 503 `not_configured`를 돌려주고, 화면은 "저장되지 않았다"고 알린 뒤 같은 내용으로 메일 쓰기 링크를 보여 줍니다. 저장이 확인된 응답에만 접수번호를 보여 줍니다.
 - 설정 방법: `docs/contact-setup.md`, Apps Script 원본: `docs/google-apps-script-contact.gs`.
 - 로컬 실행: `node serve.mjs`가 같은 처리기로 `/api/contact`, `/admin`, `/api/admin/*`를 처리합니다.
@@ -94,7 +94,7 @@ printf '%s' "$ADMIN_PASSWORD" | node scripts/hash-admin-password.mjs
 
 ### Supabase 적용 순서
 
-1. `supabase/migrations/20261212120000_speakers_admin.sql`을 적용합니다. 모든 테이블에 RLS를 켜고 `anon`/`authenticated` 권한을 거두며, 공개 읽기는 `blog_posts_public` 뷰만 허용합니다. 첨부 버킷 `contact-attachments`는 `public = false` 입니다.
+1. `supabase/migrations/20261212120000_speakers_admin.sql`을 적용합니다. 모든 테이블에 RLS를 켜고 `anon`/`authenticated` 권한을 거두며, 공개 읽기는 `blog_posts_public` 뷰만 허용합니다. carrot-office 프로젝트 안의 전용 스키마 `speakers`에만 만들고(PostgREST 노출 스키마에 `speakers`를 추가해야 합니다), 첨부 버킷 `speakers-contact-attachments`는 `public = false` 입니다.
 2. 환경 변수를 켜기 전에 `SUPABASE_URL`과 `SUPABASE_SERVICE_ROLE_KEY`를 셸에 두고 `node scripts/import-posts.mjs`를 실행합니다. 같은 슬러그는 다시 덮어쓰지 않습니다. 빈 데이터베이스로 환경 변수만 켜면 공개 블로그가 비어 보입니다.
 3. 배포 뒤 `/admin`에서 로그인합니다. 예약 시각 입력은 한국 표준시입니다.
 

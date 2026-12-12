@@ -17,6 +17,8 @@ const res = await fetch(base + '/rest/v1/blog_posts?on_conflict=slug', {
     apikey: key,
     Authorization: 'Bearer ' + key,
     'Content-Type': 'application/json',
+    'Accept-Profile': 'speakers',
+    'Content-Profile': 'speakers',
     Prefer: 'resolution=ignore-duplicates,return=minimal'
   },
   body: JSON.stringify(rows)

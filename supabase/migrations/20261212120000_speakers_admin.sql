@@ -1,7 +1,12 @@
+-- Speakers Press admin: carrot-office 프로젝트 안의 전용 스키마 speakers 만 쓴다.
+-- public, kms 등 다른 스키마는 건드리지 않는다.
+create schema if not exists speakers;
+revoke all on schema speakers from public, anon, authenticated;
+grant usage on schema speakers to service_role;
 -- Speakers Press admin: posts, inquiries, sessions, audit, rate limits.
 -- anon / authenticated 는 기본 거부. 관리 쓰기는 서비스 롤만 사용한다.
 
-create table public.blog_posts (
+create table speakers.blog_posts (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique,
   book text not null,
@@ -16,10 +21,10 @@ create table public.blog_posts (
   constraint blog_posts_schedule_chk check (status <> 'scheduled' or publish_at is not null)
 );
 
-create index blog_posts_book_ep_idx on public.blog_posts (book, ep);
-create index blog_posts_status_publish_idx on public.blog_posts (status, publish_at);
+create index blog_posts_book_ep_idx on speakers.blog_posts (book, ep);
+create index blog_posts_status_publish_idx on speakers.blog_posts (status, publish_at);
 
-create table public.contact_inquiries (
+create table speakers.contact_inquiries (
   id uuid primary key default gen_random_uuid(),
   subject text not null,
   email text not null,
@@ -34,9 +39,9 @@ create table public.contact_inquiries (
   created_at timestamptz not null default now()
 );
 
-create index contact_inquiries_status_idx on public.contact_inquiries (status, created_at desc);
+create index contact_inquiries_status_idx on speakers.contact_inquiries (status, created_at desc);
 
-create table public.admin_sessions (
+create table speakers.admin_sessions (
   id uuid primary key default gen_random_uuid(),
   token_hash text not null unique,
   csrf_token text not null,
@@ -47,7 +52,7 @@ create table public.admin_sessions (
   created_at timestamptz not null default now()
 );
 
-create table public.admin_audit_logs (
+create table speakers.admin_audit_logs (
   id uuid primary key default gen_random_uuid(),
   event text not null,
   meta jsonb not null default '{}'::jsonb,
@@ -55,16 +60,16 @@ create table public.admin_audit_logs (
   created_at timestamptz not null default now()
 );
 
-create table public.admin_rate_limits (
+create table speakers.admin_rate_limits (
   bucket text primary key,
   window_start timestamptz not null default now(),
   count integer not null default 0
 );
 
-create or replace function public.touch_updated_at()
+create or replace function speakers.touch_updated_at()
 returns trigger
 language plpgsql
-set search_path = public
+set search_path = speakers, pg_temp
 as $$
 begin
   new.updated_at = now();
@@ -73,41 +78,41 @@ end;
 $$;
 
 create trigger blog_posts_touch
-before update on public.blog_posts
-for each row execute function public.touch_updated_at();
+before update on speakers.blog_posts
+for each row execute function speakers.touch_updated_at();
 
 -- 공개 조회는 이 뷰만 사용한다. 서비스 롤도 뷰의 WHERE 를 통과한다.
-create view public.blog_posts_public
+create view speakers.blog_posts_public
 with (security_invoker = true) as
 select id, slug, book, ep, title, kind, status, publish_at, document, updated_at
-from public.blog_posts
+from speakers.blog_posts
 where status = 'published'
    or (status = 'scheduled' and publish_at is not null and publish_at <= now());
 
-create or replace function public.rate_limit_peek(p_bucket text, p_window_seconds integer)
+create or replace function speakers.rate_limit_peek(p_bucket text, p_window_seconds integer)
 returns integer
 language sql
 stable
 security definer
-set search_path = public
+set search_path = speakers, pg_temp
 as $$
   select coalesce((
-    select count from public.admin_rate_limits
+    select count from speakers.admin_rate_limits
     where bucket = p_bucket
       and window_start >= now() - make_interval(secs => p_window_seconds)
   ), 0);
 $$;
 
-create or replace function public.rate_limit_hit(p_bucket text, p_window_seconds integer)
+create or replace function speakers.rate_limit_hit(p_bucket text, p_window_seconds integer)
 returns integer
 language plpgsql
 security definer
-set search_path = public
+set search_path = speakers, pg_temp
 as $$
 declare
   n integer;
 begin
-  insert into public.admin_rate_limits as r (bucket, window_start, count)
+  insert into speakers.admin_rate_limits as r (bucket, window_start, count)
   values (p_bucket, now(), 1)
   on conflict (bucket) do update
     set count = case
@@ -123,42 +128,51 @@ begin
 end;
 $$;
 
-alter table public.blog_posts enable row level security;
-alter table public.contact_inquiries enable row level security;
-alter table public.admin_sessions enable row level security;
-alter table public.admin_audit_logs enable row level security;
-alter table public.admin_rate_limits enable row level security;
+alter table speakers.blog_posts enable row level security;
+alter table speakers.contact_inquiries enable row level security;
+alter table speakers.admin_sessions enable row level security;
+alter table speakers.admin_audit_logs enable row level security;
+alter table speakers.admin_rate_limits enable row level security;
 
-alter table public.blog_posts force row level security;
-alter table public.contact_inquiries force row level security;
-alter table public.admin_sessions force row level security;
-alter table public.admin_audit_logs force row level security;
-alter table public.admin_rate_limits force row level security;
+alter table speakers.blog_posts force row level security;
+alter table speakers.contact_inquiries force row level security;
+alter table speakers.admin_sessions force row level security;
+alter table speakers.admin_audit_logs force row level security;
+alter table speakers.admin_rate_limits force row level security;
 
-revoke all on table public.blog_posts from public, anon, authenticated;
-revoke all on table public.contact_inquiries from public, anon, authenticated;
-revoke all on table public.admin_sessions from public, anon, authenticated;
-revoke all on table public.admin_audit_logs from public, anon, authenticated;
-revoke all on table public.admin_rate_limits from public, anon, authenticated;
-revoke all on table public.blog_posts_public from public, anon, authenticated;
+-- anon / authenticated 기본 거부 정책 (서비스 롤은 RLS 우회 권한으로만 접근)
+create policy blog_posts_deny_clients on speakers.blog_posts as restrictive for all to anon, authenticated using (false) with check (false);
+create policy contact_inquiries_deny_clients on speakers.contact_inquiries as restrictive for all to anon, authenticated using (false) with check (false);
+create policy admin_sessions_deny_clients on speakers.admin_sessions as restrictive for all to anon, authenticated using (false) with check (false);
+create policy admin_audit_logs_deny_clients on speakers.admin_audit_logs as restrictive for all to anon, authenticated using (false) with check (false);
+create policy admin_rate_limits_deny_clients on speakers.admin_rate_limits as restrictive for all to anon, authenticated using (false) with check (false);
 
-revoke all on function public.rate_limit_peek(text, integer) from public, anon, authenticated;
-revoke all on function public.rate_limit_hit(text, integer) from public, anon, authenticated;
-revoke all on function public.touch_updated_at() from public, anon, authenticated;
+revoke all on table speakers.blog_posts from public, anon, authenticated;
+revoke all on table speakers.contact_inquiries from public, anon, authenticated;
+revoke all on table speakers.admin_sessions from public, anon, authenticated;
+revoke all on table speakers.admin_audit_logs from public, anon, authenticated;
+revoke all on table speakers.admin_rate_limits from public, anon, authenticated;
+revoke all on table speakers.blog_posts_public from public, anon, authenticated;
 
-grant select, insert, update, delete on table public.blog_posts to service_role;
-grant select, insert, update, delete on table public.contact_inquiries to service_role;
-grant select, insert, update, delete on table public.admin_sessions to service_role;
-grant select, insert, update, delete on table public.admin_audit_logs to service_role;
-grant select, insert, update, delete on table public.admin_rate_limits to service_role;
-grant select on table public.blog_posts_public to service_role;
-grant execute on function public.rate_limit_peek(text, integer) to service_role;
-grant execute on function public.rate_limit_hit(text, integer) to service_role;
+revoke all on function speakers.rate_limit_peek(text, integer) from public, anon, authenticated;
+revoke all on function speakers.rate_limit_hit(text, integer) from public, anon, authenticated;
+revoke all on function speakers.touch_updated_at() from public, anon, authenticated;
+
+grant select, insert, update, delete on table speakers.blog_posts to service_role;
+grant select, insert, update, delete on table speakers.contact_inquiries to service_role;
+grant select, insert, update, delete on table speakers.admin_sessions to service_role;
+grant select, insert, update, delete on table speakers.admin_audit_logs to service_role;
+grant select, insert, update, delete on table speakers.admin_rate_limits to service_role;
+grant select on table speakers.blog_posts_public to service_role;
+grant execute on function speakers.rate_limit_peek(text, integer) to service_role;
+grant execute on function speakers.rate_limit_hit(text, integer) to service_role;
+alter default privileges in schema speakers revoke all on tables from anon, authenticated;
+alter default privileges in schema speakers revoke all on functions from anon, authenticated;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
-  'contact-attachments',
-  'contact-attachments',
+  'speakers-contact-attachments',
+  'speakers-contact-attachments',
   false,
   3145728,
   array[

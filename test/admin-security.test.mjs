@@ -312,8 +312,11 @@ describe('speakers admin security', {concurrency: false}, () => {
     assert.match(sql, /status = 'scheduled' and publish_at is not null and publish_at <= now\(\)/);
     assert.match(sql, /enable row level security/);
     assert.match(sql, /force row level security/);
-    assert.match(sql, /revoke all on table public\.blog_posts from public, anon, authenticated/);
-    assert.match(sql, /contact-attachments/);
+    assert.match(sql, /revoke all on table speakers\.blog_posts from public, anon, authenticated/);
+    assert.match(sql, /speakers-contact-attachments/);
+    assert.match(sql, /create schema if not exists speakers/);
+    assert.doesNotMatch(sql, /\bpublic\.[a-z_]+/);
+    assert.equal((sql.match(/as restrictive for all to anon, authenticated using \(false\)/g) || []).length, 5);
     assert.match(sql, /set public = false/);
 
     const storeSrc = await readFile(new URL('../lib/store.js', import.meta.url), 'utf8');
