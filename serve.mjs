@@ -11,10 +11,10 @@ const publicSitemap=require('./api/public/sitemap.js');
 const publicLlms=require('./api/public/llms.js');
 const publicApp=require('./api/public/app.js');
 const root=fileURLToPath(new URL('.',import.meta.url));
-const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.jpg':'image/jpeg','.webp':'image/webp','.woff':'font/woff','.png':'image/png','.ico':'image/x-icon','.xml':'application/xml','.txt':'text/plain'};
+const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.jpg':'image/jpeg','.webp':'image/webp','.woff':'font/woff','.png':'image/png','.ico':'image/x-icon','.xml':'application/xml','.txt':'text/plain','.json':'application/json'};
 // 공개 범위: 루트의 사이트 파일, assets, blog, books, admin 아래만 서빙한다.
 const publicRoots=['assets','blog','books','contact','about','faq','admin'];
-const rootFiles=new Set(['favicon.ico','index.html','styles.css','app.js','blog.css','blog.js','share.js','tabs.js','buy-modal.js','contact.js','robots.txt','sitemap.xml','llms.txt']);
+const rootFiles=new Set(['favicon.ico','index.html','styles.css','app.js','blog.css','blog.js','share.js','tabs.js','buy-modal.js','contact.js','code-copy.js','site-search.js','blog-search.json','robots.txt','sitemap.xml','llms.txt']);
 async function locate(path){
   let rel=decodeURIComponent(path).replace(/^\/+/,'');
   if(rel==='')rel='index.html';

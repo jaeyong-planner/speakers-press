@@ -39,8 +39,20 @@
 .post-list{margin:6px 0 16px;padding-left:1.2em}
 .post-list li{margin:0 0 8px;color:#dcd7cd}
 .post-list li::marker{color:var(--orange)}
-.post-code{margin:6px 0 18px;padding:16px 18px;background:var(--ink-2);border:1px solid var(--rule);border-left:3px solid var(--orange);overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+.post-code{margin:0;padding:16px 18px;background:var(--ink-2);border:1px solid var(--rule);border-left:3px solid var(--orange);overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
 .post-code code{display:block;font:400 14px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;color:var(--bone);white-space:pre;word-break:normal;overflow-wrap:normal;tab-size:2}
+.code-block{margin:6px 0 18px;border:1px solid var(--rule);background:var(--ink-2);max-width:100%}
+.code-block .post-code{border:0;border-top:1px solid var(--rule)}
+.code-actions{display:flex;align-items:center}
+.code-status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.code-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 6px 6px 18px;min-height:44px}
+.code-label{font:700 14px/1.5 var(--sans);color:var(--bone-dim)}
+.code-copy{appearance:none;flex:none;min-width:76px;min-height:34px;padding:6px 14px;background:transparent;color:var(--bone);border:1px solid var(--bone-dim);border-radius:0;font:700 14px/1.3 var(--sans);cursor:pointer;transition:color .2s,border-color .2s,background .2s}
+.code-copy:hover{border-color:var(--orange);color:var(--orange)}
+.code-copy:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.code-copy.is-done{background:var(--orange);border-color:var(--orange);color:var(--ink)}
+.code-copy.is-fail{border-color:var(--bone);color:var(--bone)}
+@media(max-width:520px){.code-head{padding-left:14px}.code-block .post-code{padding:14px}}
 .post-code:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
 .capture{margin:40px 0;max-width:640px}
 .capture-zoom{display:block;border:1px solid var(--rule);background:#fff;cursor:zoom-in;transition:border-color .25s}
@@ -227,3 +239,25 @@ footer .footnote a{text-decoration:underline;text-underline-offset:.28em}
   .faq-group summary{font-size:17.5px}
 }
 .pi-series time{display:block;margin-top:4px;color:var(--bone-dim);font-size:13px;font-variant-numeric:tabular-nums}
+
+/* 검색 */
+.site-search{margin:36px 0 0;max-width:52em}
+.search-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.search-row{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--bone);transition:border-color .2s}
+.site-search:focus-within .search-row{border-bottom-color:var(--orange)}
+.search-input{flex:1;min-width:0;appearance:none;-webkit-appearance:none;background:transparent;border:0;border-radius:0;color:var(--bone);font:400 19px/1.5 var(--serif);padding:14px 0;outline:0}
+.search-input::placeholder{color:var(--bone-dim);opacity:1}
+.search-input::-webkit-search-cancel-button,.search-input::-webkit-search-decoration{-webkit-appearance:none;display:none}
+.search-clear{appearance:none;flex:none;min-height:44px;padding:0 4px;background:transparent;border:0;border-radius:0;color:var(--orange);font:700 15px/1.3 var(--sans);text-decoration:underline;text-underline-offset:.28em;cursor:pointer}
+.search-clear:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.search-status{margin:10px 0 0;color:var(--bone-dim);font-size:14px;min-height:1.5em}
+.search-empty{margin:28px 0;color:#dcd7cd;font-size:16px;max-width:52em}
+.search-empty a{color:var(--orange);text-decoration:underline;text-underline-offset:.28em}
+.search-results{margin-top:28px}
+.search-list a{grid-template-columns:176px minmax(0,1fr)}
+.search-list .pi-series{grid-column:1;grid-row:1/span 2}
+.search-list .pi-title,.search-list .pi-desc{grid-column:2}
+.search-list mark{background:transparent;color:var(--orange);font-weight:700}
+.faq-group mark{background:transparent;color:var(--orange)}
+[hidden]{display:none!important}
+@media(max-width:700px){.search-list a{grid-template-columns:minmax(0,1fr)}.search-list .pi-series,.search-list .pi-title,.search-list .pi-desc{grid-column:1;grid-row:auto}.search-input{font-size:17px}}

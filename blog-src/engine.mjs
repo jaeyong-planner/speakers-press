@@ -82,6 +82,7 @@ function shell({title,desc,path,type='website',image,imageAlt,jsonld,body,curren
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/blog.css">
   <script defer src="/blog.js"></script>
+  <script defer src="/code-copy.js"></script>
   <script defer src="/share.js"></script>
   <script defer src="/tabs.js"></script>
   <script defer src="/buy-modal.js"></script>${extraHead||''}
@@ -111,8 +112,16 @@ ${body}
 const crumbs=list=>'<nav class="crumbs" aria-label="현재 위치"><ol>'+list.map(([n,u],i)=>'<li>'+(i<list.length-1?'<a href="'+u+'">'+esc(n)+'</a>':'<span aria-current="page">'+esc(n)+'</span>')+'</li>').join('')+'</ol></nav>';
 const seriesLabel=p=>p.kind==='lab'?blogBooks[p.book].title+' '+p.ep+'편':'『'+blogBooks[p.book].title+'』 연재 '+p.ep+'편';
 const dateKo=d=>{const [y,m,dd]=d.split('-').map(Number);return y+'년 '+m+'월 '+dd+'일';};
-const codeBlock=c=>c?'<pre class="post-code" tabindex="0"><code>'+esc(c)+'</code></pre>':'';
-const labSection=(s,i)=>`<section aria-labelledby="q${i+1}"><h2 id="q${i+1}">${esc(s.h)}</h2><p class="qa">${esc(s.a)}</p>${s.list?'<ul class="post-list">'+s.list.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}${codeBlock(s.code)}${(s.p||[]).map(x=>'<p>'+esc(x)+'</p>').join('')}</section>`;
+const searchBox=(kind,scope,hint,total)=>`<form class="site-search" role="search" method="get" action="${kind==='faq'?'/faq':'/blog'}" data-search="${kind}"${scope?' data-scope="'+scope+'"':''}>
+<label class="search-label" for="site-q-${kind}">${kind==='faq'?'질문 검색':'글 검색'}</label>
+<div class="search-row"><input id="site-q-${kind}" class="search-input" type="search" name="q" placeholder="${esc(hint)}" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"><button type="button" class="search-clear" hidden>지우기</button></div>
+<p class="search-status" role="status" aria-live="polite" data-total="${total}">${kind==='faq'?'전체 '+total+'개 질문':'전체 '+total+'편'}</p>
+</form>`;
+const SEARCH_JS='\n  <script defer src="/site-search.js"></script>';
+const SEARCH_RESULTS='<div class="search-results" data-search-results hidden><p class="search-empty" data-search-empty hidden>일치하는 글이 없습니다. 다른 단어로 다시 검색해 보세요.</p><ol class="post-index search-list"></ol></div>';
+let codeSeq=0;
+const codeBlock=(c,label)=>c?'<figure class="code-block"><figcaption class="code-head"><span class="code-label" id="code-l'+(++codeSeq)+'">'+esc(label||(c.trim().startsWith('{')?'MCP 설정 (JSON)':'터미널 명령'))+'</span><span class="code-actions"><button type="button" class="code-copy" aria-label="코드 복사" hidden>복사</button><span class="code-status" role="status" aria-live="polite"></span></span></figcaption><pre class="post-code" tabindex="0" aria-labelledby="code-l'+codeSeq+'"><code>'+esc(c)+'</code></pre></figure>':'';
+const labSection=(s,i)=>`<section aria-labelledby="q${i+1}"><h2 id="q${i+1}">${esc(s.h)}</h2><p class="qa">${esc(s.a)}</p>${s.list?'<ul class="post-list">'+s.list.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}${codeBlock(s.code,s.codeLabel)}${(s.p||[]).map(x=>'<p>'+esc(x)+'</p>').join('')}</section>`;
 const ytLabel=p=>p.lab.video.includes('youtu');
 
 async function fig(p,f){
@@ -210,7 +219,7 @@ for(const b of seriesOrder){const src=(labs[b]&&labs[b].thumb)||(blogBooks[b]&&b
 const thumbImg=b=>`<span class="pi-cover"><img src="${thumbs[b].src}" width="${thumbs[b].w}" height="${thumbs[b].h}" alt="" loading="lazy" decoding="async"></span>`;
 const postList=list=>'<ol class="post-index">'+list.map(p=>`<li data-book="${p.book}"><a href="${postUrl(p)}">${thumbImg(p.book)}<span class="pi-series">${esc(seriesLabel(p))}<time datetime="${pubDate(p)}">${pubDate(p)}</time></span><span class="pi-title">${esc(p.title)}</span><span class="pi-desc">${esc(p.desc)}</span></a></li>`).join('')+'</ol>';
 const tabBtn=(k,label,n,sel)=>`<button type="button" role="tab" class="tab" id="tab-blog-${k}" aria-selected="${sel}" aria-controls="panel-blog" tabindex="${sel?0:-1}" data-filter="${k}">${esc(label)}</button>`;
-const blogTabs=`<div class="tabs" data-tabs><div class="tablist" role="tablist" aria-label="연재별로 기술 블로그 보기">${tabBtn('all','전체',newest.length,true)}${seriesOrder.map(b=>tabBtn(b,blogBooks[b].title,ofBook(b).length,false)).join('')}</div>`;
+const blogTabs=`<div class="tabs" data-tabs data-search-hide><div class="tablist" role="tablist" aria-label="연재별로 기술 블로그 보기">${tabBtn('all','전체',newest.length,true)}${seriesOrder.map(b=>tabBtn(b,blogBooks[b].title,ofBook(b).length,false)).join('')}</div>`;
 const tabMore=b=>labs[b]?`<p class="tab-more" data-more="${b}" hidden><a href="${seriesUrl(b)}">${esc(blogBooks[b].title)} 연재만 따로 보기</a></p>`:`<p class="tab-more" data-more="${b}" hidden><a href="${seriesUrl(b)}">『${esc(blogBooks[b].title)}』 연재만 따로 보기</a><a href="${bookUrl(b)}">도서 정보</a></p>`;
 const itemList=list=>({'@type':'ItemList',itemListElement:list.map((p,i)=>({'@type':'ListItem',position:i+1,url:abs(postUrl(p)),name:p.title}))});
 
@@ -220,9 +229,11 @@ function indexPage(){
 ${crumbs([['스피커스','/'],['기술 블로그','']])}
 <h1>기술 블로그</h1>
 <p class="lede">${desc}</p>
+${searchBox('blog','','제목, 내용, 명령어로 검색 (예: Liar Atlas, MCP, 설치)',ordered.length)}
+${SEARCH_RESULTS}
 ${blogTabs}<div class="tabpanel" role="tabpanel" id="panel-blog" aria-labelledby="tab-blog-all" tabindex="0">${postList(newest)}</div>${seriesOrder.map(tabMore).join('')}<p class="tab-status" role="status" aria-live="polite"></p></div>
 </div>`;
-  return shell({title:'기술 블로그 | 스피커스 출판사',desc,path:'/blog',image:OG_BRAND,current:'blog',body,
+  return shell({title:'기술 블로그 | 스피커스 출판사',desc,path:'/blog',image:OG_BRAND,current:'blog',body,extraHead:SEARCH_JS,
     jsonld:[{'@type':'Blog',name:'스피커스 기술 블로그',url:abs('/blog'),inLanguage:'ko',publisher,author,blogPost:newest.map(p=>({'@type':'BlogPosting',headline:p.title,url:abs(postUrl(p)),datePublished:pubDate(p)}))},itemList(newest),crumbsLD([['스피커스','/'],['기술 블로그','/blog']])]});
 }
 function labSeriesPage(b){
@@ -232,11 +243,13 @@ function labSeriesPage(b){
 ${crumbs([['스피커스','/'],['기술 블로그','/blog'],[bk.title,'']])}
 <h1>${esc(bk.title)}</h1>
 <p class="lede">${esc(desc)}</p>
-${filters(b)}
-${postList(list)}
+${searchBox('blog',b,'이 연재에서 검색',list.length)}
+${SEARCH_RESULTS}
+<div data-search-hide>${filters(b)}
+${postList(list)}</div>
 <p class="series-book"><a href="${bk.source[0]}">${esc(bk.source[1])}</a> · <a href="/blog">기술 블로그 전체</a></p>
 </div>`;
-  return shell({title:bk.title+' 연재 | 스피커스 기술 블로그',desc,path:seriesUrl(b),image:bk.og,imageAlt:bk.title+' — 스피커스 기술 블로그',current:'blog',body,
+  return shell({title:bk.title+' 연재 | 스피커스 기술 블로그',desc,path:seriesUrl(b),image:bk.og,imageAlt:bk.title+' — 스피커스 기술 블로그',current:'blog',body,extraHead:SEARCH_JS,
     jsonld:[{'@type':['CollectionPage','CreativeWorkSeries'],name:bk.series,url:abs(seriesUrl(b)),inLanguage:'ko',description:desc,author,publisher,hasPart:list.map(p=>({'@type':'BlogPosting',headline:p.title,url:abs(postUrl(p)),position:p.ep}))},itemList(list),crumbsLD([['스피커스','/'],['기술 블로그','/blog'],[bk.title,seriesUrl(b)]])]});
 }
 function seriesPage(b){
@@ -248,11 +261,13 @@ function seriesPage(b){
 ${crumbs([['스피커스','/'],['기술 블로그','/blog'],[bk.title,'']])}
 <h1>${esc(bk.title)}</h1>
 <p class="lede">${esc(desc)}</p>
-${filters(b)}
-${postList(list)}
+${searchBox('blog',b,'이 연재에서 검색',list.length)}
+${SEARCH_RESULTS}
+<div data-search-hide>${filters(b)}
+${postList(list)}</div>
 <p class="series-book"><a href="/blog">기술 블로그 전체</a></p>
 </div>`;
-    return shell({title:bk.title+' 연재 | 스피커스 기술 블로그',desc,path:seriesUrl(b),image:bk.og||OG_BRAND,current:'blog',body,
+    return shell({title:bk.title+' 연재 | 스피커스 기술 블로그',desc,path:seriesUrl(b),image:bk.og||OG_BRAND,current:'blog',body,extraHead:SEARCH_JS,
       jsonld:[{'@type':['CollectionPage','CreativeWorkSeries'],name:bk.series||bk.title,url:abs(seriesUrl(b)),inLanguage:'ko',description:desc,author,publisher,hasPart:list.map(p=>({'@type':'BlogPosting',headline:p.title,url:abs(postUrl(p)),position:p.ep}))},itemList(list),crumbsLD([['스피커스','/'],['기술 블로그','/blog'],[bk.title,seriesUrl(b)]])]});
   }
   const bk=blogBooks[b],list=ofBook(b);
@@ -261,11 +276,13 @@ ${postList(list)}
 ${crumbs([['스피커스','/'],['기술 블로그','/blog'],[bk.title+' 연재','']])}
 <h1>『${esc(bk.title)}』 연재</h1>
 <p class="lede">${esc(desc)}</p>
-${filters(b)}
-${postList(list)}
+${searchBox('blog',b,'이 연재에서 검색',list.length)}
+${SEARCH_RESULTS}
+<div data-search-hide>${filters(b)}
+${postList(list)}</div>
 <p class="series-book"><a href="${bookUrl(b)}">『${esc(bk.title)}』 도서 정보</a> · <a href="${spaBook(b)}">내지 미리보기 10쪽</a> · <a href="${bk.lecture[0]}">${esc(bk.lecture[1])}</a></p>
 </div>`;
-  return shell({title:'『'+bk.title+'』 연재 | 스피커스 기술 블로그',desc,path:seriesUrl(b),image:cover(b),current:'blog',body,
+  return shell({title:'『'+bk.title+'』 연재 | 스피커스 기술 블로그',desc,path:seriesUrl(b),image:cover(b),current:'blog',body,extraHead:SEARCH_JS,
     jsonld:[{'@type':['CollectionPage','CreativeWorkSeries'],name:bk.series,url:abs(seriesUrl(b)),inLanguage:'ko',author,publisher,about:bookLD(b),hasPart:list.map(p=>({'@type':'BlogPosting',headline:p.title,url:abs(postUrl(p)),position:p.ep}))},itemList(list),crumbsLD([['스피커스','/'],['기술 블로그','/blog'],[bk.title+' 연재',seriesUrl(b)]]),bookLD(b)]});
 }
 const buyBtn=c=>c.stores.length?`<button type="button" class="buy-btn" data-buy aria-haspopup="dialog" data-title="${esc(c.title)}" data-cover="${esc(cover(c.slug))}" data-stores="${esc(JSON.stringify(c.stores))}" aria-label="${esc('『'+c.title+'』 구매하기, 서점 선택 창 열기')}">구매하기</button>`:'';
@@ -367,11 +384,13 @@ function faqPage(){
 ${crumbs([['스피커스','/'],['자주 묻는 질문','']])}
 <h1>자주 묻는 질문</h1>
 <p class="lede">책 고르기부터 구매, 연재와 오픈소스 따라 하기, 원고와 강연 문의까지 ${all.length}개 질문에 답합니다. 답마다 결론을 먼저 적고, 이어서 해야 할 순서와 바로 갈 수 있는 링크를 붙였습니다. 찾는 답이 없으면 <a href="/contact">문의 양식</a>이나 <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>로 물어봐 주세요.</p>
-<nav class="faq-jump" aria-label="질문 묶음"><ul>${faqGroups.map((g,i)=>'<li><a href="#faq-g'+(i+1)+'">'+esc(g.h)+'</a></li>').join('')}</ul></nav>
-${faqGroups.map((g,i)=>`<section class="faq-group" id="faq-g${i+1}" aria-labelledby="faq-g${i+1}-h"><h2 id="faq-g${i+1}-h">${esc(g.h)}</h2><p class="faq-lead">${esc(g.lead)}</p>${gtable(g.table)}${g.items.map((it,j)=>item(it,j===0)).join('')}</section>`).join('\n')}
+${searchBox('faq','','질문, 답, 단계, 링크 이름으로 검색 (예: 교보, 전자책, Liar)',all.length)}
+<p class="search-empty" data-search-empty hidden>일치하는 질문이 없습니다. 다른 단어로 검색하거나 <a href="/contact">문의하기</a>로 물어봐 주세요.</p>
+<nav class="faq-jump" data-search-hide aria-label="질문 묶음"><ul>${faqGroups.map((g,i)=>'<li><a href="#faq-g'+(i+1)+'">'+esc(g.h)+'</a></li>').join('')}</ul></nav>
+${faqGroups.map((g,i)=>`<section class="faq-group" data-faq-group id="faq-g${i+1}" aria-labelledby="faq-g${i+1}-h"><h2 id="faq-g${i+1}-h">${esc(g.h)}</h2><p class="faq-lead">${esc(g.lead)}</p>${gtable(g.table)}${g.items.map((it,j)=>item(it,j===0)).join('')}</section>`).join('\n')}
 <p class="faq-more"><a href="/about">출판사 소개</a> · <a href="/#/books">도서 목록</a> · <a href="/blog">기술 블로그</a> · <a href="/blog/series/carrotcap-lab">당근대장 연구실</a> · <a href="/contact">문의하기</a></p>
 </div>`;
-  return shell({title:'자주 묻는 질문 | 스피커스 출판사',desc,path:'/faq',image:OG_BRAND,current:'faq',body,
+  return shell({title:'자주 묻는 질문 | 스피커스 출판사',desc,path:'/faq',image:OG_BRAND,current:'faq',body,extraHead:SEARCH_JS,
     jsonld:[{'@type':'FAQPage',url:abs('/faq'),inLanguage:'ko',mainEntity:all.map(it=>({'@type':'Question',name:it[0],acceptedAnswer:{'@type':'Answer',text:faqPlain(it)}}))},crumbsLD([['스피커스','/'],['자주 묻는 질문','/faq']])]});
 }
 
@@ -387,6 +406,15 @@ function llmsTxt(){return [
   '## 기술 블로그',...seriesOrder.flatMap(b=>['','### '+blogBooks[b].title+(labs[b]?'':' 연재'),...ofBook(b).map(p=>'- ['+p.ep+'편 '+p.title+']('+abs(postUrl(p))+'): '+p.answer)]),'',
   '## 자주 묻는 질문 요약',...faqGroups.flatMap(g=>['','### '+g.h,...g.items.map(it=>'- Q. '+it[0]+' A. '+it[1].replace(/`/g,''))]),'',
   '## 참고','- [출판사 소개]('+abs('/about')+'): '+about.desc,'- [자주 묻는 질문]('+abs('/faq')+'): 도서 선택, 종이책·전자책·영문·일본어판 구매 경로, 연재와 강의, 당근대장 연구실 오픈소스 설치 순서, 원고·강연·협업 문의 방법 ('+faqGroups.flatMap(g=>g.items).length+'개 질문)','- [문의하기]('+abs('/contact')+'): 메일 '+CONTACT_EMAIL+' 또는 웹 문의 양식','- [기술 블로그 전체]('+abs('/blog')+')','- [사이트맵]('+abs('/sitemap.xml')+')','- [유튜브 당근대장 AIUX Life](https://www.youtube.com/@PMLife-e5e)',''].join('\n');}
+// 검색 색인: 공개된 글 본문을 평문으로 담는다. 빌드와 공개 서버 함수가 같은 함수를 쓴다.
+const plain=t=>String(t||'').replace(/\s+/g,' ').trim();
+const searchDoc=p=>{
+  const bk=blogBooks[p.book];
+  const parts=[p.answer,...p.sections.flatMap(x=>[x.h,x.a,...(x.p||[]),...(x.list||[]),x.code||'']),p.takeaway.caption,p.takeaway.head.join(' '),...p.takeaway.rows.map(r=>r.join(' ')),...p.faq.flat()];
+  const tags=[bk.title,bk.series,p.src,...(p.lab?[p.lab.repoName,p.lab.license]:[])];
+  return {u:postUrl(p),t:p.title,s:seriesLabel(p),b:p.book,d:pubDate(p),x:p.desc,k:plain(tags.join(' ')),c:plain(parts.join(' '))};
+};
+function searchJson(){return JSON.stringify(newest.map(searchDoc));}
 function blogListScript(){return '/* BLOG-LIST:START (build-blog.mjs가 생성) */\nconst blogPosts = '+JSON.stringify(newest.map(p=>({slug:p.slug,title:p.title,lead:seriesLabel(p)+' · '+p.desc,href:postUrl(p),cover:thumbs[p.book],book:p.book,ep:p.ep,date:pubDate(p)})))+';\nconst blogTabs = '+JSON.stringify(seriesOrder.map(b=>({key:b,title:blogBooks[b].title,count:ofBook(b).length})))+';\n/* BLOG-LIST:END */';}
 async function writeAll(){
   const out=async(path,html)=>{const dir=new URL('.'+path+'/',root);await mkdir(dir,{recursive:true});await writeFile(new URL('index.html',dir),externalize(html));};
@@ -404,12 +432,13 @@ async function writeAll(){
   const marked=/\/\* BLOG-LIST:START[\s\S]*?BLOG-LIST:END \*\//;
   if(!marked.test(app))throw new Error('app.js BLOG-LIST marker missing');
   await writeFile(new URL('sitemap.xml',root),sitemapXml());
+  await writeFile(new URL('blog-search.json',root),searchJson());
   await writeFile(new URL('robots.txt',root),robotsTxt());
   await writeFile(new URL('llms.txt',root),llmsTxt());
   await writeFile(new URL('app.js',root),app.replace(marked,list));
 }
 function notFound(){return shell({title:'글을 찾을 수 없습니다 | 스피커스 기술 블로그',desc:'요청한 주소의 글은 공개되어 있지 않습니다.',path:'/blog',image:OG_BRAND,current:'blog',body:'<div class="shell page blog-index"><h1>글을 찾을 수 없습니다</h1><p class="lede">이 주소의 글은 공개되어 있지 않습니다. <a href="/blog">기술 블로그</a>에서 발행된 글을 볼 수 있습니다.</p></div>',jsonld:[]});}
-return {indexPage,seriesPage,postPage,bookPage,sitemapXml,robotsTxt,llmsTxt,blogListScript,writeAll,notFound};
+return {indexPage,seriesPage,postPage,bookPage,sitemapXml,robotsTxt,llmsTxt,blogListScript,searchJson,writeAll,notFound};
 
 
 }
