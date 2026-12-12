@@ -10,7 +10,7 @@
   var tokens=function(q){var n=norm(q);return n?n.split(' '):[];};
   var allIn=function(hay,toks){for(var i=0;i<toks.length;i++)if(hay.indexOf(toks[i])<0)return false;return true;};
   var setUrl=function(q){
-    try{var u=new URL(location.href);if(q)u.searchParams.set('q',q);else u.searchParams.delete('q');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){}
+    try{var u=new URL(location.href);if(q)u.searchParams.set('q',q);else u.searchParams.delete('q');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){if(window.console&&console.debug)console.debug('검색어 주소 갱신 생략',e&&e.name);}
   };
   var setStatus=function(t){status.textContent=t;};
 
@@ -77,7 +77,7 @@
       list.textContent='';
       res.forEach(function(d){
         var li=mk('li'),a=mk('a');a.href=d.u;
-        var se=mk('span','pi-series');se.appendChild(document.createTextNode(d.s));var tm=mk('time',null,d.d);tm.setAttribute('datetime',d.d);se.appendChild(tm);
+        var se=mk('span','pi-series');se.appendChild(document.createTextNode(d.s));
         var ti=mk('span','pi-title');ti.appendChild(mark(d.t,toks));
         var de=mk('span','pi-desc');de.appendChild(mark(snippet(d,toks),toks));
         a.appendChild(se);a.appendChild(ti);a.appendChild(de);li.appendChild(a);list.appendChild(li);
@@ -97,7 +97,7 @@
         setStatus('검색 결과 '+res.length+'건');
       }).catch(function(){setStatus('검색 데이터를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.');});
     };
-    input.addEventListener('focus',function(){load().catch(function(){});},{once:true});
+    input.addEventListener('focus',function(){load().catch(function(){setStatus('검색 데이터를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.');});},{once:true});
   }
 
   var sync=function(){var v=input.value;clear.hidden=!norm(v);run(v);setUrl(norm(v)?v.trim():'');};
