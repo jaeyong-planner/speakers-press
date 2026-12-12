@@ -186,7 +186,7 @@ export async function checkSitePages(root,assert,EMAIL,checkPublication){
 
   }
   checkPublication(about);
-  assert(about.includes('/assets/about-philosophy.webp')&&about.includes('/assets/about-edges.webp')&&/alt="[^"]{20,}"/.test(about),'about images');
+  assert(about.includes('/assets/about-philosophy.webp')&&about.includes('/assets/about-philosophy.gif')&&about.includes('(prefers-reduced-motion: reduce)')&&about.includes('/assets/about-edges.webp')&&/alt="[^"]{20,}"/.test(about),'about images');
   for(const b of bookOrder)assert(about.includes('href="/books/'+b+'"'),'about lists '+b);
   const banned=['혁신','미래를 선도','패러다임','차세대','게임 체인저','시너지','여정','한계를 넘','새로운 기준','최고의','세계 최초'];
   for(const w of banned)for(const [n,h] of [['about',about],['faq',faq]])assert(!h.replace(/<script[\s\S]*?<\/script>/g,'').includes(w),'cliche "'+w+'" in '+n);

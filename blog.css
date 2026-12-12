@@ -157,6 +157,7 @@ footer .footnote a{text-decoration:underline;text-underline-offset:.28em}
 .about-top h1{font-size:clamp(32px,3.5vw,52px);line-height:1.25;letter-spacing:-.035em;margin:0}
 .about-lede{font:400 clamp(18px,1.55vw,22px)/1.75 var(--serif);letter-spacing:-.015em;color:var(--bone);max-width:34em;margin:24px 0 0}
 .about-hero{margin:0;border:1px solid rgba(255,255,255,.08);background:#0d0d0d;overflow:hidden}
+.about-hero picture{display:block}
 .about-hero img{display:block;width:100%;height:auto;aspect-ratio:4/3;max-height:320px;object-fit:cover;object-position:50% 0}
 .about-body{padding:72px 0 112px}
 .about-intro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 48px;padding-bottom:72px;border-bottom:1px solid var(--rule)}

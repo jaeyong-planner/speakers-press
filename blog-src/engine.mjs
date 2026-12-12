@@ -350,7 +350,7 @@ ${crumbs([['스피커스','/'],['스피커스 철학','']])}
 <h1>${about.title}</h1>
 <p class="about-lede">${esc(about.lede)}</p>
 </div>
-<figure class="about-hero"><img src="/assets/about-philosophy.webp" width="1200" height="900" alt="검은 배경 위에 펼쳐진 책에서 주황색 선과 점으로 이어진 그물이 위로 피어오르고, 왼쪽 위에 스피커스 로고가 놓인 이미지" fetchpriority="high"></figure>
+<figure class="about-hero"><picture><source srcset="/assets/about-philosophy.webp" media="(prefers-reduced-motion: reduce)"><img src="/assets/about-philosophy.gif" width="520" height="390" alt="검은 배경 위에 펼쳐진 책에서 주황색 선과 점으로 이어진 그물이 위로 피어오르고, 왼쪽 위에 스피커스 로고가 놓인 이미지" fetchpriority="high"></picture></figure>
 </div></div>
 <div class="shell about-body">
 <section class="about-intro" aria-label="스피커스에 대하여">${about.intro.map(([h,p])=>'<div><h2>'+esc(h)+'</h2><p>'+esc(p)+'</p></div>').join('')}</section>
