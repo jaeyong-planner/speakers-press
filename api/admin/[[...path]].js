@@ -12,6 +12,12 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 
 function segmentsOf(req) {
   const url = new URL(req.url || '/', 'http://127.0.0.1');
+  // Vercel only routes one segment to this file; vercel.json rewrites deeper paths to ?__p=a/b/c.
+  const forced = (req.query && req.query.__p) || url.searchParams.get('__p');
+  if (forced) {
+    const parts = (Array.isArray(forced) ? forced.join('/') : String(forced)).split('/').filter(Boolean);
+    return {parts, url};
+  }
   if (req.query && req.query.path) {
     const p = req.query.path;
     const parts = Array.isArray(p) ? p : String(p).split('/').filter(Boolean);
