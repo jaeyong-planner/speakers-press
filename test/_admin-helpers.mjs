@@ -63,7 +63,17 @@ export function livePost(slug, book, ep, title, extra) {
       desc: title + ' 설명', answer: title + ' 답', src: '테스트 원고',
       sections: [{h: '첫 절', a: 'first', p: ['본문 문단입니다.']}],
       faq: [['질문', '답']],
-      figs: [{file: 'p001.webp', page: 1, alt: '발췌', cap: '발췌'}]
+      figs: [{file: 'p001.webp', page: 1, alt: '발췌', cap: '발췌'}],
+      takeaway: {caption: '정리', head: ['항목', '내용'], rows: [['핵심', '테스트']]}
     }
   }, extra || {});
+}
+
+export const LAB_META = {repo: 'https://github.com/jaeyong-planner/cue-atlas', repoName: 'cue-atlas', license: 'MIT', naver: 'https://blog.naver.com/carrotcap', naverDate: '2026년 12월 12일', video: 'https://youtu.be/example', videoLabel: '소개 영상', related: []};
+
+export function labPost(slug, book, ep, title, extra) {
+  const post = livePost(slug, book, ep, title, extra);
+  post.document.figs = [];
+  post.document.lab = Object.assign({}, LAB_META);
+  return post;
 }

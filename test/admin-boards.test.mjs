@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {beforeEach, describe, test} from 'node:test';
-import {call, login, setup, livePost} from './_admin-helpers.mjs';
+import {call, login, setup, livePost, labPost} from './_admin-helpers.mjs';
 
 const kst = v => v.replace(/(\d)T(\d)/g, '$1 $2');
 
@@ -55,8 +55,7 @@ describe('admin boards and post CRUD', {concurrency: false}, () => {
     assert.equal(sched.status, 200, JSON.stringify(sched.json));
     assert.equal(sched.json.post.publishState, 'scheduled');
     assert.equal(sched.json.post.publishLabel, kst('예약 · 2030-01-05T19:30 KST 공개 예정'));
-    const lab = livePost('test-board-lab', 'carrotcap-lab', 13, '연구실 테스트', {kind: 'book'});
-    lab.document.figs = [];
+    const lab = labPost('test-board-lab', 'carrotcap-lab', 13, '연구실 테스트', {kind: 'book'});
     const labSaved = await add(lab);
     assert.equal(labSaved.status, 200, JSON.stringify(labSaved.json));
     assert.equal(labSaved.json.post.kind, 'lab');
@@ -78,6 +77,17 @@ describe('admin boards and post CRUD', {concurrency: false}, () => {
     assert.deepEqual(vlamBoard.json.posts.map(p => p.slug), ['test-board-vlam']);
     const scheduled = await call('GET', '/api/admin/posts?board=all&status=scheduled', {cookie: s.cookie});
     assert.deepEqual(scheduled.json.posts.map(p => p.slug), ['test-board-vlam']);
+  });
+
+  test('live posts without a takeaway table are rejected before they can break public pages', async () => {
+    const s = await login();
+    const bare = livePost('test-no-takeaway', 'aiux', 31, '요약 표 없음');
+    delete bare.document.takeaway;
+    const res = await call('POST', '/api/admin/posts', {cookie: s.cookie, csrf: s.csrf, body: bare});
+    assert.equal(res.status, 400);
+    assert.equal(res.json.field, 'takeaway');
+    const draft = Object.assign({}, bare, {status: 'draft'});
+    assert.equal((await call('POST', '/api/admin/posts', {cookie: s.cookie, csrf: s.csrf, body: draft})).status, 200);
   });
 
   test('post create, update and delete work and reject unknown books', async () => {

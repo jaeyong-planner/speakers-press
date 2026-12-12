@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {beforeEach, describe, test} from 'node:test';
-import {call, login, setup, memoryStore, livePost, publicPage, clearPublicCache} from './_admin-helpers.mjs';
+import {call, login, setup, memoryStore, livePost, labPost, publicPage, clearPublicCache} from './_admin-helpers.mjs';
 
 const require = createRequire(import.meta.url);
 const {normalizeBook} = require('../lib/book-input.js');
@@ -98,9 +98,12 @@ describe('admin books API', {concurrency: false}, () => {
     const s = await login();
     const labBook = Object.assign({}, sample, {kind: 'lab'});
     const made = await call('POST', '/api/admin/books', {cookie: s.cookie, csrf: s.csrf, body: labBook});
-    const labPost = livePost('test-hidden-book-post', 'test-new-book', 1, '숨김 확인 글');
-    labPost.document.figs = [];
-    const savedPost = await call('POST', '/api/admin/posts', {cookie: s.cookie, csrf: s.csrf, body: labPost});
+    const noMeta = livePost('test-hidden-book-post', 'test-new-book', 1, '숨김 확인 글');
+    noMeta.document.figs = [];
+    const rejected = await call('POST', '/api/admin/posts', {cookie: s.cookie, csrf: s.csrf, body: noMeta});
+    assert.equal(rejected.status, 400);
+    assert.equal(rejected.json.field, 'lab');
+    const savedPost = await call('POST', '/api/admin/posts', {cookie: s.cookie, csrf: s.csrf, body: labPost('test-hidden-book-post', 'test-new-book', 1, '숨김 확인 글')});
     assert.equal(savedPost.status, 200, JSON.stringify(savedPost.json));
     assert.equal(savedPost.json.post.kind, 'lab');
     clearPublicCache();
@@ -108,6 +111,9 @@ describe('admin books API', {concurrency: false}, () => {
     assert.equal(index.status, 200, index.body.slice(0, 120));
     assert.ok(index.body.includes('숨김 확인 글'));
     assert.ok(index.body.includes('테스트 도서'));
+    const page = await publicPage('blog', '/api/public/blog?pathname=' + encodeURIComponent('/blog/test-hidden-book-post'));
+    assert.equal(page.status, 200, page.body.slice(0, 80));
+    assert.ok(page.body.includes('숨김 확인 글'));
     const hid = await call('PATCH', '/api/admin/books/' + made.json.book.id, {cookie: s.cookie, csrf: s.csrf, body: Object.assign({}, labBook, {status: 'hidden'})});
     assert.equal(hid.status, 200);
     clearPublicCache();

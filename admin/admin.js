@@ -41,6 +41,8 @@
     takeaway: {caption: '', head: ['', ''], rows: [['', '']]}
   };
 
+  const labTemplate = {repo: '', repoName: '', license: 'MIT', naver: '', naverDate: '', video: '', videoLabel: '', related: []};
+
   function show(el, on) { el.hidden = !on; }
   function field(id) { return document.querySelector('#' + id); }
 
@@ -59,8 +61,18 @@
     return {res, json};
   }
 
+  const fieldLabel = {
+    takeaway: '공개·예약 글에는 요약 표(takeaway: caption, head, rows)가 필요합니다.',
+    lab: '연구실 글에는 원문·저장소·영상 링크(document.lab)가 필요합니다.',
+    figs: '책 연재 글에는 본문 발췌 이미지(figs)가 1개 이상 필요합니다.',
+    book: '등록된 도서(게시판)를 고르세요.',
+    document: '공개·예약 글에는 설명, 핵심 요약, 본문 절, 자주 묻는 질문이 모두 필요합니다.',
+    publishAtKst: '예약 글에는 공개 예정일이 필요합니다.'
+  };
+
   function failText(json) {
     if (json && errorLabel[json.code]) return errorLabel[json.code];
+    if (json && fieldLabel[json.field]) return '저장하지 못했습니다. ' + fieldLabel[json.field];
     return '저장하지 못했습니다. ' + ((json && (json.field || json.code)) || '');
   }
 
@@ -165,7 +177,8 @@
 
   function fillPost(post) {
     postId = post && post.id ? post.id : '';
-    const doc = post && post.document ? post.document : blankDoc;
+    const labBoard = board === 'lab' || books.some(function (b) { return b.slug === board && b.kind === 'lab'; });
+    const doc = post && post.document ? post.document : (labBoard ? Object.assign({}, blankDoc, {lab: labTemplate}) : blankDoc);
     field('post-form-title').textContent = post ? '글 수정 · ' + post.title : '새 글';
     fillBookSelect(post ? post.book : '');
     field('slug').value = post ? post.slug : '';

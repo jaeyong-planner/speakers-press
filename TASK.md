@@ -130,3 +130,19 @@
   - `test/admin-security.test.mjs`
 - **Acceptance Criteria**:
   - `[AC-006-1]` **test_pass**: `test/admin-security.test.mjs` 테스트가 skip 없이 통과해야 함
+
+### - [x] [T-007] 공개 페이지를 깨뜨리는 불완전한 글 저장 차단
+- **@goal**: `G-02`
+- **@phase**: `P-02`
+- **@stage**: `W-02`
+- **@artifacts**:
+  - `lib/post-input.js`
+- **@symbols**:
+  - `lib/post-input.js#takeawayOk`
+  - `lib/post-input.js#labMetaOk`
+- **@tests**:
+  - `test/post-input.test.mjs`
+- **Acceptance Criteria**:
+  - `[AC-007-1]` **ast_symbol**: `lib/post-input.js#takeawayOk` 함수가 구현되어야 함
+  - `[AC-007-2]` **ast_symbol**: `lib/post-input.js#labMetaOk` 함수가 구현되어야 함
+  - `[AC-007-3]` **test_pass**: `test/post-input.test.mjs` 가 기존 글 전체 통과와 불완전 문서 거부를 검사하고 통과해야 함
