@@ -128,7 +128,7 @@
     "icn1"
   ],
   "functions": {
-    "api/public/*.js": {
+    "api/**/*.js": {
       "includeFiles": "{assets/**,app.js,blog-src/**}"
     }
   }
