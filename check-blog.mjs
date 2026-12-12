@@ -110,6 +110,29 @@ export async function checkBlog(root,{text,assert}){
     const js=await read('code-copy.js');assert(js.includes('navigator.clipboard')&&js.includes("execCommand('copy')")&&js.includes("'복사됨'"),'code-copy.js behavior');
     s_blocks=blocks;
   }
+  {// 검색: 블로그 목록, 연재 페이지, 색인 JSON
+    const searchOk=(html,kind,where)=>{
+      assert(/<form class="site-search" role="search" method="get" action="\/(blog|faq)" data-search="(blog|faq)"/.test(html)&&html.includes('data-search="'+kind+'"'),'search form '+where);
+      assert(/<input id="site-q-[a-z]+" class="search-input" type="search" name="q"/.test(html),'search input '+where);
+      assert(/<button type="button" class="search-clear" hidden>지우기<\/button>/.test(html),'search clear button '+where);
+      assert(/<p class="search-status" role="status" aria-live="polite" data-total="\d+">/.test(html),'search status live region '+where);
+      assert(html.includes('<script defer src="/site-search.js"></script>'),'site-search script '+where);
+      assert(/<label class="search-label" for="site-q-/.test(html),'search label '+where);
+    };
+    searchOk(idx,'blog','/blog');
+    assert(idx.includes('data-search-results')&&idx.includes('일치하는 글이 없습니다. 다른 단어로 다시 검색해 보세요.')&&idx.includes('<div class="tabs" data-tabs data-search-hide>'),'blog search results container + hidden tabs');
+    for(const b of seriesOrder){const sp=await read('blog/series/'+b+'/index.html');searchOk(sp,'blog','/blog/series/'+b);assert(sp.includes('data-scope="'+b+'"'),'series search scope '+b);}
+    const idxJson=JSON.parse(await read('blog-search.json'));
+    assert.equal(idxJson.length,posts.length,'search index covers every post');
+    for(const p of posts){
+      const d=idxJson.find(x=>x.u==='/blog/'+p.slug);assert(d,'search index entry '+p.slug);
+      assert(d.t===p.title&&d.b===p.book&&d.x===p.desc&&d.c.length>=400&&d.c.includes(p.answer.slice(0,30))&&d.c.includes(p.faq[0][0]),'search index fields '+p.slug);
+    }
+    const hit=(q)=>idxJson.filter(d=>q.toLowerCase().split(/\s+/).every(t=>(d.t+' '+d.x+' '+d.s+' '+d.k+' '+d.c).toLowerCase().includes(t))).map(d=>d.b);
+    assert.deepEqual(hit('liar atlas').sort(),['carrotcap-lab'],'search liar atlas');
+    assert(hit('mcp').length>=1&&hit('설치').length>=2&&hit('당근대장').length>=2&&hit('ai 서비스').length>=1&&hit('존재하지않는검색어').length===0,'search sample queries');
+    const js=await read('site-search.js');assert(js.includes("'Escape'")&&js.includes('replaceState')&&js.includes('blog-search.json')&&js.includes('검색 결과 '),'site-search.js behavior');
+  }
   const sm=await read('sitemap.xml');const locs=Array.from(sm.matchAll(/<loc>([^<]+)<\/loc>/g),m=>m[1]);
   const expected=[SITE+'/',SITE+'/blog',...seriesOrder.map(b=>SITE+'/blog/series/'+b),...bookOrder.map(b=>SITE+'/books/'+b),...posts.map(p=>SITE+'/blog/'+p.slug)];
   for(const u of expected)assert(locs.includes(u),'sitemap '+u);
@@ -169,6 +192,9 @@ export async function checkSitePages(root,assert,EMAIL,checkPublication){
   assert(f&&f.mainEntity.length===n,'faq json-ld count');
   assert.equal((faq.match(/<details[ >]/g)||[]).length,n,'faq details count');
   assert.equal((faq.match(/class="faq-group"/g)||[]).length,4,'faq groups');
+  assert(/<form class="site-search" role="search" method="get" action="\/faq" data-search="faq"/.test(faq)&&/<input id="site-q-faq" class="search-input" type="search" name="q"/.test(faq)&&faq.includes('<button type="button" class="search-clear" hidden>지우기</button>')&&/<p class="search-status" role="status" aria-live="polite" data-total="21">전체 21개 질문<\/p>/.test(faq)&&faq.includes('<script defer src="/site-search.js"></script>'),'faq search box');
+  assert.equal((faq.match(/data-faq-group/g)||[]).length,4,'faq groups tagged for search');
+  assert(faq.includes('data-search-empty hidden>일치하는 질문이 없습니다.')&&faq.includes('<a href="/contact">문의하기</a>')&&faq.includes('<nav class="faq-jump" data-search-hide'),'faq search empty state + hidden jump nav');
   assert(faq.includes('href="mailto:'+EMAIL+'"')&&faq.includes('href="/contact"')&&faq.includes('3MB'),'faq contact info');
   {// FAQ 구조: 결론 먼저 + 따라 할 순서 + 관련 이동 링크, 링크는 검증된 주소만
     const appSrc=await read('app.js');
