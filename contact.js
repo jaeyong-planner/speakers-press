@@ -95,7 +95,8 @@
       if (r.ok && j.ok === true && j.id) {
         say('ok', '문의가 접수되었습니다. 접수번호 <strong>' + String(j.id).replace(/[<>&"]/g, '') + '</strong>' + (j.file ? ', 첨부 파일도 함께 저장했습니다.' : '.') + ' 적어 주신 이메일로 답을 드리겠습니다.');
         form.reset(); showFile(); count.textContent = '0';
-      } else if (j.code === 'not_configured') fallback('지금은 웹 문의 저장소가 아직 연결되지 않아 웹으로 보낼 수 없습니다.');
+      } else if (r.status === 429 || j.code === 'rate_limited') say('error', '같은 주소에서 문의가 너무 많이 들어왔습니다. 한 시간 뒤에 다시 보내 주세요.');
+      else if (j.code === 'not_configured') fallback('지금은 웹 문의 저장소가 아직 연결되지 않아 웹으로 보낼 수 없습니다.');
       else if (r.status === 400 && j.field) { setErr(j.field, j.code === 'file_size' ? '파일은 3MB 이하만 보낼 수 있습니다.' : j.code === 'file_type' ? '이 형식의 파일은 받을 수 없습니다.' : '이 항목을 다시 확인해 주세요.'); fields[j.field].focus(); say('error', '표시된 항목을 확인해 주세요.'); }
       else if (r.status === 413) fallback('첨부 파일이 너무 커서 보내지 못했습니다.');
       else if (j.code === 'too_fast') say('error', '너무 빨리 보내졌습니다. 잠시 뒤 다시 눌러 주세요.');

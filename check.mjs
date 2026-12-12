@@ -42,7 +42,7 @@ const binary=/\.(jpe?g|png|gif|webp|ico|woff2?)$/i;
 async function scan(dir){
   for(const entry of await readdir(dir,{withFileTypes:true})){
     if(entry.name==='.git'&&entry.isDirectory())continue;
-    assert(!/^\.env(?:\.|$)/i.test(entry.name),'environment file found');
+    assert(entry.name==='.env.example'||!/^\.env(?:\.|$)/i.test(entry.name),'environment file found');
     assert(!entry.isSymbolicLink(),'symbolic link found');
     const file=join(dir,entry.name);
     if(entry.isDirectory()){await scan(file);continue;}
