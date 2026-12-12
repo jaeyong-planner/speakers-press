@@ -1,4 +1,4 @@
-// Supabase 가 연결된 배포에서만 공개 블로그를 서버 함수로 보낸다.
+// speakers DB(carrot-office Supabase)가 연결된 배포에서만 공개 블로그를 서버 함수로 보낸다.
 // 환경 변수가 없으면 정적 파일(posts.mjs 폴백)을 그대로 둔다.
 export const config = {
   matcher: ['/blog', '/blog/:path*', '/books/:path*', '/sitemap.xml', '/llms.txt', '/app.js', '/blog-search.json']
@@ -12,7 +12,7 @@ function rewrite(request, pathname, search) {
 }
 
 export default function middleware(request) {
-  const db = Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+  const db = Boolean(process.env.SPEAKERS_DB_PROJECT_REF && process.env.SPEAKERS_DB_PASSWORD);
   if (!db) return;
   const url = new URL(request.url);
   const path = url.pathname;

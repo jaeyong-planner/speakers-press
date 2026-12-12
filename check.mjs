@@ -41,7 +41,7 @@ const patterns={
 const binary=/\.(jpe?g|png|gif|webp|ico|woff2?)$/i;
 async function scan(dir){
   for(const entry of await readdir(dir,{withFileTypes:true})){
-    if(entry.name==='.git'&&entry.isDirectory())continue;
+    if((entry.name==='.git'||entry.name==='node_modules')&&entry.isDirectory())continue;
     assert(entry.name==='.env.example'||!/^\.env(?:\.|$)/i.test(entry.name),'environment file found');
     assert(!entry.isSymbolicLink(),'symbolic link found');
     const file=join(dir,entry.name);

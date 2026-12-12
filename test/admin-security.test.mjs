@@ -83,8 +83,8 @@ describe('speakers admin security', {concurrency: false}, () => {
 
   beforeEach(() => {
     process.env.SPEAKERS_STORE = 'memory';
-    delete process.env.SUPABASE_URL;
-    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    delete process.env.SPEAKERS_DB_PROJECT_REF;
+    delete process.env.SPEAKERS_DB_PASSWORD;
     delete process.env.CONTACT_DRIVE_WEBHOOK_URL;
     delete process.env.CONTACT_WEBHOOK_SECRET;
     delete process.env.CONTACT_RATE_LIMIT;
@@ -320,8 +320,9 @@ describe('speakers admin security', {concurrency: false}, () => {
     assert.match(sql, /set public = false/);
 
     const storeSrc = await readFile(new URL('../lib/store.js', import.meta.url), 'utf8');
-    assert.match(storeSrc, /const PUBLIC_POSTS_PATH = '\/blog_posts_public\?/);
-    assert.match(storeSrc, /rest\('GET', PUBLIC_POSTS_PATH\)/);
+    assert.match(storeSrc, /from speakers\.blog_posts_public/);
+    assert.match(storeSrc, /username: 'speakers_app\.' \+ ref/);
+    assert.doesNotMatch(storeSrc, /SERVICE_ROLE/);
 
     const child = spawnSync(process.execPath, ['scripts/hash-admin-password.mjs'], {input: PASS + '\n', encoding: 'utf8'});
     assert.equal(child.status, 0);
