@@ -10,7 +10,7 @@
 <body>
 <main id="gate">
   <h1>스피커스 관리</h1>
-  <p class="lede">글과 문의를 이 화면에서만 다룹니다. 검색 엔진에 열리지 않습니다.</p>
+  <p class="lede">글, 도서, 문의를 이 화면에서만 다룹니다. 검색 엔진에 열리지 않습니다.</p>
   <form id="login">
     <label for="pw">비밀번호</label>
     <input id="pw" name="password" type="password" autocomplete="current-password" required minlength="12">
@@ -23,61 +23,117 @@
     <p class="mark">스피커스 관리</p>
     <nav aria-label="관리 메뉴">
       <button type="button" id="tab-posts" aria-pressed="true">글</button>
+      <button type="button" id="tab-books" aria-pressed="false">도서</button>
       <button type="button" id="tab-inquiries" aria-pressed="false">문의</button>
       <button type="button" id="logout">나가기</button>
     </nav>
   </header>
   <section id="posts">
-    <div class="split">
-      <div>
-        <div class="row">
-          <h2>글</h2>
-          <button type="button" id="new-post">새 글</button>
-        </div>
-        <ul id="post-list" class="list"></ul>
-      </div>
-      <form id="post-form">
-        <p class="hint">예약 시각은 한국 표준시(Asia/Seoul)입니다. 초고와 보관, 아직 오지 않은 예약은 공개 블로그에 나오지 않습니다.</p>
-        <label for="slug">슬러그</label>
-        <input id="slug" name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*">
-        <label for="book">연재</label>
-        <select id="book" name="book">
-          <option value="ai-service-planning">AI 서비스 기획</option>
-          <option value="against-the-odds">세상이 안 된다고 한 사람들</option>
-          <option value="vlam">VLAM</option>
-          <option value="aiux">AIUX</option>
-          <option value="carrotcap-lab">당근대장 연구실</option>
-        </select>
-        <label for="book-custom">다른 연재 슬러그</label>
-        <input id="book-custom" name="book-custom" autocomplete="off">
-        <label for="ep">편</label>
-        <input id="ep" name="ep" type="number" min="1" max="999" required>
-        <label for="title">제목</label>
-        <input id="title" name="title" required>
-        <label for="kind">종류</label>
-        <select id="kind" name="kind">
-          <option value="book">책 연재</option>
-          <option value="lab">연구 연재</option>
-        </select>
-        <label for="status">상태</label>
-        <select id="status" name="status">
-          <option value="draft">초고</option>
-          <option value="scheduled">예약</option>
-          <option value="published">공개</option>
-          <option value="archived">보관</option>
-        </select>
-        <label for="publish-at">공개 시각 (한국 표준시)</label>
-        <input id="publish-at" name="publish-at" type="datetime-local">
-        <label for="doc">본문 JSON</label>
-        <textarea id="doc" name="doc" rows="18" spellcheck="false"></textarea>
-        <div class="row">
-          <button type="submit">저장</button>
-          <button type="button" id="preview">미리보기</button>
-          <button type="button" id="delete-post">삭제</button>
-        </div>
-        <p id="post-msg" role="status"></p>
-      </form>
+    <div class="row">
+      <h2>게시판</h2>
+      <button type="button" id="new-post">새 글</button>
     </div>
+    <nav id="boards" class="boards" aria-label="게시판 선택"></nav>
+    <div class="row">
+      <label for="pstatus" class="inline">상태</label>
+      <select id="pstatus" name="pstatus">
+        <option value="">전체 상태</option>
+        <option value="draft">초고</option>
+        <option value="scheduled">예약</option>
+        <option value="published">공개</option>
+        <option value="archived">보관</option>
+      </select>
+      <p id="board-summary" class="hint" role="status"></p>
+    </div>
+    <p class="hint">모든 날짜는 한국 표준시(KST)입니다. 생성일은 처음 저장한 시각, 수정일은 마지막으로 저장한 시각, 공개 예정일은 예약한 공개 시각입니다.</p>
+    <div class="table-wrap">
+      <table id="post-table" class="grid">
+        <thead><tr><th scope="col">게시판</th><th scope="col">편</th><th scope="col">제목</th><th scope="col">상태</th><th scope="col">생성일</th><th scope="col">수정일</th><th scope="col">공개 예정일 · 공개일</th></tr></thead>
+        <tbody id="post-rows"></tbody>
+      </table>
+    </div>
+    <form id="post-form">
+      <h2 id="post-form-title">새 글</h2>
+      <dl id="post-dates" class="dates"></dl>
+      <p class="hint">초고와 보관, 아직 오지 않은 예약은 공개 블로그에 나오지 않습니다. 숨김 도서의 글도 나오지 않습니다.</p>
+      <label for="book">게시판(도서)</label>
+      <select id="book" name="book" required></select>
+      <label for="ep">편</label>
+      <input id="ep" name="ep" type="number" min="1" max="999" required>
+      <label for="title">제목</label>
+      <input id="title" name="title" required>
+      <label for="slug">슬러그</label>
+      <input id="slug" name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*">
+      <label for="status">상태</label>
+      <select id="status" name="status">
+        <option value="draft">초고</option>
+        <option value="scheduled">예약</option>
+        <option value="published">공개</option>
+        <option value="archived">보관</option>
+      </select>
+      <label for="publish-at">공개 예정일 (예약 공개 시각, 한국 표준시)</label>
+      <input id="publish-at" name="publish-at" type="datetime-local">
+      <label for="doc">본문 JSON</label>
+      <textarea id="doc" name="doc" rows="18" spellcheck="false"></textarea>
+      <div class="row">
+        <button type="submit">저장</button>
+        <button type="button" id="preview">미리보기</button>
+        <button type="button" id="delete-post">삭제</button>
+      </div>
+      <p id="post-msg" role="status"></p>
+    </form>
+  </section>
+  <section id="books" hidden>
+    <div class="row">
+      <h2>도서</h2>
+      <button type="button" id="new-book">새 도서</button>
+    </div>
+    <p class="hint">도서는 게시판이자 공개 블로그의 연재 목록입니다. 글이 남아 있는 도서는 지울 수 없습니다. 공개 블로그에서 내리려면 상태를 숨김으로 바꾸세요.</p>
+    <div class="table-wrap">
+      <table id="book-table" class="grid">
+        <thead><tr><th scope="col">순서</th><th scope="col">제목</th><th scope="col">슬러그</th><th scope="col">종류</th><th scope="col">상태</th><th scope="col">글 수</th><th scope="col">생성일</th><th scope="col">수정일</th></tr></thead>
+        <tbody id="book-rows"></tbody>
+      </table>
+    </div>
+    <form id="book-form">
+      <h2 id="book-form-title">새 도서</h2>
+      <dl id="book-dates" class="dates"></dl>
+      <label for="b-title">제목</label>
+      <input id="b-title" name="title" required maxlength="120">
+      <label for="b-slug">슬러그 (주소에 쓰임)</label>
+      <input id="b-slug" name="slug" required maxlength="40" pattern="[a-z0-9]+(?:-[a-z0-9]+)*">
+      <label for="b-kind">종류</label>
+      <select id="b-kind" name="kind">
+        <option value="book">책 연재</option>
+        <option value="lab">연구실 연재</option>
+      </select>
+      <label for="b-status">상태</label>
+      <select id="b-status" name="status">
+        <option value="active">공개</option>
+        <option value="hidden">숨김</option>
+      </select>
+      <label for="b-order">순서 (작을수록 앞)</label>
+      <input id="b-order" name="sort_order" type="number" min="0" max="9999" value="100">
+      <label for="b-subtitle">부제</label>
+      <input id="b-subtitle" name="subtitle" maxlength="200">
+      <label for="b-series">연재 이름</label>
+      <input id="b-series" name="series_title" maxlength="120">
+      <label for="b-intro">소개</label>
+      <textarea id="b-intro" name="intro" rows="4" maxlength="1000"></textarea>
+      <label for="b-isbn">ISBN (10자리 또는 13자리 숫자)</label>
+      <input id="b-isbn" name="isbn" inputmode="numeric" maxlength="13">
+      <label for="b-cover">표지 경로 (/assets/...)</label>
+      <input id="b-cover" name="cover" maxlength="240">
+      <label for="b-lecture-url">강의·원문 주소 (https://)</label>
+      <input id="b-lecture-url" name="lecture_url" type="url" maxlength="300">
+      <label for="b-lecture-label">강의·원문 이름</label>
+      <input id="b-lecture-label" name="lecture_label" maxlength="120">
+      <div class="row">
+        <button type="submit">저장</button>
+        <button type="button" id="delete-book">삭제</button>
+      </div>
+      <p id="book-msg" role="status"></p>
+    </form>
   </section>
   <section id="inquiries" hidden>
     <div class="split">

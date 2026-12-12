@@ -31,7 +31,7 @@
 
 ## 4. TASK
 
-### - [ ] [T-001] speakers.books 테이블 마이그레이션
+### - [x] [T-001] speakers.books 테이블 마이그레이션
 - **@goal**: `G-02`
 - **@phase**: `P-01`
 - **@stage**: `W-01`
@@ -43,7 +43,7 @@
   - `[AC-001-1]` **file_exists**: `supabase/migrations/20261212150000_speakers_books.sql` 파일이 있어야 함
   - `[AC-001-2]` **test_pass**: `test/books-migration.test.mjs` 가 FORCE RLS, deny 정책, speakers_app 권한, 글 FK, public·kms 무변경을 검사하고 통과해야 함
 
-### - [ ] [T-002] 도서 입력 검증과 저장소
+### - [x] [T-002] 도서 입력 검증과 저장소
 - **@goal**: `G-01`
 - **@phase**: `P-01`
 - **@stage**: `W-01`
@@ -64,7 +64,7 @@
   - `[AC-002-3]` **ast_symbol**: `lib/store.js#deleteBook` 메서드가 구현되어야 함
   - `[AC-002-4]` **test_pass**: `test/admin-books.test.mjs` 테스트가 skip 없이 통과해야 함
 
-### - [ ] [T-003] 도서 CRUD API와 게시판 필터·날짜 응답
+### - [x] [T-003] 도서 CRUD API와 게시판 필터·날짜 응답
 - **@goal**: `G-01`
 - **@phase**: `P-01`
 - **@stage**: `W-01`
@@ -84,7 +84,7 @@
   - `[AC-003-3]` **ast_symbol**: `lib/admin-boards.js#presentDates` 함수가 구현되어야 함
   - `[AC-003-4]` **test_pass**: `test/admin-boards.test.mjs` 가 도서별·연구실·전체 게시판, 글 등록·수정·삭제, 생성일·수정일·공개 예정일 응답을 검사하고 통과해야 함
 
-### - [ ] [T-004] 관리자 화면: 도서 탭, 게시판 분리, 날짜 표시
+### - [x] [T-004] 관리자 화면: 도서 탭, 게시판 분리, 날짜 표시
 - **@goal**: `G-01`
 - **@phase**: `P-02`
 - **@stage**: `W-02`
@@ -103,7 +103,7 @@
   - `[AC-004-3]` **ast_symbol**: `admin/admin.js#dateLines` 함수가 구현되어야 함
   - `[AC-004-4]` **test_pass**: `test/admin-ui.test.mjs` 테스트가 skip 없이 통과해야 함
 
-### - [ ] [T-005] 공개 사이트가 DB 도서를 연재 목록과 필터에 사용
+### - [x] [T-005] 공개 사이트가 DB 도서를 연재 목록과 필터에 사용
 - **@goal**: `G-01`
 - **@phase**: `P-02`
 - **@stage**: `W-02`
@@ -120,7 +120,7 @@
   - `[AC-005-2]` **ast_symbol**: `blog-src/engine.mjs#applyDbBooks` 함수가 구현되어야 함
   - `[AC-005-3]` **test_pass**: `test/public-books.test.mjs` 테스트가 skip 없이 통과해야 함
 
-### - [ ] [T-006] 보안 회귀 테스트
+### - [x] [T-006] 보안 회귀 테스트
 - **@goal**: `G-02`
 - **@phase**: `P-02`
 - **@stage**: `W-02`
