@@ -347,13 +347,16 @@ function aboutPage(){
 <div class="shell page about-top"><div class="about-top-grid">
 <div class="about-top-text">
 ${crumbs([['스피커스','/'],['스피커스 철학','']])}
-<h1>${about.title}</h1>
-<p class="about-lede">${esc(about.lede)}</p>
+<h1>종이에 가두지 않는 책,<br><span class="about-accent">코드와 강의</span>로 이어지는 지식</h1>
+<p class="about-lede">${about.lede}</p>
+<p class="about-actions"><a class="about-action" href="/#/books">도서 목록 보기</a><a class="about-action about-action-sub" href="/blog">기술 블로그 보기</a></p>
 </div>
 <figure class="about-hero"><picture><source srcset="/assets/about-philosophy.webp" media="(prefers-reduced-motion: reduce)"><img src="/assets/about-philosophy.gif" width="520" height="390" alt="검은 배경 위에 펼쳐진 책에서 주황색 선과 점으로 이어진 그물이 위로 피어오르고, 왼쪽 위에 스피커스 로고가 놓인 이미지" fetchpriority="high"></picture></figure>
 </div></div>
 <div class="shell about-body">
-<section class="about-intro" aria-label="스피커스에 대하여">${about.intro.map(([h,p])=>'<div><h2>'+esc(h)+'</h2><p>'+esc(p)+'</p></div>').join('')}</section>
+<section class="about-intro" aria-label="스피커스에 대하여">${about.intro.map(([h,p])=>'<div><h2>'+esc(h)+'</h2><p>'+p+'</p></div>').join('')}
+</section>
+<dl class="about-facts"><div><dt>10쪽</dt><dd>사기 전에 넘겨 볼 수 있는 실제 내지</dd></div><div><dt>195건</dt><dd>『VLAM 서비스 구축』이 토대로 한, 원문 대조를 마친 원전 자료</dd></div><div><dt>3개 국어</dt><dd>유튜브에서 이어지는 한국어, 영어, 일본어 강의</dd></div></dl>
 <section class="about-books" aria-labelledby="ab-books"><h2 id="ab-books">지금까지 낸 책</h2><ul class="ab-books">${bookRows}</ul></section>
 <section class="about-rules" aria-labelledby="ab-rules">
 <figure class="about-side"><img src="/assets/about-edges.webp" width="632" height="648" alt="어두운 배경 앞, 검은 표지 아래로 미색 책장 단면이 겹겹이 보이고 주황색 가름끈이 늘어진 책 모서리" loading="lazy"></figure>
