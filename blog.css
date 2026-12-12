@@ -39,8 +39,20 @@
 .post-list{margin:6px 0 16px;padding-left:1.2em}
 .post-list li{margin:0 0 8px;color:#dcd7cd}
 .post-list li::marker{color:var(--orange)}
-.post-code{margin:6px 0 18px;padding:16px 18px;background:var(--ink-2);border:1px solid var(--rule);border-left:3px solid var(--orange);overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+.post-code{margin:0;padding:16px 18px;background:var(--ink-2);border:1px solid var(--rule);border-left:3px solid var(--orange);overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
 .post-code code{display:block;font:400 14px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;color:var(--bone);white-space:pre;word-break:normal;overflow-wrap:normal;tab-size:2}
+.code-block{margin:6px 0 18px;border:1px solid var(--rule);background:var(--ink-2);max-width:100%}
+.code-block .post-code{border:0;border-top:1px solid var(--rule)}
+.code-actions{display:flex;align-items:center}
+.code-status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.code-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 6px 6px 18px;min-height:44px}
+.code-label{font:700 14px/1.5 var(--sans);color:var(--bone-dim)}
+.code-copy{appearance:none;flex:none;min-width:76px;min-height:34px;padding:6px 14px;background:transparent;color:var(--bone);border:1px solid var(--bone-dim);border-radius:0;font:700 14px/1.3 var(--sans);cursor:pointer;transition:color .2s,border-color .2s,background .2s}
+.code-copy:hover{border-color:var(--orange);color:var(--orange)}
+.code-copy:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.code-copy.is-done{background:var(--orange);border-color:var(--orange);color:var(--ink)}
+.code-copy.is-fail{border-color:var(--bone);color:var(--bone)}
+@media(max-width:520px){.code-head{padding-left:14px}.code-block .post-code{padding:14px}}
 .post-code:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
 .capture{margin:40px 0;max-width:640px}
 .capture-zoom{display:block;border:1px solid var(--rule);background:#fff;cursor:zoom-in;transition:border-color .25s}

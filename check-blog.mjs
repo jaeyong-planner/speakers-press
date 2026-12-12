@@ -10,7 +10,7 @@ const pubDate=p=>p.date||PUBLISHED;
 const STORE='https://carrotcap.upaper.kr/';
 export async function checkBlog(root,{text,assert}){
   const read=p=>readFile(join(root,p),'utf8');
-  const pages=[];const counts={posts:0,figs:0,faq:0,jsonld:0,links:0};
+  let s_blocks=0;const pages=[];const counts={posts:0,figs:0,faq:0,jsonld:0,links:0};
   assert(posts.length>=8&&posts.length<=60,'post count '+posts.length);
   assert.equal(new Set(posts.map(p=>p.slug)).size,posts.length,'unique slugs');
   for(const b of seriesOrder){const eps=posts.filter(p=>p.book===b).map(p=>p.ep).sort((x,y)=>x-y);assert(eps.length>=(labs[b]?1:2),'series '+b);assert.deepEqual(eps,eps.map((_,i)=>i+1),'episode order '+b);}
@@ -89,12 +89,33 @@ export async function checkBlog(root,{text,assert}){
     if(i<series.length-1)assert(html.includes('rel="next" href="/blog/'+series.find(x=>x.ep===p.ep+1).slug+'"'),'next link '+p.slug);
     assert(!/[\u4e00-\u9fff]/.test(html),'hanja in '+p.slug);
   }
+  {// 코드 블록: 머리줄 라벨 + 복사 버튼, 사이트 전체에 pre마다 복사 버튼
+    let blocks=0;
+    for(const p of posts){
+      const html=await read('blog/'+p.slug+'/index.html');
+      const figs=html.match(/<figure class="code-block">[\s\S]*?<\/figure>/g)||[];
+      const pres=(html.match(/<pre[\s>]/g)||[]).length;
+      assert.equal(figs.length,pres,'every pre sits in a code-block '+p.slug);
+      for(const f of figs){
+        blocks++;
+        assert(/<figcaption class="code-head"><span class="code-label" id="code-l\d+">[^<]{2,}<\/span>/.test(f),'code label '+p.slug);
+        assert(/<button type="button" class="code-copy" aria-label="코드 복사" hidden>복사<\/button>/.test(f),'copy button '+p.slug);
+        assert(/class="code-status" role="status" aria-live="polite"/.test(f),'copy status live region '+p.slug);
+        assert(/<pre class="post-code" tabindex="0" aria-labelledby="code-l\d+"><code>/.test(f),'code pre '+p.slug);
+        const lbl=f.match(/class="code-label"[^>]*>([^<]+)</)[1];assert(!/^[A-Z0-9 &.\-]{4,}$/.test(lbl),'no uppercase eyebrow label: '+lbl);
+      }
+      if(pres)assert(html.includes('<script defer src="/code-copy.js">'),'code-copy script '+p.slug);
+    }
+    assert(blocks>=3,'code blocks found '+blocks);
+    const js=await read('code-copy.js');assert(js.includes('navigator.clipboard')&&js.includes("execCommand('copy')")&&js.includes("'복사됨'"),'code-copy.js behavior');
+    s_blocks=blocks;
+  }
   const sm=await read('sitemap.xml');const locs=Array.from(sm.matchAll(/<loc>([^<]+)<\/loc>/g),m=>m[1]);
   const expected=[SITE+'/',SITE+'/blog',...seriesOrder.map(b=>SITE+'/blog/series/'+b),...bookOrder.map(b=>SITE+'/books/'+b),...posts.map(p=>SITE+'/blog/'+p.slug)];
   for(const u of expected)assert(locs.includes(u),'sitemap '+u);
   const rb=await read('robots.txt');assert(rb.includes('Sitemap: '+SITE+'/sitemap.xml')&&/User-agent: GPTBot\nAllow: \//.test(rb)&&!/Disallow: \/\s/.test(rb),'robots');
   const ll=await read('llms.txt');assert(ll.startsWith('# ')&&posts.every(p=>ll.includes(SITE+'/blog/'+p.slug)),'llms.txt');
-  return {pages,summary:'BLOG PASS | posts='+counts.posts+' series='+seriesOrder.length+' static pages='+pages.length+' captures='+counts.figs+' faq='+counts.faq+' json-ld blocks='+counts.jsonld+' links checked='+counts.links+' sitemap urls='+locs.length};
+  return {pages,summary:'BLOG PASS | posts='+counts.posts+' series='+seriesOrder.length+' static pages='+pages.length+' captures='+counts.figs+' faq='+counts.faq+' json-ld blocks='+counts.jsonld+' links checked='+counts.links+' sitemap urls='+locs.length+' code blocks with copy='+s_blocks};
 }
 
 // 문의 페이지와 /api/contact 처리기 검증

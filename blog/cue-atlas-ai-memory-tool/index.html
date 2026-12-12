@@ -31,6 +31,7 @@
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/blog.css">
   <script defer src="/blog.js"></script>
+  <script defer src="/code-copy.js"></script>
   <script defer src="/share.js"></script>
   <script defer src="/tabs.js"></script>
   <script defer src="/buy-modal.js"></script>
@@ -54,7 +55,7 @@
 <section aria-labelledby="q1"><h2 id="q1">새 대화마다 같은 절차를 또 설명해야 하는 이유가 무엇인가요?</h2><p class="qa">AI 에이전트와 일하다 보면 새 대화마다 어제 알려 준 절차를 또 설명하게 되는데, 에이전트가 그 절차를 다음 대화로 가져가지 못하기 때문입니다.</p><p>저자는 피클과 DOTS가 &quot;대신 기억해 주는&quot; 에이전트라면, 자신이 만든 오픈소스 Cue Atlas는 그 기억을 내가 소유하게 하는 도구라고 소개합니다. 기억을 서비스에 맡기지 않고 내 폴더에 두는 쪽을 택한 것입니다.</p></section>
 <section aria-labelledby="q2"><h2 id="q2">Cue Atlas는 무엇을 저장하고 어떻게 쓰나요?</h2><p class="qa">작업 단계마다 Cue와 통과 기준을 저장하고, 같은 방법이 나오면 재사용해 다음 할 일을 안내합니다.</p><ul class="post-list"><li>작업 단계마다 Cue와 통과 기준을 저장</li><li>같은 방법이면 재사용하고, 다음 할 일을 바로 안내</li><li>계정이나 웹 화면 없이 내 폴더(./atlas/)에 버전 있는 마크다운으로 보관</li><li>Python CLI와 로컬 MCP 서버로 코딩 AI 안에서도 사용</li></ul><p>README의 예시는 이렇습니다. 첫 작업에서 &quot;단위 확인&quot;과 &quot;결과 기록&quot; 두 단계를 지시, 통과 기준, 실제 확인한 결과와 함께 저장합니다. 두 번째 작업에서 같은 지시와 기준으로 첫 단계를 마치면 Cue Atlas가 첫 단계의 Cue를 재사용해, 다음은 &quot;Record result&quot;라고 next_step으로 알려 줍니다.</p></section>
 <figure class="post-table"><table><caption>Cue Atlas가 한 단계마다 남기는 기록 (저장소 README 기준)</caption><thead><tr><th scope="col">항목</th><th scope="col">옵션 이름</th><th scope="col">무엇을 적나요</th></tr></thead><tbody><tr><th scope="row">할 일</th><td>--instruction</td><td>이 단계에서 해야 할 일</td></tr><tr><th scope="row">통과 기준</th><td>--criterion</td><td>끝났다고 판단하는 기준</td></tr><tr><th scope="row">실제 확인한 결과</th><td>--evidence</td><td>직접 확인한 내용</td></tr><tr><th scope="row">다음 단계 안내</th><td>next_step</td><td>같은 Cue를 만났을 때 다음에 할 일</td></tr></tbody></table></figure>
-<section aria-labelledby="q3"><h2 id="q3">첫 인계는 어떻게 해 볼 수 있나요?</h2><p class="qa">Git과 Python 3.12 이상만 있으면 AI 계정이나 API 키 없이 내 컴퓨터에서 첫 실습을 해 볼 수 있습니다. 아래는 README의 설치와 실습 명령입니다.</p><pre class="post-code" tabindex="0"><code>git clone https://github.com/jaeyong-planner/cue-atlas.git
+<section aria-labelledby="q3"><h2 id="q3">첫 인계는 어떻게 해 볼 수 있나요?</h2><p class="qa">Git과 Python 3.12 이상만 있으면 AI 계정이나 API 키 없이 내 컴퓨터에서 첫 실습을 해 볼 수 있습니다. 아래는 README의 설치와 실습 명령입니다.</p><figure class="code-block"><figcaption class="code-head"><span class="code-label" id="code-l2">터미널 명령</span><span class="code-actions"><button type="button" class="code-copy" aria-label="코드 복사" hidden>복사</button><span class="code-status" role="status" aria-live="polite"></span></span></figcaption><pre class="post-code" tabindex="0" aria-labelledby="code-l2"><code>git clone https://github.com/jaeyong-planner/cue-atlas.git
 cd cue-atlas
 python3 -m venv .venv
 . .venv/bin/activate
@@ -67,15 +68,15 @@ cueatlas work observe JOB-1 --distinct --position 2 --title &quot;Record result&
 cueatlas work publish JOB-1 --expected 2 --title &quot;Unit review&quot; --label &quot;Unit review&quot; --evidence &quot;Checked the two-step sequence.&quot;
 
 cueatlas work observe JOB-2 --position 1 --title &quot;Check units&quot; --instruction &quot;Compare the column unit with the source.&quot; --criterion &quot;Both units match.&quot; --evidence &quot;Confirmed both columns use grams.&quot;
-cueatlas work show JOB-2</code></pre><p>Windows PowerShell용 설치 명령은 저장소 README에 따로 있습니다. JOB-2에서 첫 단계와 같은 지시와 통과 기준으로 기록한 뒤 work show를 실행했을 때, 출력의 next_step 제목이 Record result이면 성공입니다. 기본 저장 위치는 ./atlas/이고, 다른 세션에서 이어가려면 cueatlas --atlas PATH 명령으로 같은 폴더를 지정합니다.</p></section>
-<section aria-labelledby="q4"><h2 id="q4">코딩 AI 안에서는 어떻게 연결하나요?</h2><p class="qa">MCP 클라이언트가 로컬 cueatlas-mcp를 표준 입출력으로 실행하게 설정하고, 만들어 둔 atlas 폴더의 절대 경로를 --atlas로 넘깁니다.</p><pre class="post-code" tabindex="0"><code>{
+cueatlas work show JOB-2</code></pre></figure><p>Windows PowerShell용 설치 명령은 저장소 README에 따로 있습니다. JOB-2에서 첫 단계와 같은 지시와 통과 기준으로 기록한 뒤 work show를 실행했을 때, 출력의 next_step 제목이 Record result이면 성공입니다. 기본 저장 위치는 ./atlas/이고, 다른 세션에서 이어가려면 cueatlas --atlas PATH 명령으로 같은 폴더를 지정합니다.</p></section>
+<section aria-labelledby="q4"><h2 id="q4">코딩 AI 안에서는 어떻게 연결하나요?</h2><p class="qa">MCP 클라이언트가 로컬 cueatlas-mcp를 표준 입출력으로 실행하게 설정하고, 만들어 둔 atlas 폴더의 절대 경로를 --atlas로 넘깁니다.</p><figure class="code-block"><figcaption class="code-head"><span class="code-label" id="code-l3">MCP 설정 (JSON)</span><span class="code-actions"><button type="button" class="code-copy" aria-label="코드 복사" hidden>복사</button><span class="code-status" role="status" aria-live="polite"></span></span></figcaption><pre class="post-code" tabindex="0" aria-labelledby="code-l3"><code>{
   &quot;mcpServers&quot;: {
     &quot;cue-atlas&quot;: {
       &quot;command&quot;: &quot;/absolute/path/to/.venv/bin/cueatlas-mcp&quot;,
       &quot;args&quot;: [&quot;--atlas&quot;, &quot;/absolute/path/to/atlas&quot;]
     }
   }
-}</code></pre><p>서버는 읽기 전용으로 시작하므로, 관찰 결과나 진행 지점까지 저장하게 하려면 실행 인수에 --allow-writes를 더합니다. 터미널이 낯설다면 로컬 도구를 실행할 수 있는 코딩 AI에서 프로젝트 폴더를 열고 대화로 시작하는 방법도 README가 안내합니다. 사용자는 바꿀 일과 성공 기준을 정하고, Cue Atlas 실행과 결과 확인은 AI가 맡습니다.</p></section>
+}</code></pre></figure><p>서버는 읽기 전용으로 시작하므로, 관찰 결과나 진행 지점까지 저장하게 하려면 실행 인수에 --allow-writes를 더합니다. 터미널이 낯설다면 로컬 도구를 실행할 수 있는 코딩 AI에서 프로젝트 폴더를 열고 대화로 시작하는 방법도 README가 안내합니다. 사용자는 바꿀 일과 성공 기준을 정하고, Cue Atlas 실행과 결과 확인은 AI가 맡습니다.</p></section>
 <section aria-labelledby="q5"><h2 id="q5">현재 어디까지 검증됐나요?</h2><p class="qa">README에 따르면 v0.7.1 참조 구현은 예제 프로젝트 3개의 인수 테스트 12건을 모두 통과했고, 더 개선하려면 실제 사용 사례가 필요하다고 밝힙니다.</p><p>처음 보는 표현을 의미로 연결하는 기능은 기본 브랜치가 아닌 별도 PR에서 검토 중이며, 한 합성 테스트에서 실험용 매처가 홀수 행 필터를 유효 행 필터로 잘못 해석한 사례도 README가 공개합니다. 사용하다가 개선점이 있으면 알려 달라는 것이 저자의 요청이고, 원문 글에 그 방법이 적혀 있습니다.</p></section>
 <section class="post-faq" aria-labelledby="faq-h"><h2 id="faq-h">자주 묻는 질문</h2><h3>Cue Atlas를 쓰려면 계정이나 API 키가 필요한가요?</h3><p>필요하지 않습니다. 계정이나 웹 화면 없이 내 폴더에 마크다운으로 저장하고, README의 첫 실습도 AI 계정이나 API 키 없이 내 컴퓨터에서 할 수 있습니다.</p><h3>설치에는 무엇이 필요한가요?</h3><p>README 기준으로 Git과 Python 3.12 이상, 설치용 인터넷 연결이 필요합니다.</p><h3>기억은 어디에 저장되나요?</h3><p>기본 저장 위치는 현재 폴더의 ./atlas/입니다. 다른 세션이나 프로젝트에서 이어가려면 cueatlas --atlas PATH 명령으로 같은 폴더를 지정합니다.</p><h3>라이선스는 무엇이고 소스는 어디서 보나요?</h3><p>MIT 라이선스 오픈소스이며 소스는 GitHub 저장소 jaeyong-planner/cue-atlas에서 볼 수 있습니다.</p></section>
 <section class="post-more" aria-labelledby="more-h"><h2 id="more-h">관련 이동 링크</h2><ul class="post-links">

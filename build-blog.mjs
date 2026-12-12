@@ -74,6 +74,7 @@ function shell({title,desc,path,type='website',image,imageAlt,jsonld,body,curren
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/blog.css">
   <script defer src="/blog.js"></script>
+  <script defer src="/code-copy.js"></script>
   <script defer src="/share.js"></script>
   <script defer src="/tabs.js"></script>
   <script defer src="/buy-modal.js"></script>${extraHead||''}
@@ -103,8 +104,9 @@ ${body}
 const crumbs=list=>'<nav class="crumbs" aria-label="현재 위치"><ol>'+list.map(([n,u],i)=>'<li>'+(i<list.length-1?'<a href="'+u+'">'+esc(n)+'</a>':'<span aria-current="page">'+esc(n)+'</span>')+'</li>').join('')+'</ol></nav>';
 const seriesLabel=p=>p.kind==='lab'?blogBooks[p.book].title+' '+p.ep+'편':'『'+blogBooks[p.book].title+'』 연재 '+p.ep+'편';
 const dateKo=d=>{const [y,m,dd]=d.split('-').map(Number);return y+'년 '+m+'월 '+dd+'일';};
-const codeBlock=c=>c?'<pre class="post-code" tabindex="0"><code>'+esc(c)+'</code></pre>':'';
-const labSection=(s,i)=>`<section aria-labelledby="q${i+1}"><h2 id="q${i+1}">${esc(s.h)}</h2><p class="qa">${esc(s.a)}</p>${s.list?'<ul class="post-list">'+s.list.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}${codeBlock(s.code)}${(s.p||[]).map(x=>'<p>'+esc(x)+'</p>').join('')}</section>`;
+let codeSeq=0;
+const codeBlock=(c,label)=>c?'<figure class="code-block"><figcaption class="code-head"><span class="code-label" id="code-l'+(++codeSeq)+'">'+esc(label||(c.trim().startsWith('{')?'MCP 설정 (JSON)':'터미널 명령'))+'</span><span class="code-actions"><button type="button" class="code-copy" aria-label="코드 복사" hidden>복사</button><span class="code-status" role="status" aria-live="polite"></span></span></figcaption><pre class="post-code" tabindex="0" aria-labelledby="code-l'+codeSeq+'"><code>'+esc(c)+'</code></pre></figure>':'';
+const labSection=(s,i)=>`<section aria-labelledby="q${i+1}"><h2 id="q${i+1}">${esc(s.h)}</h2><p class="qa">${esc(s.a)}</p>${s.list?'<ul class="post-list">'+s.list.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}${codeBlock(s.code,s.codeLabel)}${(s.p||[]).map(x=>'<p>'+esc(x)+'</p>').join('')}</section>`;
 const ytLabel=p=>p.lab.video.includes('youtu');
 
 async function fig(p,f){
