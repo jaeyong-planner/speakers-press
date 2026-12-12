@@ -176,7 +176,7 @@ export async function checkContact(root,assert,EMAIL){
   return 'CONTACT PASS | mailto+copy | fields=4 (제목·이메일·내용·첨부) | honeypot | validator cases='+cases.length+' | unconfigured=503 not_configured';
 }
 
-// 출판사 소개와 FAQ 정적 페이지, 도메인 전환 검증
+// 스피커스 철학과 FAQ 정적 페이지, 도메인 전환 검증
 export async function checkSitePages(root,assert,EMAIL,checkPublication){
   assert.equal(SITE,'https://spbk.kr','site base');
   const read=p=>readFile(join(root,p),'utf8');
@@ -186,7 +186,7 @@ export async function checkSitePages(root,assert,EMAIL,checkPublication){
 
   }
   checkPublication(about);
-  assert(about.includes('/assets/about-desk.webp')&&about.includes('/assets/about-edges.webp')&&/alt="[^"]{20,}"/.test(about),'about images');
+  assert(about.includes('/assets/about-philosophy.webp')&&about.includes('/assets/about-edges.webp')&&/alt="[^"]{20,}"/.test(about),'about images');
   for(const b of bookOrder)assert(about.includes('href="/books/'+b+'"'),'about lists '+b);
   const banned=['혁신','미래를 선도','패러다임','차세대','게임 체인저','시너지','여정','한계를 넘','새로운 기준','최고의','세계 최초'];
   for(const w of banned)for(const [n,h] of [['about',about],['faq',faq]])assert(!h.replace(/<script[\s\S]*?<\/script>/g,'').includes(w),'cliche "'+w+'" in '+n);

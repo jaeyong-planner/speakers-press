@@ -152,11 +152,14 @@ footer .footnote a{text-decoration:underline;text-underline-offset:.28em}
 
 /* 출판사 소개 */
 .about-top{padding-bottom:40px;min-height:0}
-.about-lede{font:400 clamp(24px,2.7vw,36px)/1.5 var(--serif);letter-spacing:-.02em;color:var(--bone);max-width:24em;margin:28px 0 0}
-.about-hero{margin:0 auto;width:min(1320px,calc(100% - 112px))}
-.about-hero img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.about-top-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:48px 64px;align-items:center}
+.about-top-text .crumbs{margin-bottom:8px}
+.about-top h1{font-size:clamp(32px,3.5vw,52px);line-height:1.25;letter-spacing:-.035em;margin:0}
+.about-lede{font:400 clamp(18px,1.55vw,22px)/1.75 var(--serif);letter-spacing:-.015em;color:var(--bone);max-width:34em;margin:24px 0 0}
+.about-hero{margin:0;border:1px solid rgba(255,255,255,.08);background:#0d0d0d;overflow:hidden}
+.about-hero img{display:block;width:100%;height:auto;aspect-ratio:4/3;max-height:320px;object-fit:cover;object-position:50% 0}
 .about-body{padding:72px 0 112px}
-.about-intro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 64px;padding-bottom:72px;border-bottom:1px solid var(--rule)}
+.about-intro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 48px;padding-bottom:72px;border-bottom:1px solid var(--rule)}
 .about-intro p{margin:0;font-size:17px;line-height:1.85;color:#dcd7cd}
 .about-intro h2{font:700 clamp(21px,2vw,26px)/1.4 var(--serif);letter-spacing:-.02em;margin:0 0 12px;color:var(--bone)}
 .about-page section>h2,.about-rules h2{font-size:clamp(28px,3vw,40px);letter-spacing:-.03em;margin:0 0 14px}
@@ -171,7 +174,7 @@ footer .footnote a{text-decoration:underline;text-underline-offset:.28em}
 .ab-book-sub{color:var(--bone-dim);font-size:15px}
 .ab-book-status{font-size:14px;color:var(--orange);text-align:right}
 .about-rules{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px 96px;align-items:center;padding:72px 0;border-bottom:1px solid var(--rule)}
-.about-side{margin:0}
+.about-side{margin:0;max-width:320px}
 .about-side img{display:block;width:100%;height:auto}
 .ab-rules{margin:0;border-top:1px solid var(--bone)}
 .ab-rules div{padding:18px 0;border-bottom:1px solid var(--rule)}
@@ -224,10 +227,11 @@ footer .footnote a{text-decoration:underline;text-underline-offset:.28em}
 @media(max-width:960px){
   .ab-channels{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 24px}
   .about-rules{grid-template-columns:1fr;gap:40px}
-  .about-side{max-width:420px}
+  .about-side{max-width:320px}
+  .about-top-grid{grid-template-columns:1fr;gap:32px}
 }
 @media(max-width:860px){
-  .about-hero{width:100%}
+  .about-hero img{max-height:240px}
   .about-intro{grid-template-columns:1fr}
   .about-body{padding:48px 0 80px}
   .about-intro{padding-bottom:48px}.about-books,.about-rules,.about-channels{padding:48px 0}.about-imprint{padding-top:48px}
