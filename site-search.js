@@ -10,7 +10,7 @@
   var tokens=function(q){var n=norm(q);return n?n.split(' '):[];};
   var allIn=function(hay,toks){for(var i=0;i<toks.length;i++)if(hay.indexOf(toks[i])<0)return false;return true;};
   var setUrl=function(q){
-    try{var u=new URL(location.href);if(q)u.searchParams.set('q',q);else u.searchParams.delete('q');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){/* 주소 갱신이 막힌 환경에서는 검색어를 주소에 남기지 않고 검색만 계속한다. */}
+    try{var u=new URL(location.href);if(q)u.searchParams.set('q',q);else u.searchParams.delete('q');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){if(window.console&&console.debug)console.debug('검색어 주소 갱신 생략',e&&e.name);}
   };
   var setStatus=function(t){status.textContent=t;};
 
