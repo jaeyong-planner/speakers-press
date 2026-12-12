@@ -69,7 +69,7 @@ node check.mjs   # 파일, 판권, 구매 링크, 개인정보, 디자인 금지
 
 ## 관리자 (`/admin`)
 
-공개 사이트는 환경 변수가 없으면 지금처럼 `blog-src/posts.mjs`로 만든 정적 파일을 그대로 보여 줍니다. `SPEAKERS_DB_PROJECT_REF`와 `SPEAKERS_DB_PASSWORD`가 있으면 `middleware.js`가 `/blog`, `/books`, `sitemap.xml`, `llms.txt`, `app.js`, `blog-search.json`을 서버 함수로 넘기고, 그 함수는 `speakers.blog_posts_public` 뷰만 읽습니다. 뷰 조건은 `status = 'published'` 이거나 `status = 'scheduled' AND publish_at <= now()` 입니다. 초고, 보관, 아직 시각이 되지 않은 예약 글은 목록·상세·사이트맵·llms·검색 색인·앱 목록에 넣지 않습니다. 예약 글은 시각이 지나면 상태를 바꾸지 않아도 공개됩니다.
+공개 사이트는 환경 변수가 없으면 지금처럼 `blog-src/posts.mjs`로 만든 정적 파일을 그대로 보여 줍니다. `SPEAKERS_DB_PROJECT_REF`, `SPEAKERS_DB_PASSWORD`, `SPEAKERS_DB_HOSTS`가 있으면 `middleware.js`가 `/blog`, `/books`, `sitemap.xml`, `llms.txt`, `app.js`, `blog-search.json`을 서버 함수로 넘기고, 그 함수는 `speakers.blog_posts_public` 뷰만 읽습니다. 뷰 조건은 `status = 'published'` 이거나 `status = 'scheduled' AND publish_at <= now()` 입니다. 초고, 보관, 아직 시각이 되지 않은 예약 글은 목록·상세·사이트맵·llms·검색 색인·앱 목록에 넣지 않습니다. 예약 글은 시각이 지나면 상태를 바꾸지 않아도 공개됩니다.
 
 관리 화면과 `/api/admin/*`는 carrot-office Supabase의 pooler로 `speakers_app` 역할에만 접속합니다. 이 역할은 `speakers` 스키마만 쓸 수 있고 RLS를 우회하지 않습니다. 브라우저에는 접속 정보를 넣지 않습니다. 비밀번호는 `ADMIN_PASSWORD_HASH`(Node `scrypt`)와 비교하고, 세션 토큰은 SHA-256으로만 저장하며 쿠키는 `HttpOnly; Secure; SameSite=Strict; Path=/` 입니다. 상태를 바꾸는 요청은 Origin과 `X-CSRF-Token`을 함께 검사합니다.
 
@@ -88,7 +88,7 @@ node check.mjs   # 파일, 판권, 구매 링크, 개인정보, 디자인 금지
 | --- | --- |
 | `SPEAKERS_DB_PROJECT_REF` | carrot-office Supabase 프로젝트 ref |
 | `SPEAKERS_DB_PASSWORD` | `speakers_app` 역할 비밀번호. 브라우저에 두지 않습니다. |
-| `SPEAKERS_DB_HOSTS` | 선택. pooler 호스트 목록. 기본값은 서울(ap-northeast-2) pooler |
+| `SPEAKERS_DB_HOSTS` | 필수. 쉼표로 구분한 Supabase pooler 호스트 목록(서울: aws-1-ap-northeast-2, aws-0-ap-northeast-2). 없으면 DB를 쓰지 않고 정적 사이트로 동작합니다. |
 | `ADMIN_PASSWORD_HASH` | `scripts/hash-admin-password.mjs`가 만든 scrypt 해시 |
 | `IP_HASH_SALT` | 선택. 감사 로그의 IP 해시 소금 |
 | `CONTACT_DRIVE_WEBHOOK_URL` | 선택. Supabase가 없을 때의 드라이브 폴백 |

@@ -31,7 +31,7 @@ async function readBody(req,limit){
   return Buffer.concat(chunks);
 }
 function dynamicBlog(){
-  return process.env.SPEAKERS_STORE==='memory'||Boolean(process.env.SPEAKERS_DB_PROJECT_REF&&process.env.SPEAKERS_DB_PASSWORD);
+  return process.env.SPEAKERS_STORE==='memory'||Boolean(process.env.SPEAKERS_DB_PROJECT_REF&&process.env.SPEAKERS_DB_PASSWORD&&process.env.SPEAKERS_DB_HOSTS);
 }
 export function start(port=4173){
   const server=http.createServer(async(req,res)=>{
