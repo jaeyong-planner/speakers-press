@@ -39,6 +39,9 @@
 .post-list{margin:6px 0 16px;padding-left:1.2em}
 .post-list li{margin:0 0 8px;color:#dcd7cd}
 .post-list li::marker{color:var(--orange)}
+.post-code{margin:6px 0 18px;padding:16px 18px;background:var(--ink-2);border:1px solid var(--rule);border-left:3px solid var(--orange);overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+.post-code code{display:block;font:400 14px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;color:var(--bone);white-space:pre;word-break:normal;overflow-wrap:normal;tab-size:2}
+.post-code:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
 .capture{margin:40px 0;max-width:640px}
 .capture-zoom{display:block;border:1px solid var(--rule);background:#fff;cursor:zoom-in;transition:border-color .25s}
 .capture-zoom:hover{border-color:var(--orange)}
@@ -51,6 +54,7 @@
 .post-table thead th{font-weight:700;color:var(--orange);border-bottom:1px solid var(--bone);font-size:14px}
 .post-table tbody th{font-weight:700;color:var(--bone);white-space:nowrap}
 .post-table td{color:#dcd7cd}
+@media(max-width:520px){.post-table table{min-width:0;font-size:14px}.post-table th,.post-table td{padding-right:10px}.post-table tbody th{white-space:normal}}
 .post-faq h3{font:700 19px/1.45 var(--serif);margin:26px 0 6px;letter-spacing:-.015em}
 .post-faq p{color:#dcd7cd}
 .post-links{list-style:none;margin:0;padding:0;border-top:1px solid var(--bone)}

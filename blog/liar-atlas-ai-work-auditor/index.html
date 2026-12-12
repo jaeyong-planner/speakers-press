@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AI 작업 감시자, Liar Atlas | 당근대장 연구실 | 스피커스 기술 블로그</title>
+  <meta name="description" content="AI 코딩 에이전트가 &quot;100% 다 했습니다&quot;라고 보고해도 TODO와 빈 함수가 남는 문제를, 계획서와 실제 결과물을 1:1로 대조해 잡아내는 오픈소스 Liar Atlas를 소개합니다.">
+  <link rel="canonical" href="https://spbk.kr/blog/liar-atlas-ai-work-auditor">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta property="og:site_name" content="스피커스">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:type" content="article">
+  <meta name="naver-site-verification" content="1b0271c38f117e5bed7456272e864734b864d57f" />
+  <meta property="og:title" content="AI 작업 감시자, Liar Atlas | 당근대장 연구실 | 스피커스 기술 블로그">
+  <meta property="og:description" content="AI 코딩 에이전트가 &quot;100% 다 했습니다&quot;라고 보고해도 TODO와 빈 함수가 남는 문제를, 계획서와 실제 결과물을 1:1로 대조해 잡아내는 오픈소스 Liar Atlas를 소개합니다.">
+  <meta property="og:url" content="https://spbk.kr/blog/liar-atlas-ai-work-auditor">
+  <meta property="og:image" content="https://spbk.kr/assets/og-lab.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="당근대장 연구실 — 스피커스 기술 블로그">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AI 작업 감시자, Liar Atlas | 당근대장 연구실 | 스피커스 기술 블로그">
+  <meta name="twitter:description" content="AI 코딩 에이전트가 &quot;100% 다 했습니다&quot;라고 보고해도 TODO와 빈 함수가 남는 문제를, 계획서와 실제 결과물을 1:1로 대조해 잡아내는 오픈소스 Liar Atlas를 소개합니다.">
+  <meta name="twitter:image" content="https://spbk.kr/assets/og-lab.png">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/gowun-batang-700.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/blog.css">
+  <script defer src="/blog.js"></script>
+  <script defer src="/share.js"></script>
+  <script defer src="/tabs.js"></script>
+  <script defer src="/buy-modal.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":["BlogPosting","TechArticle"],"@id":"https://spbk.kr/blog/liar-atlas-ai-work-auditor#post","headline":"AI 작업 감시자, Liar Atlas","description":"AI 코딩 에이전트가 \"100% 다 했습니다\"라고 보고해도 TODO와 빈 함수가 남는 문제를, 계획서와 실제 결과물을 1:1로 대조해 잡아내는 오픈소스 Liar Atlas를 소개합니다.","abstract":"Liar Atlas는 AI 코딩 에이전트의 \"다 했다\"는 보고를 믿지 않고, 계획서(TASK.md)와 git diff, 파일, 코드 구조, 테스트를 1:1로 대조해 작업마다 완료와 누락, 가짜 구현을 판정하는 MIT 오픈소스 도구입니다.","inLanguage":"ko","datePublished":"2026-12-12","dateModified":"2026-12-12","author":{"@type":"Person","name":"정재용","alternateName":["Jaeyong Jeong","당근대장"]},"publisher":{"@type":"Organization","name":"스피커스","alternateName":"Speakers","url":"https://spbk.kr/","logo":"https://spbk.kr/assets/logo-speakers-navy.png"},"mainEntityOfPage":"https://spbk.kr/blog/liar-atlas-ai-work-auditor","url":"https://spbk.kr/blog/liar-atlas-ai-work-auditor","image":["https://spbk.kr/assets/og-lab.png"],"isPartOf":{"@type":"CreativeWorkSeries","name":"당근대장 연구실","url":"https://spbk.kr/blog/series/carrotcap-lab"},"position":1,"about":{"@type":"SoftwareSourceCode","@id":"https://github.com/jaeyong-planner/liar-atlas#code","name":"liar-atlas","codeRepository":"https://github.com/jaeyong-planner/liar-atlas","url":"https://github.com/jaeyong-planner/liar-atlas","license":"https://opensource.org/licenses/MIT","author":{"@type":"Person","name":"정재용","alternateName":["Jaeyong Jeong","당근대장"]}},"isBasedOn":[{"@type":"BlogPosting","headline":"AI 작업 감시자, Liar Atlas","url":"https://blog.naver.com/carrotcap/224508299307","author":{"@type":"Person","name":"정재용","alternateName":["Jaeyong Jeong","당근대장"]},"datePublished":"2026-12-08"},{"@type":"SoftwareSourceCode","@id":"https://github.com/jaeyong-planner/liar-atlas#code","name":"liar-atlas","codeRepository":"https://github.com/jaeyong-planner/liar-atlas","url":"https://github.com/jaeyong-planner/liar-atlas","license":"https://opensource.org/licenses/MIT","author":{"@type":"Person","name":"정재용","alternateName":["Jaeyong Jeong","당근대장"]}}],"keywords":"당근대장 연구실, liar-atlas, 오픈소스, AI 에이전트, AI가 \"다 했습니다\"라고 보고해도 왜 믿기 어려운가요?, Liar Atlas는 무엇을 어떻게 확인하나요?, 작업은 어떤 기준으로 판정하나요?, 직접 돌려 보면 어떤 결과가 나오나요?, 어떻게 설치하고 실행하나요?","speakable":{"@type":"SpeakableSpecification","cssSelector":[".answer p",".qa"]}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Liar Atlas를 쓰려면 API 키나 클라우드 계정이 필요한가요?","acceptedAnswer":{"@type":"Answer","text":"기본 검증은 API 키나 클라우드 계정 없이 로컬에서 실행됩니다. 추상적인 문장형 기준을 판정하는 선택 단계에서만 로컬 모델이나 외부 LLM을 연결할 수 있습니다."}},{"@type":"Question","name":"미완료 PR은 어떻게 막나요?","acceptedAnswer":{"@type":"Answer","text":"CLI와 Git pre-push 훅, GitHub Actions로 막습니다. check 명령이 실패하면 종료 코드 1을 돌려주므로, 이를 푸시와 머지의 통과 조건으로 걸면 됩니다."}},{"@type":"Question","name":"라이선스는 무엇이고 소스는 어디서 보나요?","acceptedAnswer":{"@type":"Answer","text":"MIT 라이선스 오픈소스이며 소스는 GitHub 저장소 jaeyong-planner/liar-atlas에서 볼 수 있습니다."}},{"@type":"Question","name":"Cue Atlas와는 어떻게 다른가요?","acceptedAnswer":{"@type":"Answer","text":"README는 Cue Atlas를 에이전트가 절차를 기록해 다음 에이전트에게 넘기는 인계 엔진으로, Liar Atlas를 작업 완료 보고 뒤 약속한 일이 실제로 전달됐는지 확인하는 검증 관문으로 설명합니다."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"스피커스","item":"https://spbk.kr/"},{"@type":"ListItem","position":2,"name":"기술 블로그","item":"https://spbk.kr/blog"},{"@type":"ListItem","position":3,"name":"당근대장 연구실","item":"https://spbk.kr/blog/series/carrotcap-lab"},{"@type":"ListItem","position":4,"name":"AI 작업 감시자, Liar Atlas","item":"https://spbk.kr/blog/liar-atlas-ai-work-auditor"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","@id":"https://github.com/jaeyong-planner/liar-atlas#code","name":"liar-atlas","codeRepository":"https://github.com/jaeyong-planner/liar-atlas","url":"https://github.com/jaeyong-planner/liar-atlas","license":"https://opensource.org/licenses/MIT","author":{"@type":"Person","name":"정재용","alternateName":["Jaeyong Jeong","당근대장"]}}</script>
+</head>
+<body>
+  <a class="skip" href="#main">본문 바로가기</a>
+  <header><div class="bar">
+    <a class="brand" href="/" aria-label="스피커스 홈"><img class="brand-logo" src="/assets/logo-speakers-white.webp" width="546" height="240" alt="스피커스 — Books for Leaders"></a>
+    <nav aria-label="주 메뉴"><a href="/#/books">도서</a><a href="/#/serial">연재</a><a href="/blog" aria-current="page">기술 블로그</a><a href="/about">출판사 소개</a></nav>
+  </div></header>
+  <main id="main" tabindex="-1">
+<div class="shell page reading blog-post lab-post">
+<nav class="crumbs" aria-label="현재 위치"><ol><li><a href="/">스피커스</a></li><li><a href="/blog">기술 블로그</a></li><li><a href="/blog/series/carrotcap-lab">당근대장 연구실</a></li><li><span aria-current="page">1편</span></li></ol></nav>
+<article class="post" lang="ko">
+<header class="post-head"><p class="post-series"><a href="/blog/series/carrotcap-lab">당근대장 연구실 1편</a> · 네이버 블로그 원문 (2026-12-08)</p><h1>AI 작업 감시자, Liar Atlas</h1><p class="post-meta">글 정재용 · <time datetime="2026-12-12">2026년 12월 12일</time> · 근거 네이버 블로그 원문(2026년 12월 8일 게시)과 GitHub 저장소 README</p></header>
+<section class="answer" aria-labelledby="answer-h"><h2 id="answer-h">핵심 요약</h2><p>Liar Atlas는 AI 코딩 에이전트의 &quot;다 했다&quot;는 보고를 믿지 않고, 계획서(TASK.md)와 git diff, 파일, 코드 구조, 테스트를 1:1로 대조해 작업마다 완료와 누락, 가짜 구현을 판정하는 MIT 오픈소스 도구입니다.</p></section>
+<section aria-labelledby="q1"><h2 id="q1">AI가 &quot;다 했습니다&quot;라고 보고해도 왜 믿기 어려운가요?</h2><p class="qa">AI 코딩 에이전트에게 일을 맡기면 &quot;100% 다 했습니다&quot;라는 보고가 오지만, 열어 보면 TODO나 빈 함수로 때운 코드가 남아 있곤 하기 때문입니다.</p><p>저장소 README는 이 문제를 이렇게 설명합니다. ROADMAP, 워크플로, GOAL, TASK 명세를 아무리 꼼꼼히 써도 긴 맥락과 외부 의존성, 애매한 판단 지점에서 AI 코딩 에이전트가 항목을 조용히 건너뛰거나 임시 코드(Mock, TODO)로 덮은 채 완료를 보고하는 일이 되풀이된다는 것입니다.</p><p>그래서 Liar Atlas는 AI가 스스로 쓴 완료 요약을 증거로 삼지 않습니다. 약속한 계획서와 실제 작업 폴더에 남은 증거를 직접 맞춰 봅니다.</p></section>
+<section aria-labelledby="q2"><h2 id="q2">Liar Atlas는 무엇을 어떻게 확인하나요?</h2><p class="qa">계획서와 실제 결과물을 1:1로 대조하고, 빠진 부분만 다시 시키는 재지시 프롬프트까지 자동으로 만들어 줍니다.</p><ul class="post-list"><li>계획서(TASK.md)와 실제 결과물(git diff, 파일, 코드 구조, 테스트)을 1:1로 대조</li><li>작업마다 완료, 누락, 부분 완료, 가짜 구현(TODO 스텁), 중단, 이탈 중 하나로 판정</li><li>빠진 부분만 다시 시키는 재지시 프롬프트를 자동으로 작성</li><li>기본 검증은 API 키나 클라우드 계정 없이 로컬에서 실행</li><li>CLI, Git pre-push 훅, GitHub Actions로 미완료 PR 머지 차단</li></ul></section>
+<section aria-labelledby="q3"><h2 id="q3">작업은 어떤 기준으로 판정하나요?</h2><p class="qa">작업마다 여섯 가지 판정 가운데 하나를 매깁니다. 저장소 README의 판정 이름과 뜻은 아래 표와 같습니다.</p><p>계획서에는 작업별 산출물 파일, 구현해야 할 함수, 통과해야 할 테스트, 필요한 환경 변수를 적습니다. 도구는 이 약속과 작업 폴더의 실제 상태를 맞춰 보고 결과를 JSON과 마크다운 보고서로 남깁니다.</p></section>
+<figure class="post-table"><table><caption>Liar Atlas의 여섯 가지 판정 (저장소 README 기준)</caption><thead><tr><th scope="col">판정</th><th scope="col">뜻</th></tr></thead><tbody><tr><th scope="row">완료</th><td>계획한 인수 기준을 모두 충족</td></tr><tr><th scope="row">누락</th><td>계획한 작업의 구현 흔적이 전혀 없음</td></tr><tr><th scope="row">부분 완료</th><td>산출물, 함수, 의미 규칙 가운데 일부가 빠짐</td></tr><tr><th scope="row">가짜 구현</th><td>TODO, 빈 함수, 건너뛴 테스트처럼 껍데기로 완료를 꾸밈</td></tr><tr><th scope="row">중단</th><td>외부 의존성이나 판단 지점에서 막혀 우회함</td></tr><tr><th scope="row">이탈</th><td>이유 없는 무시 지시(liar-atlas-ignore)처럼 허가받지 않은 우회나 명세 이탈</td></tr></tbody></table></figure>
+<section aria-labelledby="q4"><h2 id="q4">직접 돌려 보면 어떤 결과가 나오나요?</h2><p class="qa">저자가 직접 돌려 보니 두 작업 모두 &quot;완료&quot;로 체크돼 있었는데, 쿠폰 함수가 TODO로만 남아 있어 실제 완료율 50%로 FAIL이 나왔고, 고친 뒤에는 PASS였습니다.</p><p>검사 결과는 종료 코드로도 전달됩니다. README 기준으로 0은 통과, 1은 누락·가짜 구현·중단·이탈이 있어 실패, 2는 계획서를 찾지 못하는 등 실행 오류입니다. 그래서 셸 스크립트나 CI, Git 훅이 종료 코드만으로 머지와 푸시를 막을 수 있습니다.</p></section>
+<section aria-labelledby="q5"><h2 id="q5">어떻게 설치하고 실행하나요?</h2><p class="qa">Node.js 20 이상에서 저장소를 내려받아 빌드한 뒤 lint로 계획서를 먼저 점검하고, check로 실제 결과물과 대조합니다. 아래는 README의 빠른 시작입니다.</p><pre class="post-code" tabindex="0"><code>git clone https://github.com/jaeyong-planner/liar-atlas.git
+cd liar-atlas
+npm install
+npm run build
+
+node dist/cli.js lint --plan TASK.example.md
+node dist/cli.js check --plan TASK.example.md --base main --head HEAD --out-json gap-report.json --out-md gap-report.md</code></pre><p>빌드 뒤 npm link를 하면 liar-atlas 명령으로 어느 프로젝트에서든 실행할 수 있습니다. 보고서의 재지시 프롬프트를 채팅창에 붙여 넣으면 AI가 끝내지 못한 작업만 다시 처리합니다.</p></section>
+<section class="post-faq" aria-labelledby="faq-h"><h2 id="faq-h">자주 묻는 질문</h2><h3>Liar Atlas를 쓰려면 API 키나 클라우드 계정이 필요한가요?</h3><p>기본 검증은 API 키나 클라우드 계정 없이 로컬에서 실행됩니다. 추상적인 문장형 기준을 판정하는 선택 단계에서만 로컬 모델이나 외부 LLM을 연결할 수 있습니다.</p><h3>미완료 PR은 어떻게 막나요?</h3><p>CLI와 Git pre-push 훅, GitHub Actions로 막습니다. check 명령이 실패하면 종료 코드 1을 돌려주므로, 이를 푸시와 머지의 통과 조건으로 걸면 됩니다.</p><h3>라이선스는 무엇이고 소스는 어디서 보나요?</h3><p>MIT 라이선스 오픈소스이며 소스는 GitHub 저장소 jaeyong-planner/liar-atlas에서 볼 수 있습니다.</p><h3>Cue Atlas와는 어떻게 다른가요?</h3><p>README는 Cue Atlas를 에이전트가 절차를 기록해 다음 에이전트에게 넘기는 인계 엔진으로, Liar Atlas를 작업 완료 보고 뒤 약속한 일이 실제로 전달됐는지 확인하는 검증 관문으로 설명합니다.</p></section>
+<section class="post-more" aria-labelledby="more-h"><h2 id="more-h">관련 이동 링크</h2><ul class="post-links">
+<li><a href="https://blog.naver.com/carrotcap/224508299307" target="_blank" rel="noopener noreferrer">네이버 블로그 원문</a><span>당근대장 연구실 · 2026년 12월 8일 게시</span></li>
+<li><a href="https://github.com/jaeyong-planner/liar-atlas" target="_blank" rel="noopener noreferrer">GitHub 저장소 liar-atlas</a><span>MIT 라이선스 · 소스와 README</span></li>
+<li><a href="https://youtu.be/mreL5WmvzFc" target="_blank" rel="noopener noreferrer">Liar Atlas 소개 영상 (YouTube)</a><span>영상으로 보기</span></li>
+<li><a href="https://github.com/jaeyong-planner/cue-atlas" target="_blank" rel="noopener noreferrer">Cue Atlas 저장소 (GitHub)</a><span>Liar Atlas와 함께 쓰는 인계·절차 기억 도구</span></li>
+<li><a href="/blog/cue-atlas-ai-memory-tool">AI 기억 보조도구, Cue Atlas</a><span>당근대장 연구실 2편</span></li>
+<li><a href="/blog/series/carrotcap-lab">당근대장 연구실 연재 전체</a><span>2편, 새 글이 이어집니다</span></li>
+<li><a href="/blog">스피커스 기술 블로그 전체</a><span>책 연재와 연구 연재</span></li>
+</ul></section>
+<nav class="episodes" aria-label="연재 이동"><span class="ep-empty">이 연재의 첫 편입니다</span><a rel="next" href="/blog/cue-atlas-ai-memory-tool"><span>다음 편 · 2편</span>AI 기억 보조도구, Cue Atlas</a></nav>
+</article>
+</div>
+  </main>
+  <footer><div class="shell">
+    <div class="footgrid">
+      <div class="footbrand"><a class="wordmark" href="/">스피커스</a><p class="footline">기술과 삶을 다루는 출판사</p></div>
+      <nav class="footnav" aria-label="바닥 메뉴"><a href="https://carrotcap.upaper.kr/" target="_blank" rel="noopener noreferrer">스피커스 페이퍼 스토어</a><a href="/blog">기술 블로그</a><a href="/about">출판사 소개</a><a href="/faq">자주 묻는 질문</a><a href="/contact">문의하기</a><a href="/#/privacy">개인정보처리방침</a><a href="/#/terms">이용약관</a></nav>
+    </div>
+    <dl id="imprint"><div><dt>상호</dt><dd>스피커스 (Speakers)</dd></div><div><dt>대표</dt><dd>정재용</dd></div><div><dt>사업자등록번호</dt><dd>280-19-02474</dd></div><div><dt>출판사 신고번호</dt><dd>제 2026-000208 호</dd></div><div><dt>국립중앙도서관 발행자번호</dt><dd>(979-11) 223651</dd></div></dl>
+    <p class="footnote">문의 <a href="mailto:good1621@gmail.com">good1621@gmail.com</a> · <a href="/contact">웹으로 문의하기</a></p>
+  </div></footer>
+</body>
+</html>

@@ -1,17 +1,19 @@
 // 기술 블로그 정적 출력 검증: 원고 수, 연재 순서, 메타, JSON-LD, 본문 발췌 이미지, AEO 패턴, sitemap/robots/llms.
 import {readFile,stat} from 'node:fs/promises';
 import {join} from 'node:path';
-import {SITE,posts,bookOrder,books} from './blog-src/posts.mjs';
+import {SITE,PUBLISHED,posts,bookOrder,seriesOrder,labs,books} from './blog-src/posts.mjs';
 import {faqGroups} from './blog-src/site-pages.mjs';
 import {imageSize} from './blog-src/image-size.mjs';
 const lectures=new Set(Object.values(books).map(b=>b.lecture[0]));
+const labUrls=new Set(posts.filter(p=>p.kind==='lab').flatMap(p=>[p.lab.repo,p.lab.naver,p.lab.video,...p.lab.related.map(r=>r[0])]).concat(Object.values(labs).map(l=>l.source[0])));
+const pubDate=p=>p.date||PUBLISHED;
 const STORE='https://carrotcap.upaper.kr/';
 export async function checkBlog(root,{text,assert}){
   const read=p=>readFile(join(root,p),'utf8');
   const pages=[];const counts={posts:0,figs:0,faq:0,jsonld:0,links:0};
-  assert(posts.length>=8&&posts.length<=12,'post count '+posts.length);
+  assert(posts.length>=8&&posts.length<=60,'post count '+posts.length);
   assert.equal(new Set(posts.map(p=>p.slug)).size,posts.length,'unique slugs');
-  for(const b of bookOrder){const eps=posts.filter(p=>p.book===b).map(p=>p.ep).sort();assert(eps.length>=2,'series '+b);assert.deepEqual(eps,eps.map((_,i)=>i+1),'episode order '+b);}
+  for(const b of seriesOrder){const eps=posts.filter(p=>p.book===b).map(p=>p.ep).sort((x,y)=>x-y);assert(eps.length>=(labs[b]?1:2),'series '+b);assert.deepEqual(eps,eps.map((_,i)=>i+1),'episode order '+b);}
   const ldOf=html=>Array.from(html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),m=>JSON.parse(m[1]));
   const types=lds=>lds.flatMap(x=>[].concat(x['@type']));
   async function common(path,html){
@@ -24,7 +26,7 @@ export async function checkBlog(root,{text,assert}){
       let u=m[1];counts.links++;
       if(u.startsWith(SITE))u=u.slice(SITE.length)||'/';
       if(/^\/(favicon\.ico|assets\/favicon-32\.png|assets\/favicon-192\.png|assets\/apple-touch-icon\.png)$/.test(u)||/^\/#\//.test(u)||u==='/'||u==='data:,'||u==='#main'||u==='mailto:good1621@gmail.com')continue;
-      if(/^https?:/.test(u)){assert(u===STORE||lectures.has(u)||/^https:\/\/(carrotcap\.upaper\.kr|product\.kyobobook\.co\.kr|www\.amazon\.com|www\.amazon\.co\.jp)\//.test(u),'unexpected URL '+u+' in '+path);continue;}
+      if(/^https?:/.test(u)){assert(u===STORE||lectures.has(u)||labUrls.has(u)||/^https:\/\/(carrotcap\.upaper\.kr|product\.kyobobook\.co\.kr|www\.amazon\.com|www\.amazon\.co\.jp)\//.test(u),'unexpected URL '+u+' in '+path);continue;}
       const f=/\.[a-z0-9]+$/i.test(u)?u:u+'/index.html';
       assert((await stat(join(root,f))).isFile(),'broken link '+u+' in '+path);
     }
@@ -33,25 +35,27 @@ export async function checkBlog(root,{text,assert}){
   }
   const idx=await read('blog/index.html');const ilds=await common('/blog',idx);
   assert(types(ilds).includes('Blog')&&types(ilds).includes('ItemList')&&types(ilds).includes('BreadcrumbList'),'blog index json-ld');
-  assert((idx.match(/role="tablist"/g)||[]).length===1&&(idx.match(/role="tab"/g)||[]).length===bookOrder.length+1,'blog tabs');
+  assert((idx.match(/role="tablist"/g)||[]).length===1&&(idx.match(/role="tab"/g)||[]).length===seriesOrder.length+1,'blog tabs');
   assert(/role="tab" class="tab" id="tab-blog-all" aria-selected="true"/.test(idx)&&(idx.match(/aria-selected="true"/g)||[]).length===1,'blog default tab is 전체');
   assert(idx.includes('role="tabpanel"')&&idx.includes('aria-controls="panel-blog"'),'blog tabpanel');
   {const order=[...idx.matchAll(/<li data-book="[^"]+"><a href="\/blog\/([^"]+)"/g)].map(m=>m[1]);
-   const want=[...posts].sort((x,y)=>y.ep-x.ep||bookOrder.indexOf(x.book)-bookOrder.indexOf(y.book)).map(p=>p.slug);
+   const want=[...posts].sort((x,y)=>pubDate(y).localeCompare(pubDate(x))||y.ep-x.ep||seriesOrder.indexOf(x.book)-seriesOrder.indexOf(y.book)).map(p=>p.slug);
    assert.deepEqual(order,want,'blog index is newest first');}
   assert(!/box-shadow/.test(await read('styles.css')),'no box-shadow');
   for(const p of posts)assert(idx.includes('href="/blog/'+p.slug+'"'),'index lists '+p.slug);
-  for(const b of bookOrder){
+  for(const b of seriesOrder){
     const sp=await read('blog/series/'+b+'/index.html');const lds=await common('/blog/series/'+b,sp);
     assert(sp.includes('href="/blog/series/'+b+'" aria-current="page"'),'series filter current '+b);
     assert(types(lds).includes('CollectionPage'),'series json-ld '+b);
     for(const p of posts)assert(sp.includes('href="/blog/'+p.slug+'"')===(p.book===b),'series filter content '+b);
+    if(labs[b]){assert(types(lds).includes('CreativeWorkSeries')&&!types(lds).includes('Book'),'lab series json-ld '+b);assert(sp.includes('href="'+labs[b].source[0]+'"'),'lab series source link '+b);continue;}
     const bp=await read('books/'+b+'/index.html');const blds=await common('/books/'+b,bp);
     assert(types(blds).includes('Book'),'book json-ld '+b);
   }
   for(const p of posts){
     const path='/blog/'+p.slug;const html=await read(path.slice(1)+'/index.html');const lds=await common(path,html);counts.posts++;
-    const t=types(lds);for(const k of ['BlogPosting','TechArticle','FAQPage','BreadcrumbList','Book'])assert(t.includes(k),k+' in '+p.slug);
+    const lab=p.kind==='lab';
+    const t=types(lds);for(const k of ['BlogPosting','TechArticle','FAQPage','BreadcrumbList',lab?'SoftwareSourceCode':'Book'])assert(t.includes(k),k+' in '+p.slug);
     const faq=lds.find(x=>x['@type']==='FAQPage');assert(faq.mainEntity.length>=3&&faq.mainEntity.length<=4,'faq size '+p.slug);counts.faq+=faq.mainEntity.length;
     for(const q of faq.mainEntity)assert(html.includes('<h3>'+q.name.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'</h3>'),'visible faq '+q.name);
     const post=lds.find(x=>[].concat(x['@type']).includes('BlogPosting'));
@@ -61,7 +65,8 @@ export async function checkBlog(root,{text,assert}){
     assert(p.sections.length>=3&&p.sections.every(s=>/[?]$/.test(s.h)&&s.a.length>=30),'question headings '+p.slug);
     assert((html.match(/<p class="qa">/g)||[]).length===p.sections.length,'answer after each heading '+p.slug);
     assert(html.includes('<table>')&&html.includes('<caption>'),'table '+p.slug);
-    assert(p.figs.length>=1&&p.figs.length<=2,'figure count '+p.slug);
+    if(lab)assert(p.figs.length===0&&!html.includes('class="capture"'),'lab post has no book captures '+p.slug);
+    else assert(p.figs.length>=1&&p.figs.length<=2,'figure count '+p.slug);
     for(const f of p.figs){
       const src='/assets/blog/'+p.slug+'/'+f.file;const {width}=await imageSize(join(root,src));
       assert(width===900,'capture width '+src);assert((await stat(join(root,src))).size<300000,'capture size '+src);
@@ -69,18 +74,27 @@ export async function checkBlog(root,{text,assert}){
       assert(new RegExp('<figcaption>본문 발췌 · 『[^』]+』 p\\.'+f.page+' — ').test(html),'figcaption '+src);
       assert(f.alt.length>=30,'alt text '+src);counts.figs++;
     }
-    assert(html.includes('href="/books/'+p.book+'"')&&html.includes('href="/#/books/'+p.book+'"')&&html.includes('href="'+books[p.book].lecture[0]+'"'),'internal and lecture links '+p.slug);
+    if(lab){
+      const L=p.lab;
+      assert(html.includes('<h2 id="more-h">관련 이동 링크</h2>'),'related links section '+p.slug);
+      for(const u of [L.naver,L.repo,L.video,...L.related.map(r=>r[0])])assert(html.includes('<a href="'+u+'" target="_blank" rel="noopener noreferrer">'),'new-window external link '+u+' in '+p.slug);
+      for(const u of ['/blog/series/'+p.book,'/blog','/blog/'+L.sibling])assert(html.includes('href="'+u+'"'),'internal related link '+u+' in '+p.slug);
+      assert(!/[?&](si|app)=/.test(html)&&!/@naver\.com|@gmail\.com/.test(html.replace(/mailto:good1621@gmail\.com|>good1621@gmail\.com</g,'')),'no tracking params or stray emails '+p.slug);
+      assert(html.includes('<pre class="post-code"')&&html.includes('<code>'),'code block '+p.slug);
+      assert(html.includes('og:image" content="'+SITE+labs[p.book].og+'"'),'lab og image '+p.slug);
+      const ld=lds.find(x=>[].concat(x['@type']).includes('BlogPosting'));assert(ld.datePublished===pubDate(p)&&ld.isBasedOn.some(x=>x.url===L.naver),'lab posting source '+p.slug);
+    }else assert(html.includes('href="/books/'+p.book+'"')&&html.includes('href="/#/books/'+p.book+'"')&&html.includes('href="'+books[p.book].lecture[0]+'"'),'internal and lecture links '+p.slug);
     const series=posts.filter(x=>x.book===p.book);const i=series.findIndex(x=>x.slug===p.slug);
     if(i>0)assert(html.includes('rel="prev" href="/blog/'+series.find(x=>x.ep===p.ep-1).slug+'"'),'prev link '+p.slug);
     if(i<series.length-1)assert(html.includes('rel="next" href="/blog/'+series.find(x=>x.ep===p.ep+1).slug+'"'),'next link '+p.slug);
     assert(!/[\u4e00-\u9fff]/.test(html),'hanja in '+p.slug);
   }
   const sm=await read('sitemap.xml');const locs=Array.from(sm.matchAll(/<loc>([^<]+)<\/loc>/g),m=>m[1]);
-  const expected=[SITE+'/',SITE+'/blog',...bookOrder.map(b=>SITE+'/blog/series/'+b),...bookOrder.map(b=>SITE+'/books/'+b),...posts.map(p=>SITE+'/blog/'+p.slug)];
+  const expected=[SITE+'/',SITE+'/blog',...seriesOrder.map(b=>SITE+'/blog/series/'+b),...bookOrder.map(b=>SITE+'/books/'+b),...posts.map(p=>SITE+'/blog/'+p.slug)];
   for(const u of expected)assert(locs.includes(u),'sitemap '+u);
   const rb=await read('robots.txt');assert(rb.includes('Sitemap: '+SITE+'/sitemap.xml')&&/User-agent: GPTBot\nAllow: \//.test(rb)&&!/Disallow: \/\s/.test(rb),'robots');
   const ll=await read('llms.txt');assert(ll.startsWith('# ')&&posts.every(p=>ll.includes(SITE+'/blog/'+p.slug)),'llms.txt');
-  return {pages,summary:'BLOG PASS | posts='+counts.posts+' series='+bookOrder.length+' static pages='+pages.length+' captures='+counts.figs+' faq='+counts.faq+' json-ld blocks='+counts.jsonld+' links checked='+counts.links+' sitemap urls='+locs.length};
+  return {pages,summary:'BLOG PASS | posts='+counts.posts+' series='+seriesOrder.length+' static pages='+pages.length+' captures='+counts.figs+' faq='+counts.faq+' json-ld blocks='+counts.jsonld+' links checked='+counts.links+' sitemap urls='+locs.length};
 }
 
 // 문의 페이지와 /api/contact 처리기 검증

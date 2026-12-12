@@ -14,6 +14,14 @@ export const books = {
     lecture:['https://www.youtube.com/@PMLife-e5e','당근대장 AIUX Life 채널 (동영상 강의 연재 예정)']}
 };
 export const bookOrder = ['ai-service-planning','against-the-odds','vlam','aiux'];
+// 책이 아닌 연재: 당근대장 연구실. 저자의 오픈소스·AI 에이전트 연구를 새 글이 나올 때마다 이어서 싣는다.
+export const labs = {
+  'carrotcap-lab': {title:'당근대장 연구실', series:'당근대장 연구실', kind:'lab',
+    intro:'당근대장 연구실은 저자 정재용이 직접 만든 오픈소스 도구와 AI 에이전트 실험을 소스 링크와 함께 공유하는 연구 연재입니다. 새 연구가 나올 때마다 글이 이어서 추가됩니다.',
+    source:['https://blog.naver.com/carrotcap','네이버 블로그 carrotcap (연구 원문)'],
+    og:'/assets/og-lab.png', thumb:'/assets/thumbs/carrotcap-lab.webp'}
+};
+export const seriesOrder = [...bookOrder,'carrotcap-lab'];
 
 export const posts = [
 {
@@ -222,5 +230,71 @@ export const posts = [
        ['승인은 어디에 두어야 하나요?','되돌릴 수 없는 지점입니다. 결제 직전, 발송 직전, 삭제 직전처럼 되돌릴 수 없는 단계만 사람에게 남기고, 초안 저장처럼 되돌릴 수 있는 단계는 맡길 수 있습니다.'],
        ['위임과 지시는 어떻게 다른가요?','책은 실행 칸이 비어 있는 업무를 위임이 아니라 지시라고 구분합니다. 판단 칸이 비어 있는 업무는 자율이 아니라 방임입니다.'],
        ['에이전트가 잘못하면 책임은 누구에게 있나요?','책은 결과에 대한 책임은 이동하지 않는다고 말합니다. 에이전트가 잘못 예약한 항공권의 비용은 에이전트가 부담하지 않으므로, 승인은 형식이 아니라 책임의 재확인입니다.']]
+},
+{
+  slug:'liar-atlas-ai-work-auditor', book:'carrotcap-lab', kind:'lab', ep:1, tableAfter:3, date:'2026-12-12', src:'네이버 블로그 원문 (2026-12-08)',
+  title:'AI 작업 감시자, Liar Atlas',
+  desc:'AI 코딩 에이전트가 "100% 다 했습니다"라고 보고해도 TODO와 빈 함수가 남는 문제를, 계획서와 실제 결과물을 1:1로 대조해 잡아내는 오픈소스 Liar Atlas를 소개합니다.',
+  answer:'Liar Atlas는 AI 코딩 에이전트의 "다 했다"는 보고를 믿지 않고, 계획서(TASK.md)와 git diff, 파일, 코드 구조, 테스트를 1:1로 대조해 작업마다 완료와 누락, 가짜 구현을 판정하는 MIT 오픈소스 도구입니다.',
+  lab:{
+    repo:'https://github.com/jaeyong-planner/liar-atlas', repoName:'liar-atlas', license:'MIT',
+    naver:'https://blog.naver.com/carrotcap/224508299307', naverDate:'2026년 12월 8일',
+    video:'https://youtu.be/mreL5WmvzFc', videoLabel:'Liar Atlas 소개 영상 (YouTube)',
+    sibling:'cue-atlas-ai-memory-tool',
+    related:[['https://github.com/jaeyong-planner/cue-atlas','Cue Atlas 저장소 (GitHub)','Liar Atlas와 함께 쓰는 인계·절차 기억 도구']]
+  },
+  sections:[
+    {h:'AI가 "다 했습니다"라고 보고해도 왜 믿기 어려운가요?', a:'AI 코딩 에이전트에게 일을 맡기면 "100% 다 했습니다"라는 보고가 오지만, 열어 보면 TODO나 빈 함수로 때운 코드가 남아 있곤 하기 때문입니다.',
+     p:['저장소 README는 이 문제를 이렇게 설명합니다. ROADMAP, 워크플로, GOAL, TASK 명세를 아무리 꼼꼼히 써도 긴 맥락과 외부 의존성, 애매한 판단 지점에서 AI 코딩 에이전트가 항목을 조용히 건너뛰거나 임시 코드(Mock, TODO)로 덮은 채 완료를 보고하는 일이 되풀이된다는 것입니다.','그래서 Liar Atlas는 AI가 스스로 쓴 완료 요약을 증거로 삼지 않습니다. 약속한 계획서와 실제 작업 폴더에 남은 증거를 직접 맞춰 봅니다.']},
+    {h:'Liar Atlas는 무엇을 어떻게 확인하나요?', a:'계획서와 실제 결과물을 1:1로 대조하고, 빠진 부분만 다시 시키는 재지시 프롬프트까지 자동으로 만들어 줍니다.',
+     list:['계획서(TASK.md)와 실제 결과물(git diff, 파일, 코드 구조, 테스트)을 1:1로 대조','작업마다 완료, 누락, 부분 완료, 가짜 구현(TODO 스텁), 중단, 이탈 중 하나로 판정','빠진 부분만 다시 시키는 재지시 프롬프트를 자동으로 작성','기본 검증은 API 키나 클라우드 계정 없이 로컬에서 실행','CLI, Git pre-push 훅, GitHub Actions로 미완료 PR 머지 차단']},
+    {h:'작업은 어떤 기준으로 판정하나요?', a:'작업마다 여섯 가지 판정 가운데 하나를 매깁니다. 저장소 README의 판정 이름과 뜻은 아래 표와 같습니다.',
+     p:['계획서에는 작업별 산출물 파일, 구현해야 할 함수, 통과해야 할 테스트, 필요한 환경 변수를 적습니다. 도구는 이 약속과 작업 폴더의 실제 상태를 맞춰 보고 결과를 JSON과 마크다운 보고서로 남깁니다.']},
+    {h:'직접 돌려 보면 어떤 결과가 나오나요?', a:'저자가 직접 돌려 보니 두 작업 모두 "완료"로 체크돼 있었는데, 쿠폰 함수가 TODO로만 남아 있어 실제 완료율 50%로 FAIL이 나왔고, 고친 뒤에는 PASS였습니다.',
+     p:['검사 결과는 종료 코드로도 전달됩니다. README 기준으로 0은 통과, 1은 누락·가짜 구현·중단·이탈이 있어 실패, 2는 계획서를 찾지 못하는 등 실행 오류입니다. 그래서 셸 스크립트나 CI, Git 훅이 종료 코드만으로 머지와 푸시를 막을 수 있습니다.']},
+    {h:'어떻게 설치하고 실행하나요?', a:'Node.js 20 이상에서 저장소를 내려받아 빌드한 뒤 lint로 계획서를 먼저 점검하고, check로 실제 결과물과 대조합니다. 아래는 README의 빠른 시작입니다.',
+     code:'git clone https://github.com/jaeyong-planner/liar-atlas.git\ncd liar-atlas\nnpm install\nnpm run build\n\nnode dist/cli.js lint --plan TASK.example.md\nnode dist/cli.js check --plan TASK.example.md --base main --head HEAD --out-json gap-report.json --out-md gap-report.md',
+     p:['빌드 뒤 npm link를 하면 liar-atlas 명령으로 어느 프로젝트에서든 실행할 수 있습니다. 보고서의 재지시 프롬프트를 채팅창에 붙여 넣으면 AI가 끝내지 못한 작업만 다시 처리합니다.']}
+  ],
+  takeaway:{caption:'Liar Atlas의 여섯 가지 판정 (저장소 README 기준)', head:['판정','뜻'], rows:[['완료','계획한 인수 기준을 모두 충족'],['누락','계획한 작업의 구현 흔적이 전혀 없음'],['부분 완료','산출물, 함수, 의미 규칙 가운데 일부가 빠짐'],['가짜 구현','TODO, 빈 함수, 건너뛴 테스트처럼 껍데기로 완료를 꾸밈'],['중단','외부 의존성이나 판단 지점에서 막혀 우회함'],['이탈','이유 없는 무시 지시(liar-atlas-ignore)처럼 허가받지 않은 우회나 명세 이탈']]},
+  figs:[],
+  faq:[['Liar Atlas를 쓰려면 API 키나 클라우드 계정이 필요한가요?','기본 검증은 API 키나 클라우드 계정 없이 로컬에서 실행됩니다. 추상적인 문장형 기준을 판정하는 선택 단계에서만 로컬 모델이나 외부 LLM을 연결할 수 있습니다.'],
+       ['미완료 PR은 어떻게 막나요?','CLI와 Git pre-push 훅, GitHub Actions로 막습니다. check 명령이 실패하면 종료 코드 1을 돌려주므로, 이를 푸시와 머지의 통과 조건으로 걸면 됩니다.'],
+       ['라이선스는 무엇이고 소스는 어디서 보나요?','MIT 라이선스 오픈소스이며 소스는 GitHub 저장소 jaeyong-planner/liar-atlas에서 볼 수 있습니다.'],
+       ['Cue Atlas와는 어떻게 다른가요?','README는 Cue Atlas를 에이전트가 절차를 기록해 다음 에이전트에게 넘기는 인계 엔진으로, Liar Atlas를 작업 완료 보고 뒤 약속한 일이 실제로 전달됐는지 확인하는 검증 관문으로 설명합니다.']]
+},
+{
+  slug:'cue-atlas-ai-memory-tool', book:'carrotcap-lab', kind:'lab', ep:2, date:'2026-12-12', src:'네이버 블로그 원문 (2026-12-08)',
+  title:'AI 기억 보조도구, Cue Atlas',
+  desc:'새 대화마다 어제 알려 준 절차를 또 설명해야 하는 불편을, 작업 단계와 통과 기준을 내 폴더에 저장해 재사용하는 오픈소스 Cue Atlas로 줄이는 방법을 소개합니다.',
+  answer:'Cue Atlas는 AI 에이전트가 작업 단계마다 Cue와 통과 기준을 저장하고, 같은 방법이면 재사용해 다음 할 일을 바로 안내하게 하는 오픈소스입니다. 기억은 계정 없이 내 폴더(./atlas/)에 버전 있는 마크다운으로 남습니다.',
+  lab:{
+    repo:'https://github.com/jaeyong-planner/cue-atlas', repoName:'cue-atlas', license:'MIT',
+    naver:'https://blog.naver.com/carrotcap/224508043599', naverDate:'2026년 12월 8일',
+    video:'https://www.youtube.com/watch?v=fdfBAhTRv6E', videoLabel:'Cue Atlas 소개 영상 (YouTube)',
+    sibling:'liar-atlas-ai-work-auditor',
+    related:[['https://github.com/jaeyong-planner/liar-atlas','Liar Atlas 저장소 (GitHub)','Cue Atlas와 함께 쓰는 완료 검증 도구']]
+  },
+  sections:[
+    {h:'새 대화마다 같은 절차를 또 설명해야 하는 이유가 무엇인가요?', a:'AI 에이전트와 일하다 보면 새 대화마다 어제 알려 준 절차를 또 설명하게 되는데, 에이전트가 그 절차를 다음 대화로 가져가지 못하기 때문입니다.',
+     p:['저자는 피클과 DOTS가 "대신 기억해 주는" 에이전트라면, 자신이 만든 오픈소스 Cue Atlas는 그 기억을 내가 소유하게 하는 도구라고 소개합니다. 기억을 서비스에 맡기지 않고 내 폴더에 두는 쪽을 택한 것입니다.']},
+    {h:'Cue Atlas는 무엇을 저장하고 어떻게 쓰나요?', a:'작업 단계마다 Cue와 통과 기준을 저장하고, 같은 방법이 나오면 재사용해 다음 할 일을 안내합니다.',
+     list:['작업 단계마다 Cue와 통과 기준을 저장','같은 방법이면 재사용하고, 다음 할 일을 바로 안내','계정이나 웹 화면 없이 내 폴더(./atlas/)에 버전 있는 마크다운으로 보관','Python CLI와 로컬 MCP 서버로 코딩 AI 안에서도 사용'],
+     p:['README의 예시는 이렇습니다. 첫 작업에서 "단위 확인"과 "결과 기록" 두 단계를 지시, 통과 기준, 실제 확인한 결과와 함께 저장합니다. 두 번째 작업에서 같은 지시와 기준으로 첫 단계를 마치면 Cue Atlas가 첫 단계의 Cue를 재사용해, 다음은 "Record result"라고 next_step으로 알려 줍니다.']},
+    {h:'첫 인계는 어떻게 해 볼 수 있나요?', a:'Git과 Python 3.12 이상만 있으면 AI 계정이나 API 키 없이 내 컴퓨터에서 첫 실습을 해 볼 수 있습니다. 아래는 README의 설치와 실습 명령입니다.',
+     code:'git clone https://github.com/jaeyong-planner/cue-atlas.git\ncd cue-atlas\npython3 -m venv .venv\n. .venv/bin/activate\npython -m pip install .\ncueatlas --help\n\ncueatlas init\ncueatlas work observe JOB-1 --position 1 --title "Check units" --instruction "Compare the column unit with the source." --criterion "Both units match." --evidence "Confirmed both columns use kilograms."\ncueatlas work observe JOB-1 --distinct --position 2 --title "Record result" --instruction "Write down the verified unit." --criterion "The result names the unit." --evidence "Recorded kilograms in the report."\ncueatlas work publish JOB-1 --expected 2 --title "Unit review" --label "Unit review" --evidence "Checked the two-step sequence."\n\ncueatlas work observe JOB-2 --position 1 --title "Check units" --instruction "Compare the column unit with the source." --criterion "Both units match." --evidence "Confirmed both columns use grams."\ncueatlas work show JOB-2',
+     p:['Windows PowerShell용 설치 명령은 저장소 README에 따로 있습니다. JOB-2에서 첫 단계와 같은 지시와 통과 기준으로 기록한 뒤 work show를 실행했을 때, 출력의 next_step 제목이 Record result이면 성공입니다. 기본 저장 위치는 ./atlas/이고, 다른 세션에서 이어가려면 cueatlas --atlas PATH 명령으로 같은 폴더를 지정합니다.']},
+    {h:'코딩 AI 안에서는 어떻게 연결하나요?', a:'MCP 클라이언트가 로컬 cueatlas-mcp를 표준 입출력으로 실행하게 설정하고, 만들어 둔 atlas 폴더의 절대 경로를 --atlas로 넘깁니다.',
+     code:'{\n  "mcpServers": {\n    "cue-atlas": {\n      "command": "/absolute/path/to/.venv/bin/cueatlas-mcp",\n      "args": ["--atlas", "/absolute/path/to/atlas"]\n    }\n  }\n}',
+     p:['서버는 읽기 전용으로 시작하므로, 관찰 결과나 진행 지점까지 저장하게 하려면 실행 인수에 --allow-writes를 더합니다. 터미널이 낯설다면 로컬 도구를 실행할 수 있는 코딩 AI에서 프로젝트 폴더를 열고 대화로 시작하는 방법도 README가 안내합니다. 사용자는 바꿀 일과 성공 기준을 정하고, Cue Atlas 실행과 결과 확인은 AI가 맡습니다.']},
+    {h:'현재 어디까지 검증됐나요?', a:'README에 따르면 v0.7.1 참조 구현은 예제 프로젝트 3개의 인수 테스트 12건을 모두 통과했고, 더 개선하려면 실제 사용 사례가 필요하다고 밝힙니다.',
+     p:['처음 보는 표현을 의미로 연결하는 기능은 기본 브랜치가 아닌 별도 PR에서 검토 중이며, 한 합성 테스트에서 실험용 매처가 홀수 행 필터를 유효 행 필터로 잘못 해석한 사례도 README가 공개합니다. 사용하다가 개선점이 있으면 알려 달라는 것이 저자의 요청이고, 원문 글에 그 방법이 적혀 있습니다.']}
+  ],
+  takeaway:{caption:'Cue Atlas가 한 단계마다 남기는 기록 (저장소 README 기준)', head:['항목','옵션 이름','무엇을 적나요'], rows:[['할 일','--instruction','이 단계에서 해야 할 일'],['통과 기준','--criterion','끝났다고 판단하는 기준'],['실제 확인한 결과','--evidence','직접 확인한 내용'],['다음 단계 안내','next_step','같은 Cue를 만났을 때 다음에 할 일']]},
+  figs:[],
+  faq:[['Cue Atlas를 쓰려면 계정이나 API 키가 필요한가요?','필요하지 않습니다. 계정이나 웹 화면 없이 내 폴더에 마크다운으로 저장하고, README의 첫 실습도 AI 계정이나 API 키 없이 내 컴퓨터에서 할 수 있습니다.'],
+       ['설치에는 무엇이 필요한가요?','README 기준으로 Git과 Python 3.12 이상, 설치용 인터넷 연결이 필요합니다.'],
+       ['기억은 어디에 저장되나요?','기본 저장 위치는 현재 폴더의 ./atlas/입니다. 다른 세션이나 프로젝트에서 이어가려면 cueatlas --atlas PATH 명령으로 같은 폴더를 지정합니다.'],
+       ['라이선스는 무엇이고 소스는 어디서 보나요?','MIT 라이선스 오픈소스이며 소스는 GitHub 저장소 jaeyong-planner/cue-atlas에서 볼 수 있습니다.']]
 }
 ];

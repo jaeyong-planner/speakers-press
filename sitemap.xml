@@ -4,11 +4,12 @@
   <url><loc>https://spbk.kr/about</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://spbk.kr/faq</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://spbk.kr/contact</loc><lastmod>2026-12-11</lastmod></url>
-  <url><loc>https://spbk.kr/blog</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://spbk.kr/blog</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://spbk.kr/blog/series/ai-service-planning</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://spbk.kr/blog/series/against-the-odds</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://spbk.kr/blog/series/vlam</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://spbk.kr/blog/series/aiux</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://spbk.kr/blog/series/carrotcap-lab</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://spbk.kr/books/ai-service-planning</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://spbk.kr/books/against-the-odds</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://spbk.kr/books/vlam</loc><lastmod>2026-12-11</lastmod></url>
@@ -23,4 +24,6 @@
   <url><loc>https://spbk.kr/blog/closed-loop-action-service</loc><lastmod>2026-12-11</lastmod><image:image><image:loc>https://spbk.kr/assets/blog/closed-loop-action-service/p017.webp</image:loc></image:image><image:image><image:loc>https://spbk.kr/assets/blog/closed-loop-action-service/p019.webp</image:loc></image:image></url>
   <url><loc>https://spbk.kr/blog/from-operating-screens-to-delegating-goals</loc><lastmod>2026-12-11</lastmod><image:image><image:loc>https://spbk.kr/assets/blog/from-operating-screens-to-delegating-goals/p005.webp</image:loc></image:image><image:image><image:loc>https://spbk.kr/assets/blog/from-operating-screens-to-delegating-goals/p009.webp</image:loc></image:image></url>
   <url><loc>https://spbk.kr/blog/chain-of-operation-to-chain-of-delegation</loc><lastmod>2026-12-11</lastmod><image:image><image:loc>https://spbk.kr/assets/blog/chain-of-operation-to-chain-of-delegation/p017.webp</image:loc></image:image><image:image><image:loc>https://spbk.kr/assets/blog/chain-of-operation-to-chain-of-delegation/p024.webp</image:loc></image:image></url>
+  <url><loc>https://spbk.kr/blog/liar-atlas-ai-work-auditor</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://spbk.kr/blog/cue-atlas-ai-memory-tool</loc><lastmod>2026-12-12</lastmod></url>
 </urlset>
