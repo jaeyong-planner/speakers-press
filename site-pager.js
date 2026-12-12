@@ -131,7 +131,8 @@
     var p=new Pager({name:'search',anchor:box,syncUrl:false,unit:'건',ownsHidden:true,scrollTarget:box,items:function(){return Array.prototype.slice.call(list.children);}});
     var input=document.querySelector('form[data-search] .search-input');
     var last=input?input.value:'';
-    var upd=function(){var q=input?input.value:'';if(q!==last){last=q;p.page=1;}p.apply();};
+    var upd=function(){var q=input?input.value:'';if(q!==last){last=q;p.page=1;}p.apply();if(box.hidden||!q.trim())p.nav.hidden=true;};
+    document.addEventListener('speakers:search',function(){setTimeout(upd,0);});
     new MutationObserver(upd).observe(list,{childList:true});
     if(input)input.addEventListener('input',function(){setTimeout(upd,0);});
   }
