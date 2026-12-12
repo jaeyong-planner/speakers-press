@@ -219,6 +219,7 @@ export async function checkSitePages(root,assert,EMAIL,checkPublication){
     }
     for(const m of body.matchAll(/<a href="(\/[^"#]*)(?:#[^"]*)?"([^>]*)>/g))assert(!/target=/.test(m[2]),'faq internal same tab '+m[1]);
     assert(!/구글 ?드라이브|문의 보관함/.test(body),'faq must not mention drive inbox');
+    assert(!/구글 ?드라이브|문의 보관함/.test(await read('app.js')),'app.js privacy must not mention drive inbox');
     assert(!/[→↗←↘]/.test(body),'faq arrows');
     const fq=Array.from(faq.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),m=>JSON.parse(m[1])).find(x=>x['@type']==='FAQPage');
     for(const e of fq.mainEntity)assert(e.acceptedAnswer.text.length>=120&&e.acceptedAnswer.text.includes('이렇게 하세요')&&e.acceptedAnswer.text.includes('관련 이동 링크')&&!/<[a-z]/i.test(e.acceptedAnswer.text),'faq json-ld answer '+e.name);
