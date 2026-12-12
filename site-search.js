@@ -10,7 +10,7 @@
   var tokens=function(q){var n=norm(q);return n?n.split(' '):[];};
   var allIn=function(hay,toks){for(var i=0;i<toks.length;i++)if(hay.indexOf(toks[i])<0)return false;return true;};
   var setUrl=function(q){
-    try{var u=new URL(location.href);if(q)u.searchParams.set('q',q);else u.searchParams.delete('q');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){}
+    try{var u=new URL(location.href);if(q)u.searchParams.set('q',q);else u.searchParams.delete('q');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){/* 주소 갱신이 막힌 환경에서는 검색어를 주소에 남기지 않고 검색만 계속한다. */}
   };
   var setStatus=function(t){status.textContent=t;};
 
@@ -97,7 +97,7 @@
         setStatus('검색 결과 '+res.length+'건');
       }).catch(function(){setStatus('검색 데이터를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.');});
     };
-    input.addEventListener('focus',function(){load().catch(function(){});},{once:true});
+    input.addEventListener('focus',function(){load().catch(function(){setStatus('검색 데이터를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.');});},{once:true});
   }
 
   var sync=function(){var v=input.value;clear.hidden=!norm(v);run(v);setUrl(norm(v)?v.trim():'');};
