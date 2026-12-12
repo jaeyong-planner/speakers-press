@@ -55,7 +55,7 @@ const articles = {
 const sections = {serial:'철학과 가치 연재', tech:'기술 블로그'};
 const imprintHTML = imprint.map(([l,v])=>'<div><dt>'+l+'</dt><dd>'+v+'</dd></div>').join('');
 const link = (path,label,css='') => '<a class="'+css+'" href="#/'+path+'">'+label+'</a>';
-const ext = (url,label,css='') => '<a class="'+css+'" href="'+url+'">'+label+'</a>';
+const ext = (url,label,css='') => '<a class="'+css+'" href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+'</a>';
 const coverImg = (b,css='') => '<span class="book" data-book><span class="book-body"><img class="'+css+'" src="'+b.cover+'" width="'+b.w+'" height="'+b.h+'" alt="『'+b.title+'』 표지" loading="lazy"><span class="book-pages" aria-hidden="true"></span><span class="book-shine" aria-hidden="true"></span></span></span>';
 const metaLine = b => [b.author,b.status].filter(Boolean).join(', ');
 const attr = s => String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
@@ -71,8 +71,8 @@ const sectionHead = (t,path) => '<div class="sechead"><h2>'+t+'</h2>'+link(path,
 const page = (title,body,back='',cls='') => '<div class="shell page '+cls+'">'+back+'<h1>'+title+'</h1>'+body+'</div>';
 const backTo = (path,label) => link(path,label+' 목록으로','back');
 function home(){
-  return '<div class="hero"><canvas class="hero-code" aria-hidden="true"></canvas><div class="shell"><section class="opening"><div class="opening-copy"><h1 class="opening-title">책으로<br>생각을<br>건넵니다</h1><div class="opening-side"><p class="opening-statement">스피커스는 AI 서비스를 만드는 사람의 실무와, 안 된다는 말 앞에서 길을 찾는 사람의 이야기를 책으로 냅니다.</p><p class="opening-links">'+link('books','도서 목록 보기','ul')+ext(STORE,'스피커스 페이퍼 스토어','ul')+'</p></div></div>'
-      +'<figure class="kv" id="kv"><div class="kv-stage"><div class="kv-tilt"><img class="kv-img" src="./assets/kv/scrub/center.webp" width="1108" height="538" alt="『세상이 안 된다고 한 사람들』 표지의 다섯 인물을 점토 조각으로 빚은 입체 조형" draggable="false" fetchpriority="high"><canvas class="kv-scrub" width="1108" height="538" aria-hidden="true" data-frames="21" data-center="10" data-cut="455"></canvas></div><div class="kv-shadow" aria-hidden="true"></div></div><figcaption class="kv-caption"><span>『세상이 안 된다고 한 사람들』의 다섯 인물</span><span class="kv-hint">받침대는 그대로 두고, 마우스를 좌우로 움직이면 다섯 인물이 함께 고개를 돌립니다</span></figcaption></figure>'
+  return '<div class="hero"><canvas class="hero-code" aria-hidden="true"></canvas><div class="shell"><section class="opening"><div class="opening-copy"><h1 class="opening-title">책으로<br><span class="hero-accent">생각</span>을<br>건넵니다</h1><div class="opening-side"><p class="opening-statement">스피커스는 <strong>AI 서비스를 만드는 사람</strong>의 실무와, <strong>안 된다는 말</strong> 앞에서 길을 찾는 사람의 이야기를 책으로 냅니다.</p><p class="opening-links">'+link('books','도서 목록 보기','primary')+ext(STORE,'스피커스 페이퍼 스토어','secondary')+'</p></div></div>'
+      +'<figure class="kv" id="kv"><div class="kv-stage"><div class="kv-tilt"><img class="kv-img" src="./assets/kv/scrub/center.webp" width="1108" height="538" alt="『세상이 안 된다고 한 사람들』 표지의 다섯 인물을 점토 조각으로 빚은 입체 조형" draggable="false" fetchpriority="high"><canvas class="kv-scrub" width="1108" height="538" aria-hidden="true" data-frames="21" data-center="10" data-cut="455"></canvas></div><div class="kv-shadow" aria-hidden="true"></div></div><figcaption class="kv-caption"><span>『세상이 안 된다고 한 사람들』의 다섯 인물</span><span class="kv-hint kv-hint-fine">받침대는 그대로 두고, 마우스를 좌우로 움직이면 다섯 인물이 함께 고개를 돌립니다</span><span class="kv-hint kv-hint-touch">받침대는 그대로 두고, 손가락으로 좌우로 밀면 다섯 인물이 함께 고개를 돌립니다</span></figcaption></figure>'
       +'</section></div></div>'
     +'<div class="shell"><section class="block">'+sectionHead('스피커스의 책','books')+catalog()+'</section>'
     +'<div class="columns">'+Object.keys(sections).map(g=>'<section class="block">'+sectionHead(sections[g],g)+(g==='tech'?techTabs(4):entries(g))+'</section>').join('')+'</div></div>';
@@ -155,7 +155,8 @@ render();
 const mq = q => window.matchMedia ? window.matchMedia(q) : {matches:false};
 const reduceMotion = mq('(prefers-reduced-motion: reduce)');
 const finePointer = mq('(hover: hover) and (pointer: fine)');
-const anyFine = mq('(any-pointer: fine)');   // 터치 겸용 윈도 PC도 마우스가 있으면 true
+const anyFine = mq('(any-pointer: fine)');
+const anyCoarse = mq('(any-pointer: coarse)');   // 터치 겸용 윈도 PC도 마우스가 있으면 true
 
 function spring(s, k, d){ s.v += (s.t - s.x) * k; s.v *= d; s.x += s.v; }
 const clamp = (v,lo,hi) => Math.max(lo, Math.min(hi, v));
@@ -165,7 +166,7 @@ const clamp = (v,lo,hi) => Math.max(lo, Math.min(hi, v));
 const scrub = {t:0, x:0, k:-1, on:false, raf:0, el:null, frames:null, base:null, ctx:null, center:0, n:0, cut:0};
 // 화면 가로 가운데 80% 구간에서 왼쪽 끝~오른쪽 끝 프레임에 닿는다(가장자리까지 밀지 않아도 된다).
 const scrubTarget = e => {
-  if(!scrub.on || e.pointerType === 'touch' || (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents)) return;
+  if(!scrub.on || !anyFine.matches || e.pointerType === 'touch' || (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents)) return;
   const w = window.innerWidth || 1;
   scrub.t = clamp((e.clientX / w - 0.5) / 0.4, -1, 1); scrubKick();
 };
@@ -196,7 +197,7 @@ function scrubDraw(k){
 function initKV(){
   scrub.on = false;
   const el = document.querySelector('#kv .kv-scrub');
-  if(!el || typeof el.getContext !== 'function' || reduceMotion.matches || !(anyFine.matches || window.innerWidth >= 768)) return;
+  if(!el || typeof el.getContext !== 'function' || reduceMotion.matches || !(anyFine.matches || anyCoarse.matches || window.innerWidth >= 768)) return;
   const n = parseInt(el.dataset.frames, 10) || 0, center = parseInt(el.dataset.center, 10) || 0, cut = parseInt(el.dataset.cut, 10) || el.height;
   const base = el.parentNode.querySelector('.kv-img');
   const ctx = el.getContext('2d'); if(!ctx || n < 3) return;
@@ -207,8 +208,32 @@ function initKV(){
     Object.assign(scrub, {el, ctx, frames:imgs, base, cut, center, n, k:-1, x:0, on:true});
     scrubDraw(center); scrub.k = center;
     el.closest('.kv-tilt').classList.add('is-scrub');
+    bindScrubTouch(el.closest('.kv-stage'));
     scrubKick();
   }).catch(() => {});
+}
+// 휴대전화: 조형 위에서 손가락을 가로로 밀면 프레임이 넘어간다. 세로로 움직이면 페이지가 그대로 스크롤된다. 손을 떼면 잠시 뒤 가운데로 돌아온다.
+function bindScrubTouch(stage){
+  if(!stage || stage.dataset.touchBound) return;
+  stage.dataset.touchBound = '1';
+  const g = {x0:0, y0:0, s0:0, mode:'', back:0};
+  stage.addEventListener('touchstart', e => {
+    if(!scrub.on || e.touches.length !== 1) return;
+    clearTimeout(g.back);
+    g.x0 = e.touches[0].clientX; g.y0 = e.touches[0].clientY; g.s0 = scrub.x; g.mode = '';
+  }, {passive:true});
+  stage.addEventListener('touchmove', e => {
+    if(!scrub.on || e.touches.length !== 1) return;
+    const dx = e.touches[0].clientX - g.x0, dy = e.touches[0].clientY - g.y0;
+    if(!g.mode && Math.max(Math.abs(dx), Math.abs(dy)) > 8) g.mode = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v';
+    if(g.mode !== 'h') return;
+    if(e.cancelable) e.preventDefault();
+    const w = stage.getBoundingClientRect().width || 1;
+    scrub.t = clamp(g.s0 + dx / (w * 0.5), -1, 1); scrubKick();
+  }, {passive:false});
+  const end = () => { if(g.mode === 'h'){ clearTimeout(g.back); g.back = setTimeout(scrubRest, 1600); } g.mode = ''; };
+  stage.addEventListener('touchend', end, {passive:true});
+  stage.addEventListener('touchcancel', end, {passive:true});
 }
 if(reduceMotion.addEventListener) reduceMotion.addEventListener('change', () => { if(reduceMotion.matches){ scrub.on = false; const t = document.querySelector('#kv .kv-tilt'); if(t) t.classList.remove('is-scrub'); } });
 
@@ -360,7 +385,7 @@ function initHeroCode(){
       // 집 위치: 히어로 전체에 고르게 퍼뜨리되 제목·본문 자리는 가능한 한 비켜 둔다
       const col = (i % 8 + seed() * 0.9) / 8, row = (Math.floor(i / 8) + seed() * 0.9) / Math.ceil(n / 8);
       let hx = clamp(col * f.w, 8, Math.max(8, f.w - w - 8)), hy = 18 + row * (f.h - 36);
-      for(let q = 0; q < 14 && f.keep.some(([l,t,rr,bb]) => hx + w > l && hx < rr && hy + 4 > t && hy - h < bb); q++){ hx = clamp(seed() * f.w, 8, Math.max(8, f.w - w - 8)); hy = 18 + seed() * (f.h - 36); }
+      for(let q = 0; q < 90 && f.keep.some(([l,t,rr,bb]) => hx + w > l && hx < rr && hy + 4 > t && hy - h < bb); q++){ hx = clamp(seed() * f.w, 8, Math.max(8, f.w - w - 8)); hy = 18 + seed() * (f.h - 36); }
       return {s, d, w, h, hx, hy, x:{x:hx,v:0,t:hx}, y:{x:hy,v:0,t:hy}, ph: seed() * 6.283, sp: 0.16 + seed() * 0.26, ang: seed() * 6.283, pull: 0};
     });
     // 쉬고 있을 때도 겹치지 않도록 집 위치를 한 번 풀어 준다
@@ -457,8 +482,11 @@ function initHeroCode(){
       // 제목·본문·링크 위에서는 흐리게 그려 글자가 또렷하게 남도록 한다
       const over = f.keep.some(([l,tp,rr,bb]) => k.x.x + k.w > l && k.x.x < rr && k.y.x + 4 > tp && k.y.x - k.h < bb);
       const near = e * clamp(1 - Math.hypot(k.x.x + k.w / 2 - f.ptr.x, k.y.x - k.h / 2 - f.ptr.y) / 340, 0, 1);
-      const alpha = (0.10 + 0.16 * k.d + 0.56 * near) * (over ? 0.35 : 1);
-      ctx.fillStyle = 'rgba(250, 248, 244, ' + alpha.toFixed(3) + ')';
+      const want = over ? (f.w >= 961 ? 0 : 0.2) : 1;
+      k.vis = k.vis === undefined ? want : k.vis + (want - k.vis) * 0.14;
+      const breathe = reduceMotion.matches ? 1 : 0.9 + 0.1 * Math.sin(t * 0.32 + k.ph);
+      const alpha = (0.14 + 0.2 * k.d + 0.5 * near) * k.vis * breathe;
+      ctx.fillStyle = 'rgba(255, 246, 236, ' + alpha.toFixed(3) + ')';
       ctx.fillText(k.s, k.x.x, k.y.x);
     }
   }

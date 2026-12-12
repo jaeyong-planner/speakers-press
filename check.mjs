@@ -124,7 +124,7 @@ try{
     let total=(await stat(join(root,'assets/kv/scrub/center.webp'))).size;
     for(let i=0;i<n;i++){const st=await stat(join(root,'assets/kv/scrub/f'+String(i).padStart(2,'0')+'.webp'));assert(st.isFile());total+=st.size;}
     assert(total<=2*1024*1024,'kv scrub frames total '+total);
-    assert(/reduceMotion\.matches \|\| !\(anyFine\.matches \|\| window\.innerWidth >= 768\)/.test(app) && app.includes("mq('(any-pointer: fine)')"),'kv scrub: any-pointer fine or wide screen, off for reduced motion');
+    assert(/reduceMotion\.matches \|\| !\(anyFine\.matches \|\| anyCoarse\.matches \|\| window\.innerWidth >= 768\)/.test(app) && app.includes("mq('(any-pointer: fine)')"),'kv scrub: any-pointer fine or wide screen, off for reduced motion');
     assert((await stat(join(root,'assets/kv-characters.webp'))).isFile(),'kv-characters fallback kept');
   }
   const footerLinks=hrefs(html).filter(x=>/^https?:/.test(x)&&!x.startsWith('https://spbk.kr/'));
@@ -214,6 +214,21 @@ try{
   for(const f of (await readdir(root,{recursive:true})).filter(f=>/\.(html|txt|xml|js)$/.test(f)&&!/^(node_modules|\.git|\.vercel)\//.test(f)&&f!=='check.mjs')){
     const t=await readFile(join(root,f),'utf8');for(const n of noisy)if(t.includes(n)){imprintNoise++;assert.fail('imprint noise '+n+' in '+f);}
   }
+  // 외부 링크는 모두 새 창: spbk.kr 밖으로 가는 <a>에는 target="_blank"와 rel="noopener noreferrer"가 있어야 한다
+  let extLinks=0;
+  const extScan=(name,src)=>{for(const m of src.matchAll(/<a\b[^>]*>/g)){const t=m[0],h=t.match(/\shref="(https?:\/\/[^"]*)"/);if(!h||/^https?:\/\/(www\.)?spbk\.kr(\/|$)/.test(h[1]))continue;extLinks++;assert(/\starget="_blank"/.test(t)&&/\srel="[^"]*\bnoopener\b[^"]*\bnoreferrer\b[^"]*"/.test(t),'external link without target=_blank rel=noopener noreferrer in '+name+': '+t.slice(0,120));}};
+  for(const f of (await readdir(root,{recursive:true})).filter(f=>/\.html$/.test(f)&&!/^(node_modules|\.git|\.vercel)\//.test(f)))extScan(f,await readFile(join(root,f),'utf8'));
+  renders.forEach((r,i)=>extScan('route'+i,r));
+  assert(/const ext = [^\n]*target=.{1,3}_blank.{1,3} rel=.{1,3}noopener noreferrer/.test(app),'ext() helper opens new window');
+  assert(/a\.target='_blank';a\.rel='noopener noreferrer'/.test(await readFile(join(root,'buy-modal.js'),'utf8')),'buy modal links open new window');
+  assert(extLinks>=40,'external link scan found links: '+extLinks);
+  // 휴대전화 터치 스크럽과 기기별 안내 문구
+  assert(app.includes('function bindScrubTouch')&&app.includes("stage.addEventListener('touchmove'")&&app.includes('{passive:false}')&&app.includes("Math.abs(dx) > Math.abs(dy) ? 'h' : 'v'")&&app.includes('> 8)'),'kv touch scrub: horizontal gesture detection');
+  assert(app.includes('kv-hint kv-hint-fine">받침대는 그대로 두고, 마우스를 좌우로 움직이면 다섯 인물이 함께 고개를 돌립니다')&&app.includes('kv-hint kv-hint-touch">받침대는 그대로 두고, 손가락으로 좌우로 밀면 다섯 인물이 함께 고개를 돌립니다'),'kv caption hints per pointer type');
+  assert(!/deviceorientation|DeviceMotion/i.test(app),'no tilt sensors');
+  assert(app.includes('<span class="hero-accent">생각</span>을')&&app.includes('<strong>AI 서비스를 만드는 사람</strong>')&&app.includes('<strong>안 된다는 말</strong>')&&css.includes('--cream:#FFF6EC'),'hero emphasis');
+  assert(/\.hero-code\{[^}]*animation:code-drift/.test(css)&&/prefers-reduced-motion:reduce\)\{[\s\S]*?\.hero-code\{animation:none\}/.test(css),'watermark drift is css-only and respects reduced motion');
+  console.log('external links='+extLinks+' (all target=_blank rel=noopener noreferrer)');
   console.log(blog.summary);
   console.log(contact);
   console.log(pagesSummary);

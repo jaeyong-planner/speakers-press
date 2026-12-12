@@ -90,7 +90,7 @@ ${body}
   <footer><div class="shell">
     <div class="footgrid">
       <div class="footbrand"><a class="wordmark" href="/">스피커스</a><p class="footline">기술과 삶을 다루는 출판사</p></div>
-      <nav class="footnav" aria-label="바닥 메뉴"><a href="https://carrotcap.upaper.kr/">스피커스 페이퍼 스토어</a><a href="/blog">기술 블로그</a><a href="/about">출판사 소개</a><a href="/faq">자주 묻는 질문</a><a href="/contact">문의하기</a><a href="/#/privacy">개인정보처리방침</a><a href="/#/terms">이용약관</a></nav>
+      <nav class="footnav" aria-label="바닥 메뉴"><a href="https://carrotcap.upaper.kr/" target="_blank" rel="noopener noreferrer">스피커스 페이퍼 스토어</a><a href="/blog">기술 블로그</a><a href="/about">출판사 소개</a><a href="/faq">자주 묻는 질문</a><a href="/contact">문의하기</a><a href="/#/privacy">개인정보처리방침</a><a href="/#/terms">이용약관</a></nav>
     </div>
     <dl id="imprint">${imprint.map(([l,v])=>'<div><dt>'+l+'</dt><dd>'+v+'</dd></div>').join('')}</dl>
     <p class="footnote">문의 <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> · <a href="/contact">웹으로 문의하기</a></p>
@@ -285,7 +285,9 @@ ${faqGroups.map((g,i)=>`<section class="faq-group" id="faq-g${i+1}" aria-labelle
     jsonld:[{'@type':'FAQPage',url:abs('/faq'),inLanguage:'ko',mainEntity:all.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))},crumbsLD([['스피커스','/'],['자주 묻는 질문','/faq']])]});
 }
 
-const out=async(path,html)=>{const dir=new URL('.'+path+'/',root);await mkdir(dir,{recursive:true});await writeFile(new URL('index.html',dir),html);};
+// 사이트 밖(spbk.kr 아닌 http·https) 링크는 모두 새 창으로 열고 rel=noopener noreferrer를 붙인다.
+const externalize=html=>html.replace(/<a\b[^>]*>/g,t=>{const h=t.match(/\shref="(https?:\/\/[^"]*)"/);if(!h||/^https?:\/\/(www\.)?spbk\.kr(\/|$)/.test(h[1]))return t;return t.replace(/\s(target|rel)="[^"]*"/g,'').replace(/>$/,' target="_blank" rel="noopener noreferrer">');});
+const out=async(path,html)=>{const dir=new URL('.'+path+'/',root);await mkdir(dir,{recursive:true});await writeFile(new URL('index.html',dir),externalize(html));};
 await rm(new URL('blog/',root),{recursive:true,force:true});
 await rm(new URL('books/',root),{recursive:true,force:true});
 await rm(new URL('contact/',root),{recursive:true,force:true});
