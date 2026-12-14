@@ -466,7 +466,7 @@ async function writeAll(){
   await writeFile(new URL('app.js',root),app.replace(marked,list));
 }
 function notFound(){return shell({title:'글을 찾을 수 없습니다 | 스피커스 기술 블로그',desc:'요청한 주소의 글은 공개되어 있지 않습니다.',path:'/blog',image:OG_BRAND,current:'blog',body:'<div class="shell page blog-index"><h1>글을 찾을 수 없습니다</h1><p class="lede">이 주소의 글은 공개되어 있지 않습니다. <a href="/blog">기술 블로그</a>에서 발행된 글을 볼 수 있습니다.</p></div>',jsonld:[]});}
-return {indexPage,seriesPage,postPage,bookPage,sitemapXml,robotsTxt,llmsTxt,blogListScript,searchJson,writeAll,notFound};
+return {externalize,indexPage,seriesPage,postPage,bookPage,sitemapXml,robotsTxt,llmsTxt,blogListScript,searchJson,writeAll,notFound};
 
 
 }
