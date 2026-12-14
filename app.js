@@ -8,7 +8,7 @@ const books = [
   {slug:'against-the-odds', title:'세상이 안 된다고 한 사람들', subtitle:'안 된다는 말을 들은 날, 다음 행동을 고르는 법',
     author:'정재용', status:'출간', cover:'./assets/cover-built-anyway.jpg', w:600, h:856, isbn:'9791122365122', date:'2026-12-22', price:'18,000원', toc:'4부 19장',
     intro:'대학생 창업가를 위한 열아홉 개의 질문으로 4부 19장을 구성했습니다. 한국어판과 영문판, 일본어판을 각 서점에서 만날 수 있습니다.',
-    stores:[['유페이퍼','https://carrotcap.upaper.kr/content/1234167','ko','ebook'],['교보문고','https://product.kyobobook.co.kr/detail/S000222131921','ko','pod'],['Amazon 영문판 Built Anyway','https://www.amazon.com/dp/B0HH978Y4T','en','ebook'],['Amazon 일본어판','https://www.amazon.co.jp/dp/B0HFZWX2B5','ja','ebook']]},
+    stores:[['유페이퍼','https://carrotcap.upaper.kr/content/1234167','ko','ebook'],['교보문고','https://product.kyobobook.co.kr/detail/S000222131921','ko','pod'],['교보문고 eBook','https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013954985','ko','ebook'],['Amazon 영문판 Built Anyway','https://www.amazon.com/dp/B0HH978Y4T','en','ebook'],['Amazon 일본어판','https://www.amazon.co.jp/dp/B0HFZWX2B5','ja','ebook']]},
   {slug:'vlam', title:'VLAM 서비스 구축', subtitle:'보는 AI에서 행동하는 서비스까지',
     author:'정재용', status:'출간 예정', cover:'./assets/cover-vlam.jpg', w:900, h:1271, toc:'6부 18장, 부록 4종',
     intro:'화면 속 언어 모델과 시각 모델이 현실의 행동으로 이어지려면 무엇이 필요한지 다룹니다. 로봇의 시각-언어-행동 모델부터 서비스 아키텍처, 온프레미스 배치, 성능 평가와 거버넌스까지 6부 18장으로 잇습니다. 출간일과 구매처는 확정되면 이곳에 안내합니다.',

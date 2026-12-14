@@ -10,7 +10,7 @@ const required=['about/index.html','faq/index.html','assets/about-philosophy.web
 const STORE='https://carrotcap.upaper.kr/';
 const purchases=[
   ['https://carrotcap.upaper.kr/content/1234328','https://product.kyobobook.co.kr/detail/S000222131925','https://www.amazon.com/dp/B0HP88W9BR','https://www.amazon.co.jp/dp/B0H7W2VX5K'],
-  ['https://carrotcap.upaper.kr/content/1234167','https://product.kyobobook.co.kr/detail/S000222131921','https://www.amazon.com/dp/B0HH978Y4T','https://www.amazon.co.jp/dp/B0HFZWX2B5'],[],[]
+  ['https://carrotcap.upaper.kr/content/1234167','https://product.kyobobook.co.kr/detail/S000222131921','https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013954985','https://www.amazon.com/dp/B0HH978Y4T','https://www.amazon.co.jp/dp/B0HFZWX2B5'],[],[]
 ];
 const official=[
   ['상호','스피커스 (Speakers)'],['대표','정재용'],['사업자등록번호','280-19-02474'],
@@ -172,7 +172,7 @@ try{
     }
     for(const m of body.matchAll(/\bsrc="([^"]+)"/g))assert((await stat(join(root,m[1]))).isFile(),'missing image '+m[1]);
   }
-  assert.equal(purchases.flat().filter(u=>allExternal.has(u)).length,8,'8 purchase links reachable');
+  assert.equal(purchases.flat().filter(u=>allExternal.has(u)).length,9,'8 purchase links reachable');
   assert(render('unknown-path').body.includes('페이지를 찾을 수 없어요'));
   assert(render('tech').body.includes('href="/blog/'),'tech list links to static posts');
   const blog=await checkBlog(root,{text,assert});
@@ -232,5 +232,5 @@ try{
   console.log(blog.summary);
   console.log(contact);
   console.log(pagesSummary);
-  console.log('PASS | screens=12+3+'+blog.pages.length+' static | purchase links=8 | store link=1 | imprint fields=5 (noise=0) | og cards=1+4 | share buttons=4+SPA | isbn/price/date=2 books | covers=4 | anti-slop(uppercase,italic,numbering,cards,cliches)='+Object.values(slop).join('/')+' | broken internal links=0 | sensitive patterns=0 | env files=0');
+  console.log('PASS | screens=12+3+'+blog.pages.length+' static | purchase links=9 | store link=1 | imprint fields=5 (noise=0) | og cards=1+4 | share buttons=4+SPA | isbn/price/date=2 books | covers=4 | anti-slop(uppercase,italic,numbering,cards,cliches)='+Object.values(slop).join('/')+' | broken internal links=0 | sensitive patterns=0 | env files=0');
 }catch(error){console.error('FAIL | '+error.message);process.exitCode=1;}
