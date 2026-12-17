@@ -9,8 +9,8 @@ const root=fileURLToPath(new URL('.',import.meta.url));
 const required=['about/index.html','faq/index.html','assets/about-philosophy.webp','assets/about-philosophy.gif','assets/about-edges.webp','blog-src/site-pages.mjs','contact.js','code-copy.js','site-search.js','site-pager.js','blog-search.json','api/contact.js','docs/google-apps-script-contact.gs','docs/contact-setup.md','contact/index.html','blog.css','blog.js','build-blog.mjs','check-blog.mjs','blog-src/posts.mjs','robots.txt','sitemap.xml','llms.txt','blog/index.html','index.html','styles.css','app.js','README.md','check.mjs','serve.mjs','vercel.json','assets/cover-ai-service-planning.jpg','assets/cover-built-anyway.jpg','assets/cover-aiux.jpg','assets/cover-vlam.jpg','assets/fonts/gowun-batang-400.woff','assets/fonts/gowun-batang-700.woff','assets/fonts/pretendard-400.woff','assets/fonts/pretendard-700.woff'];
 const STORE='https://carrotcap.upaper.kr/';
 const purchases=[
-  ['https://carrotcap.upaper.kr/content/1234328','https://product.kyobobook.co.kr/detail/S000222131925','https://www.amazon.com/dp/B0HP88W9BR','https://www.amazon.co.jp/dp/B0H7W2VX5K'],
-  ['https://carrotcap.upaper.kr/content/1234167','https://product.kyobobook.co.kr/detail/S000222131921','https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013954985','https://www.amazon.com/dp/B0HH978Y4T','https://www.amazon.co.jp/dp/B0HFZWX2B5'],[],[]
+  ['https://carrotcap.upaper.kr/content/1234328','https://product.kyobobook.co.kr/detail/S000222131925','https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013954984','https://www.amazon.com/dp/B0HP88W9BR','https://www.amazon.co.jp/dp/B0H7W2VX5K'],
+  ['https://carrotcap.upaper.kr/content/1234167','https://product.kyobobook.co.kr/detail/S000222131921','https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013954985','https://www.amazon.com/dp/B0HH978Y4T','https://www.amazon.co.jp/dp/B0HFZWX2B5'],['https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013960891'],['https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013962766']
 ];
 const official=[
   ['상호','스피커스 (Speakers)'],['대표','정재용'],['사업자등록번호','280-19-02474'],
@@ -26,11 +26,14 @@ const lectureLinks=[
   ['https://www.youtube.com/@PMLife-e5e'],
   ['https://www.youtube.com/@PMLife-e5e']
 ];
+const inflearnLinks=[[],[],[],[]];
+inflearnLinks[0]=['https://www.inflearn.com/course/the-complete-practic-1?cid=346226'];
+inflearnLinks[3]=['https://www.inflearn.com/course/the-complete-hands-o?cid=346232'];
 const bookPaths=['books/ai-service-planning','books/against-the-odds','books/aiux','books/vlam'];
 const paths=['','books',...bookPaths,'serial',...['rejected-over-a-hundred-times','same-room-different-ai','the-cup-did-not-move','before-the-send-button','where-the-numbers-come-from','read-ten-pages-first'].map(s=>'serial/'+s),'tech','signup','me','privacy','terms','kakao'];
 // 사용자가 공개 문의처로 지정한 주소 하나만 예외로 둔다. 다른 이메일은 모두 차단한다.
 const PUBLIC_EMAIL='good1621@gmail.com';
-const knownDigits=['2026-12-11','2026-12-12','224508299307','224508043599','2026-12-08','280-19-02474','9791122365108','9791122365122','2026-12-20','2026-12-22','2026-000208','979-11'];
+const knownDigits=['2026-12-11','2026-12-12','2026-12-13','224508299307','224508043599','2026-12-08','280-19-02474','9791122365108','9791122365122','9791122365139','9791122365115','2026-12-20','2026-12-22','2026-000208','979-11'];
 const patterns={
   phone:/(?<!\d)(?:\+82[-. ]?1[016789]|01[016789])[-. ]?\d{3,4}[-. ]?\d{4}(?!\d)/,
   email:/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i,
@@ -145,17 +148,17 @@ try{
     ext.forEach(u=>allExternal.add(u));
     const bi=bookPaths.indexOf(path);
     if(bi>=0){
-      const lec=lectureLinks[bi];
+      const lec=[...inflearnLinks[bi],...lectureLinks[bi]];
       assert.deepEqual(ext.filter(x=>purchases[bi].includes(x)),purchases[bi],'purchase links '+path);
       assert.deepEqual(ext.filter(x=>!purchases[bi].includes(x)),lec,'lecture links '+path);
       assert(ext.every(x=>purchases[bi].includes(x)||lec.includes(x)),'unexpected external link '+path);
       assert(body.includes('data-lectures=')&&body.includes('동영상 강의'),'lecture section '+path);
-      for(const x of lec)assert(/^https:\/\/www\.youtube\.com\/(playlist\?list=PL[A-Za-z0-9_-]{11}|@PMLife-e5e)$/.test(x),'lecture url shape '+x);
+      for(const x of lec)assert(/^https:\/\/www\.youtube\.com\/(playlist\?list=PL[A-Za-z0-9_-]{11}|@PMLife-e5e)$|^https:\/\/www\.inflearn\.com\/course\/[a-z0-9-]+\?cid=[0-9]+$/.test(x),'lecture url shape '+x);
     }
     else assert(ext.every(u=>u===STORE),'unexpected external link on '+path+': '+ext.join(','));
-    if(bi===2){assert(body.includes('출간 예정'),'AIUX status');assert.equal(ext.filter(x=>!lectureLinks[2].includes(x)).length,0,'AIUX has no purchase link');assert(body.includes('src="./assets/cover-aiux.jpg"'),'AIUX cover');}
-    if(bi===3){assert.equal(ext.filter(x=>!lectureLinks[3].includes(x)).length,0,'VLAM has no purchase link');for(const v of ['보는 AI에서 행동하는 서비스까지','출간 예정','6부 18장, 부록 4종','src="./assets/cover-vlam.jpg"'])assert(body.includes(v),'VLAM fact '+v);for(const v of ['2026-12-11','28,000원'])assert(!body.includes(v),'VLAM upcoming must not show '+v);}
-    if(bi>=0){const buyBtns=(body.match(/data-buy[ >]/g)||[]).length;assert.equal(buyBtns,bi<2?1:0,'buy button count '+path);}
+    if(bi===2){assert(body.includes('>출간<'),'AIUX status');assert(body.includes('src="./assets/cover-aiux.jpg"'),'AIUX cover');}
+    if(bi===3){for(const v of ['보는 AI에서 행동하는 서비스까지','>출간<','6부 18장, 부록 4종','src="./assets/cover-vlam.jpg"'])assert(body.includes(v),'VLAM fact '+v);for(const v of ['2026-12-11','28,000원'])assert(!body.includes(v),'VLAM upcoming must not show '+v);}
+    if(bi>=0){const buyBtns=(body.match(/data-buy[ >]/g)||[]).length;assert.equal(buyBtns,1,'buy button count '+path);}
     if(bi>=0&&bi<2){
       const [sub,isbn,date,price,toc,cover]=bookFacts[bi];
       for(const v of [sub,isbn,date,price,toc])assert(body.includes(v),'book fact '+v);
@@ -168,11 +171,11 @@ try{
       else if(url.startsWith('./'))assert((await stat(join(root,url))).isFile(),'missing resource');
       else if(/^\/(blog|books|contact|about|faq)(\/|$)/.test(url))assert((await stat(join(root,url,'index.html'))).isFile(),'missing static page '+url);
       else if(/^\/(favicon\.ico|assets\/favicon-32\.png|assets\/favicon-192\.png|assets\/apple-touch-icon\.png)$/.test(url))assert((await stat(join(root,url))).isFile(),'missing icon '+url);
-      else assert(url==='data:,'||url==='https://spbk.kr/'||url==='mailto:'+PUBLIC_EMAIL||url===STORE||purchases.flat().includes(url)||lectureLinks.flat().includes(url),'unexpected URL '+url);
+      else assert(url==='data:,'||url==='https://spbk.kr/'||url==='mailto:'+PUBLIC_EMAIL||url===STORE||purchases.flat().includes(url)||lectureLinks.flat().includes(url)||inflearnLinks.flat().includes(url),'unexpected URL '+url);
     }
     for(const m of body.matchAll(/\bsrc="([^"]+)"/g))assert((await stat(join(root,m[1]))).isFile(),'missing image '+m[1]);
   }
-  assert.equal(purchases.flat().filter(u=>allExternal.has(u)).length,9,'8 purchase links reachable');
+  assert.equal(purchases.flat().filter(u=>allExternal.has(u)).length,12,'12 purchase links reachable');
   assert(render('unknown-path').body.includes('페이지를 찾을 수 없어요'));
   assert(render('tech').body.includes('href="/blog/'),'tech list links to static posts');
   const blog=await checkBlog(root,{text,assert});
@@ -232,5 +235,5 @@ try{
   console.log(blog.summary);
   console.log(contact);
   console.log(pagesSummary);
-  console.log('PASS | screens=12+3+'+blog.pages.length+' static | purchase links=9 | store link=1 | imprint fields=5 (noise=0) | og cards=1+4 | share buttons=4+SPA | isbn/price/date=2 books | covers=4 | anti-slop(uppercase,italic,numbering,cards,cliches)='+Object.values(slop).join('/')+' | broken internal links=0 | sensitive patterns=0 | env files=0');
+  console.log('PASS | screens=12+3+'+blog.pages.length+' static | purchase links=12 | store link=1 | imprint fields=5 (noise=0) | og cards=1+4 | share buttons=4+SPA | isbn=4 books, price/date=2 books | covers=4 | anti-slop(uppercase,italic,numbering,cards,cliches)='+Object.values(slop).join('/')+' | broken internal links=0 | sensitive patterns=0 | env files=0');
 }catch(error){console.error('FAIL | '+error.message);process.exitCode=1;}

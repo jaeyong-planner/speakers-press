@@ -308,6 +308,7 @@ ${postList(list)}</div>
   return shell({title:'『'+bk.title+'』 연재 | 스피커스 기술 블로그',desc,path:seriesUrl(b),image:cover(b),current:'blog',body,extraHead:SEARCH_JS,
     jsonld:[{'@type':['CollectionPage','CreativeWorkSeries'],name:bk.series,url:abs(seriesUrl(b)),inLanguage:'ko',author,publisher,about:bookLD(b),hasPart:list.map(p=>({'@type':'BlogPosting',headline:p.title,url:abs(postUrl(p)),position:p.ep}))},itemList(list),crumbsLD([['스피커스','/'],['기술 블로그','/blog'],[bk.title+' 연재',seriesUrl(b)]]),bookLD(b)]});
 }
+const inflearn={'ai-service-planning':[['https://www.inflearn.com/course/the-complete-practic-1?cid=346226','인프런 강의']],'vlam':[['https://www.inflearn.com/course/the-complete-hands-o?cid=346232','인프런 강의']]};
 const buyBtn=c=>c.stores.length?`<button type="button" class="buy-btn" data-buy aria-haspopup="dialog" data-title="${esc(c.title)}" data-cover="${esc(cover(c.slug))}" data-stores="${esc(JSON.stringify(c.stores))}" aria-label="${esc('『'+c.title+'』 구매하기, 서점 선택 창 열기')}">구매하기</button>`:'';
 function bookPage(b){
   const c=catalog[b],bk=blogBooks[b],list=ofBook(b);
@@ -320,12 +321,12 @@ ${crumbs([['스피커스','/'],['도서','/#/books'],[c.title,'']])}
 <dl class="facts">${facts.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+esc(v)+'</dd></div>').join('')}</dl>
 ${c.stores.length?'<h2 class="book-h">구매처</h2><ul class="post-links">'+c.stores.map(([n,u])=>'<li><a href="'+u+'">'+esc(n)+'</a></li>').join('')+'</ul>':'<p class="status">'+esc(c.status)+'</p>'}
 <p class="share-row">${buyBtn(c)}<button type="button" class="share-btn" data-share data-url="${abs(bookUrl(b))}" data-title="${esc('『'+c.title+'』 | 스피커스')}" data-text="${esc(c.subtitle)}" aria-label="${esc('『'+c.title+'』 링크 공유하기')}">공유하기</button><span class="share-status" role="status" aria-live="polite"></span></p>
-<h2 class="book-h">더 보기</h2><ul class="post-links"><li><a href="${spaBook(b)}">내지 미리보기 10쪽과 목차</a></li><li><a href="${bk.lecture[0]}">${esc(bk.lecture[1])}</a></li></ul>
+<h2 class="book-h">더 보기</h2><ul class="post-links"><li><a href="${spaBook(b)}">내지 미리보기 10쪽과 목차</a></li><li><a href="${bk.lecture[0]}">${esc(bk.lecture[1])}</a></li>${(inflearn[b]||[]).map(([u,n])=>'<li><a href="'+u+'">'+esc(n)+'</a></li>').join('')}</ul>
 <h2 class="book-h">이 책의 기술 블로그 연재</h2>${postList(list)}
 </div></div>
 </div>`;
   return shell({title:'『'+c.title+'』 | 스피커스 출판사',desc,path:bookUrl(b),type:'book',image:'/assets/og-book-'+b+'.png',imageAlt:'『'+c.title+'』 표지 — 스피커스',current:'',body,
-    jsonld:[{...bookLD(b),description:c.intro,numberOfPages:undefined,...(c.price?{offers:c.stores.length?c.stores.map(([n,u])=>({'@type':'Offer',url:u,seller:{'@type':'Organization',name:n}})):undefined}:{})},crumbsLD([['스피커스','/'],['도서','/#/books'],[c.title,bookUrl(b)]])]});
+    jsonld:[{...bookLD(b),description:c.intro,numberOfPages:undefined,...(c.stores.length?{offers:c.stores.map(([n,u])=>({'@type':'Offer',url:u,seller:{'@type':'Organization',name:n}}))}:{})},crumbsLD([['스피커스','/'],['도서','/#/books'],[c.title,bookUrl(b)]])]});
 }
 
 function contactPage(){

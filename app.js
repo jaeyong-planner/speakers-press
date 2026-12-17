@@ -4,17 +4,17 @@ const books = [
   {slug:'ai-service-planning', title:'AI 서비스 기획', subtitle:'기획자에서 AI 기획자로 — 실무로 익히는 AI 서비스 기획',
     author:'정재용', status:'출간', cover:'./assets/cover-ai-service-planning.jpg', w:600, h:856, isbn:'9791122365108', date:'2026-12-20', price:'28,000원', toc:'5부 15장 49절',
     intro:'AI 서비스를 기획할 때 어떤 문제부터 정의하고 어떤 기준으로 결과를 평가할까요? 서비스 기획자가 실무에서 바로 따라갈 수 있게 5부 15장 49절로 엮었습니다.',
-    stores:[['유페이퍼','https://carrotcap.upaper.kr/content/1234328','ko','ebook'],['교보문고','https://product.kyobobook.co.kr/detail/S000222131925','ko','pod'],['Amazon 영문판','https://www.amazon.com/dp/B0HP88W9BR','en','ebook'],['Amazon 일본어판','https://www.amazon.co.jp/dp/B0H7W2VX5K','ja','ebook']]},
+    stores:[['유페이퍼','https://carrotcap.upaper.kr/content/1234328','ko','ebook'],['교보문고','https://product.kyobobook.co.kr/detail/S000222131925','ko','pod'],['교보문고 eBook','https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013954984','ko','ebook'],['Amazon 영문판','https://www.amazon.com/dp/B0HP88W9BR','en','ebook'],['Amazon 일본어판','https://www.amazon.co.jp/dp/B0H7W2VX5K','ja','ebook']]},
   {slug:'against-the-odds', title:'세상이 안 된다고 한 사람들', subtitle:'안 된다는 말을 들은 날, 다음 행동을 고르는 법',
     author:'정재용', status:'출간', cover:'./assets/cover-built-anyway.jpg', w:600, h:856, isbn:'9791122365122', date:'2026-12-22', price:'18,000원', toc:'4부 19장',
     intro:'대학생 창업가를 위한 열아홉 개의 질문으로 4부 19장을 구성했습니다. 한국어판과 영문판, 일본어판을 각 서점에서 만날 수 있습니다.',
     stores:[['유페이퍼','https://carrotcap.upaper.kr/content/1234167','ko','ebook'],['교보문고','https://product.kyobobook.co.kr/detail/S000222131921','ko','pod'],['교보문고 eBook','https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013954985','ko','ebook'],['Amazon 영문판 Built Anyway','https://www.amazon.com/dp/B0HH978Y4T','en','ebook'],['Amazon 일본어판','https://www.amazon.co.jp/dp/B0HFZWX2B5','ja','ebook']]},
   {slug:'vlam', title:'VLAM 서비스 구축', subtitle:'보는 AI에서 행동하는 서비스까지',
-    author:'정재용', status:'출간 예정', cover:'./assets/cover-vlam.jpg', w:900, h:1271, toc:'6부 18장, 부록 4종',
-    intro:'화면 속 언어 모델과 시각 모델이 현실의 행동으로 이어지려면 무엇이 필요한지 다룹니다. 로봇의 시각-언어-행동 모델부터 서비스 아키텍처, 온프레미스 배치, 성능 평가와 거버넌스까지 6부 18장으로 잇습니다. 출간일과 구매처는 확정되면 이곳에 안내합니다.',
-    stores:[]},
-  {slug:'aiux', title:'AIUX', subtitle:'AI에게 일을 맡기는 경험을 설계하다', author:'정재용', status:'출간 예정', cover:'./assets/cover-aiux.jpg', w:900, h:1275, toc:'블루개정판 · 7부 27장, A5 811쪽', previewNote:'블루개정판 PDF(A5 811쪽)에서 서문과 1장을 가려 뽑은 10쪽입니다.', stores:[],
-    intro:'화면을 조작하던 사람이 목표를 맡기는 사람으로 바뀔 때 제품의 무엇이 달라지는지 다룹니다. 발견부터 위임, 승인, 검증까지 에이전트 시대의 제품 설계를 원고로 준비하고 있습니다. 블루개정판은 7부 27장, A5 811쪽으로 엮었으며, 출간일과 구매처는 확정되면 이곳에 안내합니다.'}
+    author:'정재용', status:'출간', cover:'./assets/cover-vlam.jpg', w:900, h:1271, isbn:'9791122365139', toc:'6부 18장, 부록 4종',
+    intro:'화면 속 언어 모델과 시각 모델이 현실의 행동으로 이어지려면 무엇이 필요한지 다룹니다. 로봇의 시각-언어-행동 모델부터 서비스 아키텍처, 온프레미스 배치, 성능 평가와 거버넌스까지 6부 18장으로 잇습니다.',
+    stores:[['교보문고 eBook','https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013962766','ko','ebook']]},
+  {slug:'aiux', title:'AIUX', subtitle:'AI에게 일을 맡기는 경험을 설계하다', author:'정재용', status:'출간', cover:'./assets/cover-aiux.jpg', isbn:'9791122365115', date:'2026-12-13', w:900, h:1275, toc:'블루개정판 · 7부 27장, A5 811쪽', previewNote:'블루개정판 PDF(A5 811쪽)에서 서문과 1장을 가려 뽑은 10쪽입니다.', stores:[['교보문고 eBook','https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013960891','ko','ebook']],
+    intro:'화면을 조작하던 사람이 목표를 맡기는 사람으로 바뀔 때 제품의 무엇이 달라지는지 다룹니다. 발견부터 위임, 승인, 검증까지 에이전트 시대의 제품 설계를 다룹니다. 블루개정판은 7부 27장, A5 811쪽으로 엮었습니다.'}
 ];
 const imprint = [
   ['상호','스피커스 (Speakers)'],['대표','정재용'],['사업자등록번호','280-19-02474'],
@@ -90,11 +90,13 @@ function bookPage(book){
 }
 const YT='https://www.youtube.com/playlist?list=';
 const YT_CHANNEL='https://www.youtube.com/@PMLife-e5e';
+const INF_AIS='https://www.inflearn.com/course/the-complete-practic-1?cid=346226';
+const INF_VLAM='https://www.inflearn.com/course/the-complete-hands-o?cid=346232';
 const lectures={
-  'ai-service-planning':{intro:'당근대장 AIUX Life 채널에서 『AI 서비스 기획』의 내용을 절 단위 강의로 풀어 한국어, 영어, 일본어로 연재합니다. 코딩을 몰라도 따라올 수 있게 들어가며부터 시작해 책의 차례를 따라 이어집니다.',links:[[YT+'PLT1SUMny2tbw','AI 서비스 기획 한국어 강의'],[YT+'PLFVfkgH1w568','AI Service Planning 영어 강의'],[YT+'PLRX9p_vQIuco','AIサービス企画 일본어 강의']]},
+  'ai-service-planning':{intro:'당근대장 AIUX Life 채널에서 『AI 서비스 기획』의 내용을 절 단위 강의로 풀어 한국어, 영어, 일본어로 연재합니다. 코딩을 몰라도 따라올 수 있게 들어가며부터 시작해 책의 차례를 따라 이어집니다.',links:[[INF_AIS,'인프런 강의'],[YT+'PLT1SUMny2tbw','AI 서비스 기획 한국어 강의'],[YT+'PLFVfkgH1w568','AI Service Planning 영어 강의'],[YT+'PLRX9p_vQIuco','AIサービス企画 일본어 강의']]},
   'against-the-odds':{intro:'당근대장 AIUX Life 채널에서 『세상이 안 된다고 한 사람들』의 이야기를 장마다 한 편씩 들려드립니다. 한국어 강의와 함께 영어판 『Built Anyway』, 일본어판의 강의도 볼 수 있습니다.',links:[[YT+'PLZFtdgVr4CfQ','세상이 안 된다고 한 사람들 한국어 강의'],[YT+'PLEpiYNOFW7xk','Built Anyway 영어 강의'],[YT+'PLeuBhFdbjHR8','「無理だ」と言われ続けた人たち 일본어 강의']]},
   'aiux':{intro:'『AIUX』 동영상 강의는 연재 예정입니다. 강의가 공개되면 당근대장 AIUX Life 채널과 이 페이지에서 안내합니다.',links:[[YT_CHANNEL,'당근대장 AIUX Life 유튜브 채널']]},
-  'vlam':{intro:'『VLAM 서비스 구축』 동영상 강의는 연재 예정입니다. 강의가 공개되면 당근대장 AIUX Life 채널과 이 페이지에서 안내합니다.',links:[[YT_CHANNEL,'당근대장 AIUX Life 유튜브 채널']]}
+  'vlam':{intro:'『VLAM 서비스 구축』 동영상 강의는 연재 예정입니다. 강의가 공개되면 당근대장 AIUX Life 채널과 이 페이지에서 안내합니다.',links:[[INF_VLAM,'인프런 강의'],[YT_CHANNEL,'당근대장 AIUX Life 유튜브 채널']]}
 };
 function lecturesHTML(book){
   const l=lectures[book.slug]; if(!l) return '';
