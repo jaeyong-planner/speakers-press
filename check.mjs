@@ -148,16 +148,16 @@ try{
     ext.forEach(u=>allExternal.add(u));
     const bi=bookPaths.indexOf(path);
     if(bi>=0){
-      const lec=[...inflearnLinks[bi],...lectureLinks[bi]];
+      const lec=[...inflearnLinks[bi],...inflearnLinks[bi],...lectureLinks[bi]]; // 심층영상강의 버튼과 강의 목록에 인프런 링크가 한 번씩
       assert.deepEqual(ext.filter(x=>purchases[bi].includes(x)),purchases[bi],'purchase links '+path);
       assert.deepEqual(ext.filter(x=>!purchases[bi].includes(x)),lec,'lecture links '+path);
       assert(ext.every(x=>purchases[bi].includes(x)||lec.includes(x)),'unexpected external link '+path);
       assert(body.includes('data-lectures=')&&body.includes('동영상 강의'),'lecture section '+path);
       for(const x of lec)assert(/^https:\/\/www\.youtube\.com\/(playlist\?list=PL[A-Za-z0-9_-]{11}|@PMLife-e5e)$|^https:\/\/www\.inflearn\.com\/course\/[a-z0-9-]+\?cid=[0-9]+$/.test(x),'lecture url shape '+x);
     }
-    else assert(ext.every(u=>u===STORE),'unexpected external link on '+path+': '+ext.join(','));
+    else assert(ext.every(u=>u===STORE||inflearnLinks.flat().includes(u)),'unexpected external link on '+path+': '+ext.join(','));
     if(bi===2){assert(body.includes('>출간<'),'AIUX status');assert(body.includes('src="./assets/cover-aiux.jpg"'),'AIUX cover');}
-    if(bi===3){for(const v of ['보는 AI에서 행동하는 서비스까지','>출간<','6부 18장, 부록 4종','src="./assets/cover-vlam.jpg"'])assert(body.includes(v),'VLAM fact '+v);for(const v of ['2026-12-11','28,000원'])assert(!body.includes(v),'VLAM upcoming must not show '+v);}
+    if(bi===3){for(const v of ['보는 AI에서 행동하는 서비스까지','>출간<','6부 18장, 부록 4종','src="./assets/cover-vlam.jpg"'])assert(body.includes(v),'VLAM fact '+v);for(const v of ['<dt>출판일</dt><dd>2026-12-11</dd>','<dt>eBook 정가</dt><dd>28,000원</dd>'])assert(body.includes(v),'VLAM fact '+v);}
     if(bi>=0){const buyBtns=(body.match(/data-buy[ >]/g)||[]).length;assert.equal(buyBtns,1,'buy button count '+path);}
     if(bi>=0&&bi<2){
       const [sub,isbn,date,price,toc,cover]=bookFacts[bi];

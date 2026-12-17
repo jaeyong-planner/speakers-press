@@ -281,6 +281,8 @@ footer dt{color:var(--ink);font-weight:700}
 /* 구매하기 버튼과 서점 선택 창 */
 .buy-btn{font:700 14px/1 var(--sans);color:var(--ink);background:var(--orange);border:1px solid var(--orange);border-radius:0;padding:11px 18px;margin:0;cursor:pointer;transition:background .2s,border-color .2s}
 .buy-btn:hover{background:var(--bone);border-color:var(--bone)}
+.deep-btn{display:inline-block;font:700 14px/1 var(--sans);color:var(--bone);background:transparent;border:1px solid var(--bone);border-radius:0;padding:11px 18px;margin:0;text-decoration:none;transition:background .2s,color .2s}
+.deep-btn:hover{background:var(--bone);color:var(--ink)}
 .buy-lock{overflow:hidden}
 .buy-layer{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:24px}
 .buy-scrim{position:absolute;inset:0;background:rgba(0,0,0,.68);opacity:0;transition:opacity .22s}

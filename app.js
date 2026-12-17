@@ -2,18 +2,18 @@
 const STORE = 'https://carrotcap.upaper.kr/';
 const books = [
   {slug:'ai-service-planning', title:'AI 서비스 기획', subtitle:'기획자에서 AI 기획자로 — 실무로 익히는 AI 서비스 기획',
-    author:'정재용', status:'출간', cover:'./assets/cover-ai-service-planning.jpg', w:600, h:856, isbn:'9791122365108', date:'2026-12-20', price:'28,000원', toc:'5부 15장 49절',
+    author:'정재용', status:'출간', cover:'./assets/cover-ai-service-planning.jpg', w:600, h:856, isbn:'9791122365108', date:'2026-12-20', price:'28,000원', ebookPrice:'28,000원', toc:'5부 15장 49절',
     intro:'AI 서비스를 기획할 때 어떤 문제부터 정의하고 어떤 기준으로 결과를 평가할까요? 서비스 기획자가 실무에서 바로 따라갈 수 있게 5부 15장 49절로 엮었습니다.',
     stores:[['유페이퍼','https://carrotcap.upaper.kr/content/1234328','ko','ebook'],['교보문고','https://product.kyobobook.co.kr/detail/S000222131925','ko','pod'],['교보문고 eBook','https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013954984','ko','ebook'],['Amazon 영문판','https://www.amazon.com/dp/B0HP88W9BR','en','ebook'],['Amazon 일본어판','https://www.amazon.co.jp/dp/B0H7W2VX5K','ja','ebook']]},
   {slug:'against-the-odds', title:'세상이 안 된다고 한 사람들', subtitle:'안 된다는 말을 들은 날, 다음 행동을 고르는 법',
-    author:'정재용', status:'출간', cover:'./assets/cover-built-anyway.jpg', w:600, h:856, isbn:'9791122365122', date:'2026-12-22', price:'18,000원', toc:'4부 19장',
+    author:'정재용', status:'출간', cover:'./assets/cover-built-anyway.jpg', w:600, h:856, isbn:'9791122365122', date:'2026-12-22', price:'18,000원', ebookPrice:'18,000원', toc:'4부 19장',
     intro:'대학생 창업가를 위한 열아홉 개의 질문으로 4부 19장을 구성했습니다. 한국어판과 영문판, 일본어판을 각 서점에서 만날 수 있습니다.',
     stores:[['유페이퍼','https://carrotcap.upaper.kr/content/1234167','ko','ebook'],['교보문고','https://product.kyobobook.co.kr/detail/S000222131921','ko','pod'],['교보문고 eBook','https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013954985','ko','ebook'],['Amazon 영문판 Built Anyway','https://www.amazon.com/dp/B0HH978Y4T','en','ebook'],['Amazon 일본어판','https://www.amazon.co.jp/dp/B0HFZWX2B5','ja','ebook']]},
   {slug:'vlam', title:'VLAM 서비스 구축', subtitle:'보는 AI에서 행동하는 서비스까지',
-    author:'정재용', status:'출간', cover:'./assets/cover-vlam.jpg', w:900, h:1271, isbn:'9791122365139', toc:'6부 18장, 부록 4종',
+    author:'정재용', status:'출간', cover:'./assets/cover-vlam.jpg', w:900, h:1271, isbn:'9791122365139', date:'2026-12-11', ebookPrice:'28,000원', toc:'6부 18장, 부록 4종',
     intro:'화면 속 언어 모델과 시각 모델이 현실의 행동으로 이어지려면 무엇이 필요한지 다룹니다. 로봇의 시각-언어-행동 모델부터 서비스 아키텍처, 온프레미스 배치, 성능 평가와 거버넌스까지 6부 18장으로 잇습니다.',
     stores:[['교보문고 eBook','https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013962766','ko','ebook']]},
-  {slug:'aiux', title:'AIUX', subtitle:'AI에게 일을 맡기는 경험을 설계하다', author:'정재용', status:'출간', cover:'./assets/cover-aiux.jpg', isbn:'9791122365115', date:'2026-12-13', w:900, h:1275, toc:'블루개정판 · 7부 27장, A5 811쪽', previewNote:'블루개정판 PDF(A5 811쪽)에서 서문과 1장을 가려 뽑은 10쪽입니다.', stores:[['교보문고 eBook','https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013960891','ko','ebook']],
+  {slug:'aiux', title:'AIUX', subtitle:'AI에게 일을 맡기는 경험을 설계하다', author:'정재용', status:'출간', cover:'./assets/cover-aiux.jpg', isbn:'9791122365115', date:'2026-12-13', ebookPrice:'28,000원', w:900, h:1275, toc:'블루개정판 · 7부 27장, A5 811쪽', previewNote:'블루개정판 PDF(A5 811쪽)에서 서문과 1장을 가려 뽑은 10쪽입니다.', stores:[['교보문고 eBook','https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013960891','ko','ebook']],
     intro:'화면을 조작하던 사람이 목표를 맡기는 사람으로 바뀔 때 제품의 무엇이 달라지는지 다룹니다. 발견부터 위임, 승인, 검증까지 에이전트 시대의 제품 설계를 다룹니다. 블루개정판은 7부 27장, A5 811쪽으로 엮었습니다.'}
 ];
 const imprint = [
@@ -60,8 +60,9 @@ const coverImg = (b,css='') => '<span class="book" data-book><span class="book-b
 const metaLine = b => [b.author,b.status].filter(Boolean).join(', ');
 const attr = s => String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 const buyBtn = b => b.stores.length ? '<button type="button" class="buy-btn" data-buy aria-haspopup="dialog" data-title="'+attr(b.title)+'" data-cover="'+attr(b.cover.replace(/^\./,''))+'" data-stores="'+attr(JSON.stringify(b.stores))+'" aria-label="『'+attr(b.title)+'』 구매하기, 서점 선택 창 열기">구매하기</button>' : '';
-const shareBtn = b => '<span class="share-row">'+buyBtn(b)+'<button type="button" class="share-btn" data-share data-url="https://spbk.kr/books/'+b.slug+'" data-title="『'+b.title+'』 | 스피커스" data-text="'+(b.subtitle||'').replace(/"/g,'&quot;')+'" aria-label="『'+b.title+'』 링크 공유하기">공유하기</button><span class="share-status" role="status" aria-live="polite"></span></span>';
-const catalog = () => '<ol class="catalog">'+books.map(b=>'<li class="entry"><a class="entry-cover" href="#/books/'+b.slug+'" tabindex="-1" aria-hidden="true">'+coverImg(b,'cover')+'</a><div class="entry-text"><h3 class="entry-title"><a href="#/books/'+b.slug+'">'+b.title+'</a></h3>'+(b.subtitle?'<p class="entry-sub">'+b.subtitle+'</p>':'')+'<p class="entry-intro">'+b.intro+'</p>'+shareBtn(b)+'</div><dl class="entry-meta"><div><dt>지은이</dt><dd>'+b.author+'</dd></div><div><dt>상태</dt><dd>'+b.status+'</dd></div>'+(b.date?'<div><dt>출판일</dt><dd>'+b.date+'</dd></div>':'')+(b.price?'<div><dt>정가</dt><dd>'+b.price+'</dd></div>':'')+'</dl></li>').join('')+'</ol>';
+const deepBtn = b => deepLecture[b.slug] ? '<a class="deep-btn" href="'+deepLecture[b.slug]+'" target="_blank" rel="noopener noreferrer" aria-label="『'+b.title+'』 심층영상강의, 인프런, 새 탭에서 열기">심층영상강의</a>' : '';
+const shareBtn = b => '<span class="share-row">'+buyBtn(b)+deepBtn(b)+'<button type="button" class="share-btn" data-share data-url="https://spbk.kr/books/'+b.slug+'" data-title="『'+b.title+'』 | 스피커스" data-text="'+(b.subtitle||'').replace(/"/g,'&quot;')+'" aria-label="『'+b.title+'』 링크 공유하기">공유하기</button><span class="share-status" role="status" aria-live="polite"></span></span>';
+const catalog = () => '<ol class="catalog">'+books.map(b=>'<li class="entry"><a class="entry-cover" href="#/books/'+b.slug+'" tabindex="-1" aria-hidden="true">'+coverImg(b,'cover')+'</a><div class="entry-text"><h3 class="entry-title"><a href="#/books/'+b.slug+'">'+b.title+'</a></h3>'+(b.subtitle?'<p class="entry-sub">'+b.subtitle+'</p>':'')+'<p class="entry-intro">'+b.intro+'</p>'+shareBtn(b)+'</div><dl class="entry-meta"><div><dt>지은이</dt><dd>'+b.author+'</dd></div><div><dt>상태</dt><dd>'+b.status+'</dd></div>'+(b.date?'<div><dt>출판일</dt><dd>'+b.date+'</dd></div>':'')+(b.price?'<div><dt>정가</dt><dd>'+b.price+'</dd></div>':'')+(b.ebookPrice?'<div><dt>eBook 정가</dt><dd>'+b.ebookPrice+'</dd></div>':'')+'</dl></li>').join('')+'</ol>';
 const entries = g => '<ul class="list">'+articles[g].map(a=>'<li'+(a.book?' data-book="'+a.book+'"':'')+'><a'+(a.cover?' class="has-cover"':'')+' href="'+(a.href||'#/'+g+'/'+a.slug)+'">'+(a.cover?'<span class="tc"><img src="'+a.cover.src+'" width="'+a.cover.w+'" height="'+a.cover.h+'" alt="" loading="lazy" decoding="async"></span>':'')+'<span class="t">'+a.title+'</span><span class="m">'+a.lead+'</span></a></li>').join('')+'</ul>';
 const techTabs = limit => {
   const tab = (k,label,n,sel) => '<button type="button" role="tab" class="tab" id="tab-tech-'+k+'" aria-selected="'+sel+'" aria-controls="panel-tech" tabindex="'+(sel?0:-1)+'" data-filter="'+k+'">'+label+'</button>';
@@ -81,13 +82,14 @@ function tocHTML(toc){
   return '<section class="toc"><h2 class="sub">차례</h2>'+toc.map(([part,chs])=>'<div class="toc-part"><h3>'+part+'</h3><ul>'+chs.map(c=>'<li>'+c+'</li>').join('')+'</ul></div>').join('')+'</section>';
 }
 function bookPage(book){
-  const meta = [['지은이',book.author],['구성',book.toc],['ISBN',book.isbn],['출판일',book.date],['정가',book.price]].filter(([,v])=>v);
+  const meta = [['지은이',book.author],['구성',book.toc],['ISBN',book.isbn],['출판일',book.date],['정가',book.price],['eBook 정가',book.ebookPrice]].filter(([,v])=>v);
   const facts = '<dl class="facts">'+meta.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'<div><dt>상태</dt><dd>'+book.status+'</dd></div></dl>';
   const buy = book.stores.length ? '<h2 class="sub">서점에서 보기</h2><ul class="buy">'+book.stores.map(([n,u])=>'<li>'+ext(u,n,'ul')+'</li>').join('')+'</ul><p class="note">가격과 구매 조건은 각 서점 페이지의 안내를 따릅니다.</p>' : (book.status==='출간 예정'?'<p class="status">출간 예정</p>':'');
   const toc = book.slug==='vlam' ? tocHTML(vlamToc) : book.slug==='aiux' ? tocHTML(aiuxToc)+'<p class="note">차례는 블루개정판 원고 기준이며 출간 전에 바뀔 수 있습니다.</p>' : '';
   const content = '<div class="detail"><figure class="detail-cover">'+coverImg(book,'cover')+'</figure><div class="detail-text">'+(book.subtitle?'<p class="sub-title">'+book.subtitle+'</p>':'')+'<p class="lede">'+book.intro+'</p>'+facts+buy+shareBtn(book)+(book.stores.length?'<details><summary>정오표 안내</summary><p>정오표 공개 준비 중</p></details>':'')+toc+'</div></div>';
   return page(book.title,content+lecturesHTML(book)+previewHTML(book),backTo('books','도서'),'detail-page');
 }
+const deepLecture={'ai-service-planning':'https://www.inflearn.com/course/the-complete-practic-1?cid=346226','vlam':'https://www.inflearn.com/course/the-complete-hands-o?cid=346232'};
 const YT='https://www.youtube.com/playlist?list=';
 const YT_CHANNEL='https://www.youtube.com/@PMLife-e5e';
 const INF_AIS='https://www.inflearn.com/course/the-complete-practic-1?cid=346226';

@@ -23,7 +23,10 @@ function assertNoPostDate(html, where) {
     const [y, m, dd] = d.split('-').map(Number);
     const ko = y + '년 ' + m + '월 ' + dd + '일';
     // 연구실 글의 "근거 네이버 블로그 원문(... 게시)" 출처 표기는 등록일이 아니므로 제외한다.
-    const stripped = v.replace(/원문\([^)]*게시\)/g, '');
+    // 도서의 출판일(출판일 항목, 소개 페이지의 "출간 · 날짜")은 블로그 글 등록일이 아니므로 제외한다.
+    const stripped = v.replace(/원문\([^)]*게시\)/g, '')
+      .replace(/<dt>출판일<\/dt>\s*<dd>[^<]*<\/dd>/g, '')
+      .replace(/출간 · \d{4}-\d{2}-\d{2}/g, '');
     assert.ok(!stripped.includes(ko), where + ': 등록일 ' + ko + ' 노출');
     assert.ok(!new RegExp('>' + d + '<').test(stripped), where + ': 등록일 ' + d + ' 노출');
   }
