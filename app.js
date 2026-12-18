@@ -4,7 +4,7 @@ const books = [
   {slug:'ai-service-planning', title:'AI 서비스 기획', subtitle:'기획자에서 AI 기획자로 — 실무로 익히는 AI 서비스 기획',
     author:'정재용', status:'출간', cover:'./assets/cover-ai-service-planning.jpg', w:600, h:856, isbn:'9791122365108', date:'2026-12-20', price:'28,000원', ebookPrice:'28,000원', toc:'5부 15장 49절',
     intro:'AI 서비스를 기획할 때 어떤 문제부터 정의하고 어떤 기준으로 결과를 평가할까요? 서비스 기획자가 실무에서 바로 따라갈 수 있게 5부 15장 49절로 엮었습니다.',
-    stores:[['유페이퍼','https://carrotcap.upaper.kr/content/1234328','ko','ebook'],['교보문고','https://product.kyobobook.co.kr/detail/S000222131925','ko','pod'],['교보문고 eBook','https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013954984','ko','ebook'],['Amazon 영문판','https://www.amazon.com/dp/B0HP88W9BR','en','ebook'],['Amazon 일본어판','https://www.amazon.co.jp/dp/B0H7W2VX5K','ja','ebook']]},
+    stores:[['유페이퍼','https://carrotcap.upaper.kr/content/1234328','ko','ebook'],['교보문고','https://product.kyobobook.co.kr/detail/S000222131925','ko','pod'],['교보문고 eBook','https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013954984','ko','ebook']]},
   {slug:'against-the-odds', title:'세상이 안 된다고 한 사람들', subtitle:'안 된다는 말을 들은 날, 다음 행동을 고르는 법',
     author:'정재용', status:'출간', cover:'./assets/cover-built-anyway.jpg', w:600, h:856, isbn:'9791122365122', date:'2026-12-22', price:'18,000원', ebookPrice:'18,000원', toc:'4부 19장',
     intro:'대학생 창업가를 위한 열아홉 개의 질문으로 4부 19장을 구성했습니다. 한국어판과 영문판, 일본어판을 각 서점에서 만날 수 있습니다.',

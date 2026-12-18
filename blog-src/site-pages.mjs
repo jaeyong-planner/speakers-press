@@ -37,7 +37,7 @@ export const about = {
 // 모든 사실(가격, ISBN, 구매처, 재생목록, 저장소 주소)은 app.js 도서 데이터와 기존 블로그 원고에 있는 것만 쓴다.
 const K1='https://product.kyobobook.co.kr/detail/S000222131925', K2='https://product.kyobobook.co.kr/detail/S000222131921';
 const U1='https://carrotcap.upaper.kr/content/1234328', U2='https://carrotcap.upaper.kr/content/1234167', UP='https://carrotcap.upaper.kr/';
-const A1='https://www.amazon.com/dp/B0HP88W9BR', A2='https://www.amazon.co.jp/dp/B0H7W2VX5K', A3='https://www.amazon.com/dp/B0HH978Y4T', A4='https://www.amazon.co.jp/dp/B0HFZWX2B5';
+const A3='https://www.amazon.com/dp/B0HH978Y4T', A4='https://www.amazon.co.jp/dp/B0HFZWX2B5';
 const YT='https://www.youtube.com/playlist?list=', CH='https://www.youtube.com/@PMLife-e5e';
 const LIAR='https://github.com/jaeyong-planner/liar-atlas', CUE='https://github.com/jaeyong-planner/cue-atlas';
 const MAIL=['mailto:good1621@gmail.com','메일로 보내기 good1621@gmail.com','메일 프로그램이 열립니다'];
@@ -90,11 +90,11 @@ export const faqGroups = [
       '결제, 내려받기, 읽는 방법은 선택한 서점의 안내를 따릅니다.'],
      [[U1,'『AI 서비스 기획』 유페이퍼','한국어 전자책'],[U2,'『세상이 안 된다고 한 사람들』 유페이퍼','한국어 전자책'],[UP,'스피커스 페이퍼 스토어','전체 보기']]],
     ['영문판과 일본어판은 어디서 사나요?',
-     '『AI 서비스 기획』은 영문판 AI Service Planning과 일본어판이, 『세상이 안 된다고 한 사람들』은 영문판 Built Anyway와 일본어판이 아마존에 있습니다.',
+     '『세상이 안 된다고 한 사람들』의 영문판 Built Anyway와 일본어판이 아마존에 있습니다.',
      ['영문판은 아마존닷컴(amazon.com), 일본어판은 아마존 재팬(amazon.co.jp) 링크로 이동합니다.',
-      '영문판 제목이 AI Service Planning, Built Anyway와 맞는지 확인하고 결제합니다.',
+      '영문판 제목이 Built Anyway와 맞는지 확인하고 결제합니다.',
       '언어별 구매처를 한 번에 보려면 도서 상세의 구매하기 버튼을 엽니다.'],
-     [[A1,'AI Service Planning 아마존 영문판','amazon.com'],[A2,'『AI 서비스 기획』 아마존 일본어판','amazon.co.jp'],[A3,'Built Anyway 아마존 영문판','amazon.com'],[A4,'『세상이 안 된다고 한 사람들』 아마존 일본어판','amazon.co.jp']]],
+     [[A3,'Built Anyway 아마존 영문판','amazon.com'],[A4,'『세상이 안 된다고 한 사람들』 아마존 일본어판','amazon.co.jp']]],
     ['주문 취소나 환불은 어디에 문의하나요?',
      '결제한 서점의 안내를 따릅니다. 도서 가격, 구매 조건, 주문 취소와 환불은 결제한 서점이 정합니다.',
      ['어느 서점에서 샀는지 확인합니다(교보문고, 유페이퍼, 아마존).',

@@ -9,7 +9,7 @@ const root=fileURLToPath(new URL('.',import.meta.url));
 const required=['about/index.html','faq/index.html','assets/about-philosophy.webp','assets/about-philosophy.gif','assets/about-edges.webp','blog-src/site-pages.mjs','contact.js','code-copy.js','site-search.js','site-pager.js','blog-search.json','api/contact.js','docs/google-apps-script-contact.gs','docs/contact-setup.md','contact/index.html','blog.css','blog.js','build-blog.mjs','check-blog.mjs','blog-src/posts.mjs','robots.txt','sitemap.xml','llms.txt','blog/index.html','index.html','styles.css','app.js','README.md','check.mjs','serve.mjs','vercel.json','assets/cover-ai-service-planning.jpg','assets/cover-built-anyway.jpg','assets/cover-aiux.jpg','assets/cover-vlam.jpg','assets/fonts/gowun-batang-400.woff','assets/fonts/gowun-batang-700.woff','assets/fonts/pretendard-400.woff','assets/fonts/pretendard-700.woff'];
 const STORE='https://carrotcap.upaper.kr/';
 const purchases=[
-  ['https://carrotcap.upaper.kr/content/1234328','https://product.kyobobook.co.kr/detail/S000222131925','https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013954984','https://www.amazon.com/dp/B0HP88W9BR','https://www.amazon.co.jp/dp/B0H7W2VX5K'],
+  ['https://carrotcap.upaper.kr/content/1234328','https://product.kyobobook.co.kr/detail/S000222131925','https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013954984'],
   ['https://carrotcap.upaper.kr/content/1234167','https://product.kyobobook.co.kr/detail/S000222131921','https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013954985','https://www.amazon.com/dp/B0HH978Y4T','https://www.amazon.co.jp/dp/B0HFZWX2B5'],['https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013960891'],['https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013962766']
 ];
 const official=[
@@ -175,7 +175,7 @@ try{
     }
     for(const m of body.matchAll(/\bsrc="([^"]+)"/g))assert((await stat(join(root,m[1]))).isFile(),'missing image '+m[1]);
   }
-  assert.equal(purchases.flat().filter(u=>allExternal.has(u)).length,12,'12 purchase links reachable');
+  assert.equal(purchases.flat().filter(u=>allExternal.has(u)).length,10,'10 purchase links reachable');
   assert(render('unknown-path').body.includes('페이지를 찾을 수 없어요'));
   assert(render('tech').body.includes('href="/blog/'),'tech list links to static posts');
   const blog=await checkBlog(root,{text,assert});
@@ -235,5 +235,5 @@ try{
   console.log(blog.summary);
   console.log(contact);
   console.log(pagesSummary);
-  console.log('PASS | screens=12+3+'+blog.pages.length+' static | purchase links=12 | store link=1 | imprint fields=5 (noise=0) | og cards=1+4 | share buttons=4+SPA | isbn=4 books, price/date=2 books | covers=4 | anti-slop(uppercase,italic,numbering,cards,cliches)='+Object.values(slop).join('/')+' | broken internal links=0 | sensitive patterns=0 | env files=0');
+  console.log('PASS | screens=12+3+'+blog.pages.length+' static | purchase links=10 | store link=1 | imprint fields=5 (noise=0) | og cards=1+4 | share buttons=4+SPA | isbn=4 books, price/date=2 books | covers=4 | anti-slop(uppercase,italic,numbering,cards,cliches)='+Object.values(slop).join('/')+' | broken internal links=0 | sensitive patterns=0 | env files=0');
 }catch(error){console.error('FAIL | '+error.message);process.exitCode=1;}
