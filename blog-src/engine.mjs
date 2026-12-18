@@ -127,7 +127,7 @@ ${body}
       <nav class="footnav" aria-label="바닥 메뉴"><a href="https://carrotcap.upaper.kr/" target="_blank" rel="noopener noreferrer">스피커스 페이퍼 스토어</a><a href="/blog">기술 블로그</a><a href="/about">스피커스 철학</a><a href="/faq">자주 묻는 질문</a><a href="/contact">문의하기</a><a href="/#/privacy">개인정보처리방침</a><a href="/#/terms">이용약관</a></nav>
     </div>
     <dl id="imprint">${imprint.map(([l,v])=>'<div><dt>'+l+'</dt><dd>'+v+'</dd></div>').join('')}</dl>
-    <p class="footnote">문의 <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> · <a href="/contact">웹으로 문의하기</a></p>
+    <p class="footnote">문의 <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> · 고객센터 <a href="tel:07080640451">070-8064-0451</a> · <a href="/contact">웹으로 문의하기</a></p>
   </div></footer>
 </body>
 </html>
@@ -343,6 +343,11 @@ ${crumbs([['스피커스','/'],['문의','']])}
 <p class="contact-help">메일 프로그램이 열리고 받는 사람이 채워집니다. 파일은 메일에 직접 붙이면 됩니다.</p>
 <p class="contact-address"><a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p>
 <p class="contact-copy"><button type="button" class="copy-btn" data-copy="${CONTACT_EMAIL}">주소 복사</button><span class="copy-status" role="status" aria-live="polite"></span></p>
+<div class="contact-phone" aria-labelledby="tel-h">
+<h2 id="tel-h">고객센터</h2>
+<p class="contact-help">전화로도 문의하실 수 있습니다.</p>
+<p class="contact-address"><a href="tel:07080640451">070-8064-0451</a></p>
+</div>
 </section>
 <section class="contact-form-wrap" aria-labelledby="form-h">
 <h2 id="form-h">웹으로 문의 남기기</h2>

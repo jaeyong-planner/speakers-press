@@ -300,3 +300,6 @@ footer .footnote a{text-decoration:underline;text-underline-offset:.28em}
 .pager-num[aria-current="page"]{color:var(--cream);font-weight:700;border-bottom-color:var(--orange)}
 .pager-btn:disabled{opacity:.38;cursor:default}
 .pager-btn:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+
+/* 문의 페이지 고객센터 전화 */
+.contact-phone{margin-top:48px;padding-top:32px;border-top:1px solid var(--rule)}
