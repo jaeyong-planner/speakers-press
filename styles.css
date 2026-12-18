@@ -324,3 +324,30 @@ footer dt{color:var(--ink);font-weight:700}
 .columns .tab{font-size:clamp(12px,1.1vw,16px)}
 @media(max-width:860px){.columns .tab{font-size:15px}.columns .tablist{gap:0 18px}}
 @media(max-width:420px){.columns .tab{font-size:13.5px}}
+
+/* footer business info: two aligned columns on desktop, address on its own full row */
+footer dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 64px;margin:36px 0 20px;padding-top:8px;font-size:15px;line-height:1.75}
+footer dl div{display:grid;grid-template-columns:12.5em minmax(0,1fr);gap:4px 20px;align-items:baseline;padding:11px 0;border-bottom:1px solid rgba(20,20,20,.22)}
+footer dl div.imp-wide{grid-column:1/-1}
+footer dl dt{white-space:nowrap}
+footer dl dd{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+footer .imp-link{margin-left:14px;white-space:nowrap}
+footer .imp-note{margin-left:12px;white-space:nowrap}
+.about-imprint .facts div{grid-template-columns:12.5em minmax(0,1fr);gap:4px 24px;padding:13px 0;line-height:1.75}
+.about-imprint .facts dt{white-space:nowrap}
+.about-imprint .facts dd{word-break:keep-all}
+.about-imprint .imp-link{margin-left:14px;white-space:nowrap}
+.about-imprint .imp-note{margin-left:12px}
+@media(max-width:860px){
+  footer dl{grid-template-columns:1fr;margin:28px 0 18px}
+  footer dl div{grid-template-columns:1fr;gap:2px;padding:10px 0}
+  footer dl dt{white-space:normal}
+  footer .imp-link,footer .imp-note{display:inline-block;margin-left:0;margin-right:12px}
+  footer .imp-note{margin-left:10px}
+  .about-imprint .facts div{grid-template-columns:1fr;gap:2px}
+  .about-imprint .facts dt{white-space:normal}
+  .about-imprint .imp-link{display:inline-block;margin-left:0}
+}
+@media(max-width:860px){
+  footer .imp-note,.about-imprint .imp-note{display:block;margin:2px 0 0;white-space:normal}
+}

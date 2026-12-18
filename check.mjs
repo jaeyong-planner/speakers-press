@@ -13,7 +13,11 @@ const purchases=[
   ['https://carrotcap.upaper.kr/content/1234167','https://product.kyobobook.co.kr/detail/S000222131921','https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013954985','https://www.amazon.com/dp/B0HH978Y4T','https://www.amazon.co.jp/dp/B0HFZWX2B5'],['https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013960891'],['https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013962766']
 ];
 const official=[
-  ['상호','스피커스 (Speakers)'],['대표','정재용'],['고객센터','<a href="tel:07080640451">070-8064-0451</a>'],['사업자등록번호','280-19-02474'],['통신판매업 신고번호','2025-서울강남-03349'],
+  ['상호 / 대표','스피커스 · 대표 정재용'],
+  ['사업자등록번호','280-19-02474'],['통신판매업 신고번호','제2025-서울강남-03349호 <span class="imp-link"><a href="https://www.ftc.go.kr/www/selectBizCommList.do?key=253" target="_blank" rel="noopener noreferrer">공정위 통신판매사업자 조회</a></span>'],
+  ['주소','경기도 화성시 동탄구 동탄반석로 42, 603동 202호(반송동, 동탄나루마을 한화꿈에그린우림필유아파트)'],
+  ['고객센터','<a href="tel:07080640451">070-8064-0451</a> <span class="imp-note">평일 10:00–17:00 · 주말 및 공휴일 휴무</span>'],['이메일','<a href="mailto:good1621@gmail.com">good1621@gmail.com</a>'],
+  ['호스팅 서비스 제공자','Vercel Inc.'],
   ['출판사 신고번호','제 2026-000208 호'],['국립중앙도서관 발행자번호','(979-11) 223651']
 ];
 const bookFacts=[
@@ -33,7 +37,7 @@ const bookPaths=['books/ai-service-planning','books/against-the-odds','books/aiu
 const paths=['','books',...bookPaths,'serial',...['rejected-over-a-hundred-times','same-room-different-ai','the-cup-did-not-move','before-the-send-button','where-the-numbers-come-from','read-ten-pages-first'].map(s=>'serial/'+s),'tech','signup','me','privacy','terms','kakao'];
 // 사용자가 공개 문의처로 지정한 주소 하나만 예외로 둔다. 다른 이메일은 모두 차단한다.
 const PUBLIC_EMAIL='good1621@gmail.com';
-const knownDigits=['2026-12-11','2026-12-12','2026-12-13','224508299307','224508043599','2026-12-08','280-19-02474','9791122365108','9791122365122','9791122365139','9791122365115','2026-12-20','2026-12-22','2026-000208','979-11','2025-서울강남-03349','03349','070-8064-0451','07080640451'];
+const knownDigits=['2026-12-11','2026-12-12','2026-12-13','224508299307','224508043599','2026-12-08','280-19-02474','9791122365108','9791122365122','9791122365139','9791122365115','2026-12-20','2026-12-22','2026-000208','979-11','2025-서울강남-03349','03349','2025-서울강남-03349호','070-8064-0451','07080640451'];
 const patterns={
   phone:/(?<!\d)(?:\+82[-. ]?1[016789]|01[016789])[-. ]?\d{3,4}[-. ]?\d{4}(?!\d)/,
   email:/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i,
@@ -171,7 +175,7 @@ try{
       else if(url.startsWith('./'))assert((await stat(join(root,url))).isFile(),'missing resource');
       else if(/^\/(blog|books|contact|about|faq)(\/|$)/.test(url))assert((await stat(join(root,url,'index.html'))).isFile(),'missing static page '+url);
       else if(/^\/(favicon\.ico|assets\/favicon-32\.png|assets\/favicon-192\.png|assets\/apple-touch-icon\.png)$/.test(url))assert((await stat(join(root,url))).isFile(),'missing icon '+url);
-      else assert(url==='data:,'||url==='https://spbk.kr/'||url==='mailto:'+PUBLIC_EMAIL||url==='tel:07080640451'||url===STORE||purchases.flat().includes(url)||lectureLinks.flat().includes(url)||inflearnLinks.flat().includes(url),'unexpected URL '+url);
+      else assert(url==='data:,'||url==='https://spbk.kr/'||url==='mailto:'+PUBLIC_EMAIL||url==='tel:07080640451'||url===STORE||url==='https://www.ftc.go.kr/www/selectBizCommList.do?key=253'||purchases.flat().includes(url)||lectureLinks.flat().includes(url)||inflearnLinks.flat().includes(url),'unexpected URL '+url);
     }
     for(const m of body.matchAll(/\bsrc="([^"]+)"/g))assert((await stat(join(root,m[1]))).isFile(),'missing image '+m[1]);
   }
@@ -212,7 +216,7 @@ try{
     assert(app.includes("https://spbk.kr/books/'+b.slug"),'spa share url');
   }
   // 판권 정리: 세무서·과세유형·지역·신고일 같은 부가 표기는 공개 페이지에 남기지 않는다
-  const noisy=['동화'+'성세무서','간이'+'과세자','화성시 '+'동탄구','2026-'+'12-01'];
+  const noisy=['동화'+'성세무서','간이'+'과세자','2026-'+'12-01'];
   let imprintNoise=0;
   for(const f of (await readdir(root,{recursive:true})).filter(f=>/\.(html|txt|xml|js)$/.test(f)&&!/^(node_modules|\.git|\.vercel)\//.test(f)&&f!=='check.mjs')){
     const t=await readFile(join(root,f),'utf8');for(const n of noisy)if(t.includes(n)){imprintNoise++;assert.fail('imprint noise '+n+' in '+f);}
@@ -235,5 +239,5 @@ try{
   console.log(blog.summary);
   console.log(contact);
   console.log(pagesSummary);
-  console.log('PASS | screens=12+3+'+blog.pages.length+' static | purchase links=10 | store link=1 | imprint fields=7 (noise=0) | og cards=1+4 | share buttons=4+SPA | isbn=4 books, price/date=2 books | covers=4 | anti-slop(uppercase,italic,numbering,cards,cliches)='+Object.values(slop).join('/')+' | broken internal links=0 | sensitive patterns=0 | env files=0');
+  console.log('PASS | screens=12+3+'+blog.pages.length+' static | purchase links=10 | store link=1 | imprint fields=10 (noise=0) | og cards=1+4 | share buttons=4+SPA | isbn=4 books, price/date=2 books | covers=4 | anti-slop(uppercase,italic,numbering,cards,cliches)='+Object.values(slop).join('/')+' | broken internal links=0 | sensitive patterns=0 | env files=0');
 }catch(error){console.error('FAIL | '+error.message);process.exitCode=1;}

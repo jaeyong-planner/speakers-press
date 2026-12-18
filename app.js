@@ -17,7 +17,11 @@ const books = [
     intro:'화면을 조작하던 사람이 목표를 맡기는 사람으로 바뀔 때 제품의 무엇이 달라지는지 다룹니다. 발견부터 위임, 승인, 검증까지 에이전트 시대의 제품 설계를 다룹니다. 블루개정판은 7부 27장, A5 811쪽으로 엮었습니다.'}
 ];
 const imprint = [
-  ['상호','스피커스 (Speakers)'],['대표','정재용'],['고객센터','<a href="tel:07080640451">070-8064-0451</a>'],['사업자등록번호','280-19-02474'],['통신판매업 신고번호','2025-서울강남-03349'],
+  ['상호 / 대표','스피커스 · 대표 정재용'],
+  ['사업자등록번호','280-19-02474'],['통신판매업 신고번호','제2025-서울강남-03349호 <span class="imp-link"><a href="https://www.ftc.go.kr/www/selectBizCommList.do?key=253" target="_blank" rel="noopener noreferrer">공정위 통신판매사업자 조회</a></span>','wide'],
+  ['주소','경기도 화성시 동탄구 동탄반석로 42, 603동 202호(반송동, 동탄나루마을 한화꿈에그린우림필유아파트)','wide'],
+  ['고객센터','<a href="tel:07080640451">070-8064-0451</a> <span class="imp-note">평일 10:00–17:00 · 주말 및 공휴일 휴무</span>'],['이메일','<a href="mailto:good1621@gmail.com">good1621@gmail.com</a>'],
+  ['호스팅 서비스 제공자','Vercel Inc.'],
   ['출판사 신고번호','제 2026-000208 호'],['국립중앙도서관 발행자번호','(979-11) 223651']
 ];
 const vlamToc = [
@@ -53,7 +57,7 @@ const articles = {
   tech:blogPosts
 };
 const sections = {serial:'철학과 가치 연재', tech:'기술 블로그'};
-const imprintHTML = imprint.map(([l,v])=>'<div><dt>'+l+'</dt><dd>'+v+'</dd></div>').join('');
+const imprintHTML = imprint.map(([l,v,c])=>'<div'+(c?' class="imp-'+c+'"':'')+'><dt>'+l+'</dt><dd>'+v+'</dd></div>').join('');
 const link = (path,label,css='') => '<a class="'+css+'" href="#/'+path+'">'+label+'</a>';
 const ext = (url,label,css='') => '<a class="'+css+'" href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+'</a>';
 const coverImg = (b,css='') => '<span class="book" data-book><span class="book-body"><img class="'+css+'" src="'+b.cover+'" width="'+b.w+'" height="'+b.h+'" alt="『'+b.title+'』 표지" loading="lazy"><span class="book-pages" aria-hidden="true"></span><span class="book-shine" aria-hidden="true"></span></span></span>';

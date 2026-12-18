@@ -126,7 +126,7 @@ ${body}
       <div class="footbrand"><a class="wordmark" href="/">스피커스</a><p class="footline">기술과 삶을 다루는 출판사</p></div>
       <nav class="footnav" aria-label="바닥 메뉴"><a href="https://carrotcap.upaper.kr/" target="_blank" rel="noopener noreferrer">스피커스 페이퍼 스토어</a><a href="/blog">기술 블로그</a><a href="/about">스피커스 철학</a><a href="/faq">자주 묻는 질문</a><a href="/contact">문의하기</a><a href="/#/privacy">개인정보처리방침</a><a href="/#/terms">이용약관</a></nav>
     </div>
-    <dl id="imprint">${imprint.map(([l,v])=>'<div><dt>'+l+'</dt><dd>'+v+'</dd></div>').join('')}</dl>
+    <dl id="imprint">${imprint.map(([l,v,c])=>'<div'+(c?' class="imp-'+c+'"':'')+'><dt>'+l+'</dt><dd>'+v+'</dd></div>').join('')}</dl>
     <p class="footnote">문의 <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> · 고객센터 <a href="tel:07080640451">070-8064-0451</a> · <a href="/contact">웹으로 문의하기</a></p>
   </div></footer>
 </body>
@@ -345,7 +345,7 @@ ${crumbs([['스피커스','/'],['문의','']])}
 <p class="contact-copy"><button type="button" class="copy-btn" data-copy="${CONTACT_EMAIL}">주소 복사</button><span class="copy-status" role="status" aria-live="polite"></span></p>
 <div class="contact-phone" aria-labelledby="tel-h">
 <h2 id="tel-h">고객센터</h2>
-<p class="contact-help">전화로도 문의하실 수 있습니다.</p>
+<p class="contact-help">전화로도 문의하실 수 있습니다. 운영시간은 평일 10:00–17:00이며, 주말 및 공휴일은 쉽니다.</p>
 <p class="contact-address"><a href="tel:07080640451">070-8064-0451</a></p>
 </div>
 </section>
@@ -396,7 +396,7 @@ ${crumbs([['스피커스','/'],['스피커스 철학','']])}
 <section class="about-channels" aria-labelledby="ab-ch"><h2 id="ab-ch">${esc(about.channels.h)}</h2><p class="qa">${esc(about.channels.a)}</p>
 <ul class="ab-channels">${about.channels.items.map(([t,d,u])=>'<li><a href="'+u+'"><span class="ab-ch-t">'+esc(t)+'</span><span class="ab-ch-d">'+esc(d)+'</span></a></li>').join('')}</ul></section>
 <section class="about-imprint" aria-labelledby="ab-imp"><h2 id="ab-imp">판권과 연락처</h2>
-<dl class="facts">${imprint.map(([l,v])=>'<div><dt>'+l+'</dt><dd>'+v+'</dd></div>').join('')}<div><dt>문의</dt><dd><a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> · <a href="/contact">웹 문의 양식</a></dd></div></dl></section>
+<dl class="facts">${imprint.map(([l,v,c])=>'<div'+(c?' class="imp-'+c+'"':'')+'><dt>'+l+'</dt><dd>'+v+'</dd></div>').join('')}<div><dt>문의 양식</dt><dd><a href="/contact">웹 문의 양식</a></dd></div></dl></section>
 </div>
 </div>`;
   return shell({title:'스피커스 철학 | 스피커스 출판사',desc:about.desc,path:'/about',image:OG_BRAND,current:'about',body,
