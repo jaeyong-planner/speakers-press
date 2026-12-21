@@ -13,7 +13,9 @@ function rewrite(request, pathname, search) {
 
 export default function middleware(request) {
   const db = Boolean(process.env.SPEAKERS_DB_PROJECT_REF && process.env.SPEAKERS_DB_PASSWORD && process.env.SPEAKERS_DB_HOSTS);
-  if (!db) return;
+  // Emergency static public-content mode. Keep admin/database settings intact.
+  // Opt into dynamic public pages only after the database is healthy.
+  if (!db || process.env.SPEAKERS_PUBLIC_DB_ENABLED !== '1') return;
   const url = new URL(request.url);
   const path = url.pathname;
   if (path === '/sitemap.xml') return rewrite(request, '/api/public/sitemap');
