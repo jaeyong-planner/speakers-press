@@ -13,7 +13,7 @@ const purchases=[
   ['https://carrotcap.upaper.kr/content/1234167','https://product.kyobobook.co.kr/detail/S000222131921','https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013954985','https://www.amazon.com/dp/B0HH978Y4T','https://www.amazon.co.jp/dp/B0HFZWX2B5'],['https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013960891'],['https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013962766']
 ];
 const official=[
-  ['상호 / 대표','스피커스 · 대표 정재용'],
+  ['상호 / 대표','스피커스 · 정재용 작가/AI기획자'],
   ['사업자등록번호','280-19-02474'],['통신판매업 신고번호','제2025-서울강남-03349호 <span class="imp-link"><a href="https://www.ftc.go.kr/www/selectBizCommList.do?key=253" target="_blank" rel="noopener noreferrer">공정위 통신판매사업자 조회</a></span>'],
   ['주소','경기도 화성시 동탄구 동탄반석로 42, 603동 202호(반송동, 동탄나루마을 한화꿈에그린우림필유아파트)'],
   ['고객센터','<a href="tel:07080640451">070-8064-0451</a> <span class="imp-note">평일 10:00–17:00 · 주말 및 공휴일 휴무</span>'],['이메일','<a href="mailto:good1621@gmail.com">good1621@gmail.com</a>'],
