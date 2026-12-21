@@ -146,12 +146,8 @@ export async function checkContact(root,assert,EMAIL){
   const html=await readFile(join(root,'contact/index.html'),'utf8');
   assert(html.includes('<link rel="canonical" href="'+SITE+'/contact">'),'contact canonical');
   assert(html.includes('href="mailto:'+EMAIL+'"')&&html.includes('data-copy="'+EMAIL+'"'),'contact mailto + copy');
-  for(const [id,attr] of [['cf-subject','required'],['cf-email','required'],['cf-message','required']])assert(new RegExp('id="'+id+'"[^>]*'+attr).test(html),'field '+id);
-  assert(/id="cf-email" name="email" type="email"/.test(html),'email type');
-  assert(/<label for="cf-subject">제목/.test(html)&&/<label for="cf-message">내용/.test(html)&&/<label for="cf-file">파일 첨부/.test(html),'labels');
-  assert(/id="cf-file"[^>]*type="file"[^>]*accept="[^"]*\.pdf/.test(html)&&html.includes('최대 3MB'),'file field + limit');
-  assert(/class="hp" aria-hidden="true"[\s\S]*?name="website"[^>]*tabindex="-1"/.test(html),'honeypot');
-  assert(/class="form-msg"[^>]*role="status"[^>]*aria-live="polite"/.test(html),'live status');
+  assert(!/<form[^>]+id="contact-form"/.test(html)&&!html.includes('id="cf-email"'),'temporary email mode: no web intake form');
+  assert(html.includes('메일 작성하기')&&html.includes('웹 문의 접수는 일시 중단 중입니다.'),'email-only notice + action');
   assert(html.includes('src="/contact.js"'),'contact script');
   const ld=Array.from(html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),m=>JSON.parse(m[1]));
   assert(ld.some(x=>x['@type']==='ContactPage'&&x.about.email===EMAIL),'ContactPage json-ld');
@@ -173,7 +169,7 @@ export async function checkContact(root,assert,EMAIL){
   assert.equal((await call('GET')).status,405,'GET 405');
   const nc=await call('POST',ok);assert(nc.status===503&&nc.json.code==='not_configured'&&nc.json.ok===false,'unconfigured never claims success');
   assert.equal((await call('POST',{...ok,email:'x'})).status,400,'invalid 400');
-  return 'CONTACT PASS | mailto+copy | fields=4 (제목·이메일·내용·첨부) | honeypot | validator cases='+cases.length+' | unconfigured=503 not_configured';
+  return 'CONTACT PASS | email-only mailto+copy | retained server validator cases='+cases.length+' | unconfigured=503 not_configured';
 }
 
 // 스피커스 철학과 FAQ 정적 페이지, 도메인 전환 검증
@@ -198,7 +194,7 @@ export async function checkSitePages(root,assert,EMAIL,checkPublication){
   assert(/<form class="site-search" role="search" method="get" action="\/faq" data-search="faq"/.test(faq)&&/<input id="site-q-faq" class="search-input" type="search" name="q"/.test(faq)&&faq.includes('<button type="button" class="search-clear" hidden>지우기</button>')&&/<p class="search-status" role="status" aria-live="polite" data-total="21">전체 21개 질문<\/p>/.test(faq)&&faq.includes('<script defer src="/site-search.js"></script>'),'faq search box');
   assert.equal((faq.match(/data-faq-group/g)||[]).length,4,'faq groups tagged for search');
   assert(faq.includes('data-search-empty hidden>일치하는 질문이 없습니다.')&&faq.includes('<a href="/contact">문의하기</a>')&&faq.includes('<nav class="faq-jump" data-search-hide'),'faq search empty state + hidden jump nav');
-  assert(faq.includes('href="mailto:'+EMAIL+'"')&&faq.includes('href="/contact"')&&faq.includes('3MB'),'faq contact info');
+  assert(faq.includes('href="mailto:'+EMAIL+'"')&&faq.includes('href="/contact"')&&faq.includes('이메일에 파일을 첨부할 수 있나요?'),'faq contact info');
   {// FAQ 구조: 결론 먼저 + 따라 할 순서 + 관련 이동 링크, 링크는 검증된 주소만
     const appSrc=await read('app.js');
     const known=new Set([...labUrls,...lectures,'https://blog.naver.com/carrotcap',...appSrc.match(/https?:\/\/[^'"\s)<>]+/g),...Array.from(appSrc.matchAll(/YT\+'([\w-]+)'/g),m=>'https://www.youtube.com/playlist?list='+m[1])]);

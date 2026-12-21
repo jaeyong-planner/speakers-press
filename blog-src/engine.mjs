@@ -331,38 +331,26 @@ ${c.stores.length?'<h2 class="book-h">구매처</h2><ul class="post-links">'+c.s
 }
 
 function contactPage(){
-  const desc='스피커스 출판사 문의 안내. '+CONTACT_EMAIL+'로 메일을 보내거나, 웹 문의 양식에 제목과 내용, 첨부 파일을 남길 수 있습니다.';
-  const types='PDF, 한글(hwp·hwpx), 워드, 엑셀, 파워포인트, txt·csv, 이미지(jpg·png·webp·gif), zip';
+  const desc='스피커스 출판사 문의 안내. '+CONTACT_EMAIL+'으로 제목, 내용과 필요한 첨부 파일을 보내 주세요.';
   const body=`<div class="shell page contact-page">
 ${crumbs([['스피커스','/'],['문의','']])}
 <h1>문의하기</h1>
-<p class="lede">책, 강연, 협업, 정오표에 관한 문의를 받습니다. 메일과 웹 양식 가운데 편한 쪽을 고르세요.</p>
+<p class="lede">책, 강연, 협업, 정오표에 관한 문의를 받습니다. 웹 문의 접수는 일시 중단 중입니다. 아래 이메일로 문의해 주세요.</p>
 <div class="contact-grid">
 <section class="contact-mail" aria-labelledby="mail-h">
 <h2 id="mail-h">메일로 바로 보내기</h2>
 <p class="contact-help">메일 프로그램이 열리고 받는 사람이 채워집니다. 파일은 메일에 직접 붙이면 됩니다.</p>
 <p class="contact-address"><a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p>
-<p class="contact-copy"><button type="button" class="copy-btn" data-copy="${CONTACT_EMAIL}">주소 복사</button><span class="copy-status" role="status" aria-live="polite"></span></p>
+<p class="contact-copy"><a class="copy-btn" href="mailto:${CONTACT_EMAIL}">메일 작성하기</a><button type="button" class="copy-btn" data-copy="${CONTACT_EMAIL}">주소 복사</button><span class="copy-status" role="status" aria-live="polite"></span></p>
 <div class="contact-phone" aria-labelledby="tel-h">
 <h2 id="tel-h">고객센터</h2>
 <p class="contact-help">전화로도 문의하실 수 있습니다. 운영시간은 평일 10:00–17:00이며, 주말 및 공휴일은 쉽니다.</p>
 <p class="contact-address"><a href="tel:07080640451">070-8064-0451</a></p>
 </div>
 </section>
-<section class="contact-form-wrap" aria-labelledby="form-h">
-<h2 id="form-h">웹으로 문의 남기기</h2>
-<p class="contact-help">스피커스에 관심을 가져 주셔서 감사합니다. 남겨 주신 문의는 확인하는 대로 적어 주신 이메일로 빠르게 답변드리겠습니다.</p>
-<noscript><p class="form-msg is-error">이 양식은 자바스크립트가 켜져 있어야 보낼 수 있습니다. <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>로 메일을 보내 주세요.</p></noscript>
-<form class="contact-form" id="contact-form" novalidate data-max="${3*1024*1024}">
-<div class="field"><label for="cf-subject">제목 <span class="req">필수</span></label><input id="cf-subject" name="subject" type="text" required minlength="2" maxlength="120" autocomplete="off" aria-describedby="cf-subject-err"><p class="field-err" id="cf-subject-err" hidden></p></div>
-<div class="field"><label for="cf-email">회신받을 이메일 <span class="req">필수</span></label><input id="cf-email" name="email" type="email" required maxlength="254" autocomplete="email" inputmode="email" aria-describedby="cf-email-help cf-email-err"><p class="field-help" id="cf-email-help">답장을 받을 주소입니다. 문의 회신 말고는 쓰지 않습니다.</p><p class="field-err" id="cf-email-err" hidden></p></div>
-<div class="field"><label for="cf-message">내용 <span class="req">필수</span></label><textarea id="cf-message" name="message" rows="8" required minlength="5" maxlength="5000" aria-describedby="cf-message-help cf-message-err"></textarea><p class="field-help" id="cf-message-help"><span data-count>0</span> / 5,000자</p><p class="field-err" id="cf-message-err" hidden></p></div>
-<div class="field"><label for="cf-file">파일 첨부 <span class="opt">선택</span></label><input id="cf-file" name="file" type="file" accept=".pdf,.hwp,.hwpx,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.jpg,.jpeg,.png,.webp,.gif,.zip" aria-describedby="cf-file-help cf-file-err"><p class="field-help" id="cf-file-help">파일 하나, 최대 3MB. ${types}</p><p class="file-chosen" hidden><span class="file-name"></span><span class="file-size"></span><button type="button" class="file-remove">첨부 빼기</button></p><p class="field-err" id="cf-file-err" hidden></p></div>
-<div class="hp" aria-hidden="true"><label for="cf-website">웹사이트</label><input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-<p class="contact-consent">보내기를 누르면 회신을 위해 입력 내용을 보관하는 데 동의하는 것으로 봅니다. 자세한 내용은 <a href="/#/privacy">개인정보처리방침</a>에 있습니다.</p>
-<p class="form-actions"><button type="submit" class="submit-btn">문의 보내기</button></p>
-<div class="form-msg" role="status" aria-live="polite" tabindex="-1"></div>
-</form>
+<section aria-labelledby="guide-h">
+<h2 id="guide-h">문의하실 때</h2>
+<p class="contact-help">제목에 문의 종류를 적고 내용을 구체적으로 알려 주세요. 필요한 자료는 이메일에 직접 첨부해 주세요. 확인 후 회신드리겠습니다.</p>
 </section>
 </div>
 </div>`;
@@ -396,7 +384,7 @@ ${crumbs([['스피커스','/'],['스피커스 철학','']])}
 <section class="about-channels" aria-labelledby="ab-ch"><h2 id="ab-ch">${esc(about.channels.h)}</h2><p class="qa">${esc(about.channels.a)}</p>
 <ul class="ab-channels">${about.channels.items.map(([t,d,u])=>'<li><a href="'+u+'"><span class="ab-ch-t">'+esc(t)+'</span><span class="ab-ch-d">'+esc(d)+'</span></a></li>').join('')}</ul></section>
 <section class="about-imprint" aria-labelledby="ab-imp"><h2 id="ab-imp">판권과 연락처</h2>
-<dl class="facts">${imprint.map(([l,v,c])=>'<div'+(c?' class="imp-'+c+'"':'')+'><dt>'+l+'</dt><dd>'+v+'</dd></div>').join('')}<div><dt>문의 양식</dt><dd><a href="/contact">웹 문의 양식</a></dd></div></dl></section>
+<dl class="facts">${imprint.map(([l,v,c])=>'<div'+(c?' class="imp-'+c+'"':'')+'><dt>'+l+'</dt><dd>'+v+'</dd></div>').join('')}<div><dt>문의 안내</dt><dd><a href="/contact">이메일 문의 안내</a></dd></div></dl></section>
 </div>
 </div>`;
   return shell({title:'스피커스 철학 | 스피커스 출판사',desc:about.desc,path:'/about',image:OG_BRAND,current:'about',body,
@@ -418,7 +406,7 @@ function faqPage(){
   const body=`<div class="shell page faq-page">
 ${crumbs([['스피커스','/'],['자주 묻는 질문','']])}
 <h1>자주 묻는 질문</h1>
-<p class="lede">책 고르기부터 구매, 연재와 오픈소스 따라 하기, 원고와 강연 문의까지 ${all.length}개 질문에 답합니다. 답마다 결론을 먼저 적고, 이어서 해야 할 순서와 바로 갈 수 있는 링크를 붙였습니다. 찾는 답이 없으면 <a href="/contact">문의 양식</a>이나 <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>로 물어봐 주세요.</p>
+<p class="lede">책 고르기부터 구매, 연재와 오픈소스 따라 하기, 원고와 강연 문의까지 ${all.length}개 질문에 답합니다. 답마다 결론을 먼저 적고, 이어서 해야 할 순서와 바로 갈 수 있는 링크를 붙였습니다. 찾는 답이 없으면 <a href="/contact">문의 안내</a> 또는 <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>로 물어봐 주세요.</p>
 ${searchBox('faq','','질문, 답, 단계, 링크 이름으로 검색 (예: 교보, 전자책, Liar)',all.length)}
 <p class="search-empty" data-search-empty hidden>일치하는 질문이 없습니다. 다른 단어로 검색하거나 <a href="/contact">문의하기</a>로 물어봐 주세요.</p>
 <nav class="faq-jump" data-search-hide aria-label="질문 묶음"><ul>${faqGroups.map((g,i)=>'<li><a href="#faq-g'+(i+1)+'">'+esc(g.h)+'</a></li>').join('')}</ul></nav>
@@ -440,7 +428,7 @@ function llmsTxt(){return [
   '## 도서',...bookOrder.map(b=>'- ['+catalog[b].title+']('+abs(bookUrl(b))+'): '+catalog[b].subtitle+(catalog[b].isbn?' (ISBN '+catalog[b].isbn+')':'')),'',
   '## 기술 블로그',...seriesOrder.flatMap(b=>['','### '+blogBooks[b].title+(labs[b]?'':' 연재'),...ofBook(b).map(p=>'- ['+p.ep+'편 '+p.title+']('+abs(postUrl(p))+'): '+p.answer)]),'',
   '## 자주 묻는 질문 요약',...faqGroups.flatMap(g=>['','### '+g.h,...g.items.map(it=>'- Q. '+it[0]+' A. '+it[1].replace(/`/g,''))]),'',
-  '## 참고','- [스피커스 철학]('+abs('/about')+'): '+about.desc,'- [자주 묻는 질문]('+abs('/faq')+'): 도서 선택, 종이책·전자책·영문·일본어판 구매 경로, 연재와 강의, 당근대장 연구실 오픈소스 설치 순서, 원고·강연·협업 문의 방법 ('+faqGroups.flatMap(g=>g.items).length+'개 질문)','- [문의하기]('+abs('/contact')+'): 메일 '+CONTACT_EMAIL+' 또는 웹 문의 양식','- [기술 블로그 전체]('+abs('/blog')+')','- [사이트맵]('+abs('/sitemap.xml')+')','- [유튜브 당근대장 AIUX Life](https://www.youtube.com/@PMLife-e5e)',''].join('\n');}
+  '## 참고','- [스피커스 철학]('+abs('/about')+'): '+about.desc,'- [자주 묻는 질문]('+abs('/faq')+'): 도서 선택, 종이책·전자책·영문·일본어판 구매 경로, 연재와 강의, 당근대장 연구실 오픈소스 설치 순서, 원고·강연·협업 문의 방법 ('+faqGroups.flatMap(g=>g.items).length+'개 질문)','- [문의하기]('+abs('/contact')+'): 메일 '+CONTACT_EMAIL+' (웹 접수는 일시 중단)','- [기술 블로그 전체]('+abs('/blog')+')','- [사이트맵]('+abs('/sitemap.xml')+')','- [유튜브 당근대장 AIUX Life](https://www.youtube.com/@PMLife-e5e)',''].join('\n');}
 // 검색 색인: 공개된 글 본문을 평문으로 담는다. 빌드와 공개 서버 함수가 같은 함수를 쓴다.
 const plain=t=>String(t||'').replace(/\s+/g,' ').trim();
 const searchDoc=p=>{
