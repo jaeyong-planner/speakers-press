@@ -218,13 +218,13 @@ try{
   // 판권 정리: 세무서·과세유형·지역·신고일 같은 부가 표기는 공개 페이지에 남기지 않는다
   const noisy=['동화'+'성세무서','간이'+'과세자','2026-'+'12-01'];
   let imprintNoise=0;
-  for(const f of (await readdir(root,{recursive:true})).filter(f=>/\.(html|txt|xml|js)$/.test(f)&&!/^(node_modules|\.git|\.vercel)\//.test(f)&&f!=='check.mjs')){
+  for(const f of (await readdir(root,{recursive:true})).map(f=>f.replaceAll("\\","/")).filter(f=>/\.(html|txt|xml|js)$/.test(f)&&!/^(node_modules|\.git|\.vercel)\//.test(f)&&f!=='check.mjs')){
     const t=await readFile(join(root,f),'utf8');for(const n of noisy)if(t.includes(n)){imprintNoise++;assert.fail('imprint noise '+n+' in '+f);}
   }
   // 외부 링크는 모두 새 창: spbk.kr 밖으로 가는 <a>에는 target="_blank"와 rel="noopener noreferrer"가 있어야 한다
   let extLinks=0;
   const extScan=(name,src)=>{for(const m of src.matchAll(/<a\b[^>]*>/g)){const t=m[0],h=t.match(/\shref="(https?:\/\/[^"]*)"/);if(!h||/^https?:\/\/(www\.)?spbk\.kr(\/|$)/.test(h[1]))continue;extLinks++;assert(/\starget="_blank"/.test(t)&&/\srel="[^"]*\bnoopener\b[^"]*\bnoreferrer\b[^"]*"/.test(t),'external link without target=_blank rel=noopener noreferrer in '+name+': '+t.slice(0,120));}};
-  for(const f of (await readdir(root,{recursive:true})).filter(f=>/\.html$/.test(f)&&!/^(node_modules|\.git|\.vercel)\//.test(f)))extScan(f,await readFile(join(root,f),'utf8'));
+  for(const f of (await readdir(root,{recursive:true})).map(f=>f.replaceAll("\\","/")).filter(f=>/\.html$/.test(f)&&!/^(node_modules|\.git|\.vercel)\//.test(f)))extScan(f,await readFile(join(root,f),'utf8'));
   renders.forEach((r,i)=>extScan('route'+i,r));
   assert(/const ext = [^\n]*target=.{1,3}_blank.{1,3} rel=.{1,3}noopener noreferrer/.test(app),'ext() helper opens new window');
   assert(/a\.target='_blank';a\.rel='noopener noreferrer'/.test(await readFile(join(root,'buy-modal.js'),'utf8')),'buy modal links open new window');

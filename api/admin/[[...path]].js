@@ -118,7 +118,8 @@ async function handler(req, res) {
       if (!file) return sendJson(res, 404, {ok: false, code: 'not_found'});
       res.statusCode = 200;
       res.setHeader('Content-Type', file.mime || 'application/octet-stream');
-      res.setHeader('Content-Disposition', 'attachment; filename="' + String(inquiry.attachment_name || 'file').replace(/"/g, '') + '"');
+      const filename = encodeURIComponent(String(inquiry.attachment_name || 'file')).replace(/'/g, '%27');
+      res.setHeader('Content-Disposition', "attachment; filename=\"file\"; filename*=UTF-8''" + filename);
       res.setHeader('Cache-Control', 'no-store');
       res.setHeader('X-Content-Type-Options', 'nosniff');
       res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
@@ -175,6 +176,11 @@ async function handler(req, res) {
     }
 
     if (parts[0] === 'session' && method === 'GET') {
+      if (url.searchParams.get('optional') === '1') {
+        const token = cookies(req).sp_admin || '';
+        const session = token.length >= 20 && store && await store.getSession(sha256(token));
+        return sendJson(res, 200, session ? {ok:true, csrf:session.csrf_token} : {ok:true, authenticated:false});
+      }
       const ctx = await requireAdmin(req, res, false);
       if (!ctx) return;
       return sendJson(res, 200, {ok: true, csrf: ctx.session.csrf_token});

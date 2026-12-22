@@ -59,6 +59,13 @@ node check.mjs   # 파일, 판권, 구매 링크, 개인정보, 디자인 금지
 - 구조화 데이터: `BlogPosting`+`TechArticle`, `FAQPage`, `BreadcrumbList`, `Book` JSON-LD를 각 페이지 HTML에 직접 넣어 자바스크립트 없이도 읽힙니다.
 - 검증: `node check.mjs`가 `check-blog.mjs`를 함께 실행해 글 수, 연재 순서, 메타와 canonical, JSON-LD, 이미지, 링크, sitemap·robots·llms, 안티슬롭, 민감정보 0건을 확인합니다.
 
+## 운영 저장소 (독립 복구)
+
+- 운영은 SPEAKERS_STORE=redis 및 SPEAKERS_PUBLIC_DB_ENABLED=1로 실행합니다. 아래 PostgreSQL 설정은 과거 연결 기록입니다. 전환 후에는 Supabase 환경변수가 있더라도 Redis 오류 시 그쪽으로 요청을 보내지 않습니다.
+- KV_REST_API_URL, KV_REST_API_TOKEN은 본사이트 전용 Upstash 리소스에서 가져옵니다. PRESS_RECORD_KEY는 별도로 백업한 32바이트 키의 Base64 값입니다. 분실하거나 임의 교체하면 기존 문의와 감사 기록을 읽을 수 없습니다. 첨부는 비공개 Blob을 사용합니다.
+- scripts/press-catalog.mjs는 초기 복구 전용입니다. 비어 있는 본사이트 저장소에만 공개 콘텐츠를 적재하며 기존 카탈로그는 덮어쓰지 않습니다. 관리자에서 바꾼 내용은 정적 소스와 달라질 수 있으므로 이후 복원에는 최신 Redis 백업과 Blob 원본이 필요합니다.
+- test/redis.test.mjs는 Docker의 격리된 Redis를 사용합니다. test/press-chrome.mjs는 Chrome이 설치된 환경에서 파일과 로컬 서버를 검사합니다. 운영 주소에서는 폼을 실제로 전송하지 않습니다.
+
 ## 문의 (/contact)
 
 - 공개 문의처는 good1621@gmail.com 하나입니다. 메일 링크와 주소 복사 버튼이 있습니다.

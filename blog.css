@@ -114,7 +114,6 @@
 .contact-address a:hover{color:var(--bone)}
 .contact-copy{display:flex;align-items:center;gap:14px;margin:20px 0 0;flex-wrap:wrap}
 .copy-btn,.file-remove{font:700 14px var(--sans);color:var(--bone);background:transparent;border:1px solid var(--bone);padding:9px 16px;cursor:pointer;transition:background .2s,color .2s}
-.contact-copy a.copy-btn{text-decoration:none}
 .copy-btn:hover,.file-remove:hover{background:var(--bone);color:var(--ink)}
 .copy-status{font-size:14px;color:var(--orange)}
 .contact-form .field{margin:0 0 24px}
