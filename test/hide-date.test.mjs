@@ -9,7 +9,8 @@ import {setup, memoryStore, publicPage, clearPublicCache} from './_admin-helpers
 
 const require = createRequire(import.meta.url);
 const {rowFromPost} = require('../lib/posts-map.js');
-const root = new URL('..', import.meta.url).pathname;
+import {fileURLToPath} from 'node:url';
+const root = fileURLToPath(new URL('..', import.meta.url));
 
 const visible = html => String(html)
   .replace(/<script[\s\S]*?<\/script>/gi, '')

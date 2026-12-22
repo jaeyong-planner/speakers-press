@@ -470,7 +470,7 @@
     link.click();
   });
 
-  api('/api/admin/session').then(function (result) {
+  api('/api/admin/session?optional=1').then(function (result) {
     if (!result.res.ok || !result.json.csrf) { showLogin(); return; }
     csrf = result.json.csrf;
     enterDesk();

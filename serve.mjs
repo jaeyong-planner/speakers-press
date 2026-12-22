@@ -31,11 +31,12 @@ async function readBody(req,limit){
   return Buffer.concat(chunks);
 }
 function dynamicBlog(){
-  return process.env.SPEAKERS_STORE==='memory'||Boolean(process.env.SPEAKERS_DB_PROJECT_REF&&process.env.SPEAKERS_DB_PASSWORD&&process.env.SPEAKERS_DB_HOSTS);
+  return ['redis','memory'].includes(process.env.SPEAKERS_STORE)||Boolean(process.env.SPEAKERS_DB_PROJECT_REF&&process.env.SPEAKERS_DB_PASSWORD&&process.env.SPEAKERS_DB_HOSTS);
 }
 export function start(port=4173){
   const server=http.createServer(async(req,res)=>{
     const path=req.url.split('?')[0];
+    if(path==='/blog-search.json' && dynamicBlog()){await require('./api/public/search.js')(req,res);return;}
     if(path==='/api/contact'||path.startsWith('/api/admin')||path.startsWith('/api/public/')){
       const limit=path==='/api/contact'?4.5*1024*1024:400000;
       const body=await readBody(req,limit);
