@@ -2,6 +2,8 @@
 (()=>{
  const id='G-G6FY2BKPVT',origin=location.origin,key='press.analytics.v1';
  if(!['https://spbk.kr','https://www.spbk.kr'].includes(origin)||navigator.globalPrivacyControl||navigator.doNotTrack==='1')return;
+ if(window.__pressAnalyticsInstalled)return;
+ window.__pressAnalyticsInstalled=true;
  function allowed(){try{return localStorage.getItem(key)==='yes'}catch{return false}}
  const pages={home:'/',books:'/books',book:'/books/detail',blog:'/blog',article:'/blog/article',series:'/blog/series',serial:'/serial',tech:'/tech',about:'/about',faq:'/faq',privacy:'/privacy',terms:'/terms'};
  if(location.pathname==='/press-frame.html'){
@@ -11,16 +13,25 @@
    const meta=page=>({page_title:'Speakers Press · '+page,page_location:'https://spbk.kr'+pages[page],page_referrer:''});
    tag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
    tag('js',new Date());
-   tag('config',id,{...meta('home'),send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,
-     cookie_domain:'spbk.kr',cookie_prefix:'press',cookie_expires:2592000,cookie_update:false});
+   // Only the first validated screen uses the automatic config view.
+   let started=false;
+   function start(page){
+     started=true;
+     tag('config',id,{...meta(page),send_page_view:true,allow_google_signals:false,allow_ad_personalization_signals:false,
+       cookie_domain:'spbk.kr',cookie_prefix:'press',cookie_expires:2592000,cookie_update:false});
+     const script=document.createElement('script');script.async=true;script.referrerPolicy='no-referrer';
+     script.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.append(script);
+   }
    addEventListener('message',e=>{
      if(e.source!==parent||e.origin!==origin||!allowed())return;
      const {page,event}=e.data||{};
      if(typeof page!=='string'||!Object.hasOwn(pages,page)||!['page_view','bookstore_click'].includes(event))return;
+     if(!started){
+       if(event==='page_view')start(page);
+       return;
+     }
      tag('event',event,{...meta(page),send_to:id});
    });
-   const script=document.createElement('script');script.async=true;script.referrerPolicy='no-referrer';
-   script.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.append(script);
    parent.postMessage('press-ready',origin);return;
  }
  const footer=document.querySelector('footer .shell')||document.querySelector('footer');
@@ -38,10 +49,17 @@
    if(/^\/(serial|tech)\//.test(p))return p.split('/')[1];
    return Object.keys(pages).find(k=>pages[k]===p);
  }
- let frame,ready=false,queue=[];
- function stop(){frame?.remove();frame=null;ready=false;queue=[]}
+ let frame,ready=false,queue=[],lastRoute=null;
+ function stop(){frame?.remove();frame=null;ready=false;queue=[];lastRoute=null}
  function send(event){
    const page=current();if(!allowed()||!page){stop();return}
+   if(event==='page_view'){
+     // Keep slugs local. Distinct books count separately, anchor-only edits do not.
+     const path=location.pathname.replace(/\/index\.html$/,'/').replace(/\/$/,'');
+     const route=path||location.hash.slice(1)||'/';
+     if(route===lastRoute)return;
+     lastRoute=route;
+   }
    if(!frame){
      frame=document.createElement('iframe');frame.hidden=true;frame.title='방문 통계';frame.referrerPolicy='no-referrer';
      frame.src='/press-frame.html';document.body.append(frame);
