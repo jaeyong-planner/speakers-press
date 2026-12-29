@@ -134,7 +134,7 @@ Object.entries(sections).forEach(([g,label])=>{
 const movedRoutes = {about:'/about', faq:'/faq'};
 pages.set('signup',()=>page('카카오 이용 안내','<div class="prose"><h2>카카오 로그인</h2><p>회원 기능은 준비 중입니다. 책과 글은 바로 읽을 수 있습니다.</p><button disabled>카카오 로그인, 준비 중</button><h2>카카오톡 채널</h2><p>채널 추가는 로그인과 별도로 선택하는 기능입니다.</p><button disabled>채널 추가, 준비 중</button><p class="actions">'+link('me','내 서재 안내','ul')+link('privacy','개인정보처리방침','ul')+link('terms','이용약관','ul')+'</p></div>','','reading'));
 pages.set('me',()=>page('내 서재','<div class="prose"><p>북마크와 연재 알림은 회원 기능을 열 때 제공할 예정입니다. 카카오 채널 연결 상태는 현재 미연결입니다.</p></div>',backTo('signup','카카오 이용 안내'),'reading'));
-pages.set('privacy',()=>page('개인정보처리방침','<div class="prose"><p>이 사이트에는 로그인 세션과 추적 스크립트가 없습니다. 개인정보를 받는 곳은 문의 양식 하나뿐입니다.</p><h2>문의 양식</h2><p>문의 양식에 적은 회신 이메일, 제목, 내용, 첨부 파일은 답변을 드리기 위해서만 사용하며, 다른 곳에 제공하지 않습니다. 삭제를 원하시면 good1621@gmail.com으로 요청해 주세요.</p><h2>외부 서점</h2><p>외부 서점으로 이동하면 해당 서점의 개인정보처리방침이 적용됩니다.</p></div>','','reading'));
+pages.set('privacy',()=>page('개인정보처리방침','<div class="prose"><p>이 사이트는 로그인 없이 이용합니다. 문의 양식에 입력한 정보는 방문 분석에 사용하지 않습니다.</p><h2>방문 통계(선택)</h2><p>페이지 하단에서 동의하면 Google Analytics가 쿠키(30일)를 사용해 공개 페이지 유형별 방문과 서점 링크 클릭을 측정합니다. 검색어, 도서명, 문의 내용은 이벤트에 포함하지 않습니다. 언제든지 같은 곳에서 선택을 해제할 수 있습니다.</p><h2>문의 양식</h2><p>문의 양식에 적은 회신 이메일, 제목, 내용, 첨부 파일은 답변을 드리기 위해서만 사용하며, 다른 곳에 제공하지 않습니다. 삭제를 원하시면 good1621@gmail.com으로 요청해 주세요.</p><h2>외부 서점</h2><p>외부 서점으로 이동하면 해당 서점의 개인정보처리방침이 적용됩니다.</p></div>','','reading'));
 pages.set('terms',()=>page('이용약관','<div class="prose"><p>도서 소개와 연재는 로그인 없이 열람할 수 있습니다. 도서 가격, 구매 조건, 주문 취소와 환불은 결제한 서점의 안내를 확인해 주세요.</p></div>','','reading'));
 function render(){
   let route = location.hash.replace(/^#\/?/,'');

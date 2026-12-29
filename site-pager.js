@@ -151,3 +151,9 @@
   function start(){initStatic();initSearchResults();if(document.querySelector('script[src$="app.js"]')){initSpa();window.addEventListener('hashchange',function(){setTimeout(initSpa,0);});}}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
+
+// Load the first-party preferences UI on public pages only.
+;(()=>{
+ if(!['spbk.kr','www.spbk.kr'].includes(location.hostname)||!document.querySelector('footer'))return;
+ const script=document.createElement('script');script.src='/press-ga4.js';document.head.append(script);
+})();
